@@ -1,0 +1,11 @@
+{
+  "name": "smon-2s-sched",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "normalize": "node tools/normalize.mjs",
+    "fixtures": "node tools/make-fixtures.mjs",
+    "serve": "python3 -m http.server 8000"
+  }
+}
