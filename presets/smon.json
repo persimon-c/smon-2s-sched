@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "smon",
+  "label": "Smon’s presets",
+  "termId": 1262,
+  "note": "Personal choices. Kept out of the catalog on purpose; visitors start here and can switch to My presets.",
+  "generator": {
+    "checkedCodes": [
+      "CMSC 128",
+      "CMSC 137",
+      "CMSC 142",
+      "CMSC 180",
+      "SAS 1",
+      "JAP 10"
+    ],
+    "dayFilters": {},
+    "locks": {
+      "CMSC 128": "ANY",
+      "CMSC 137": "ANY",
+      "CMSC 142": "LEC:ST",
+      "CMSC 180": "LEC:CD",
+      "CMSC 191": "ANY",
+      "SAS 1": "ANY",
+      "JAP 10": "ANY"
+    },
+    "sasProf": "PREFERRED",
+    "no7am": true,
+    "no4to7pm": true,
+    "earlyFriday": true,
+    "sasPreferred": true,
+    "respectCustom": true,
+    "sortBy": "min-max-day"
+  },
+  "courseDefaults": {
+    "checked": {
+      "CMSC 128": true,
+      "CMSC 137": true,
+      "CMSC 142": true,
+      "CMSC 180": true,
+      "CMSC 191": false,
+      "SAS 1": true,
+      "JAP 10": true
+    },
+    "lock": {
+      "CMSC 128": "ANY",
+      "CMSC 137": "ANY",
+      "CMSC 142": "LEC:ST",
+      "CMSC 180": "LEC:CD",
+      "CMSC 191": "ANY",
+      "SAS 1": "ANY",
+      "JAP 10": "ANY"
+    }
+  },
+  "preferred": {
+    "SAS 1": {
+      "sectionIds": [
+        "SAS1-A",
+        "SAS1-D1",
+        "SAS1-E1",
+        "SAS1-F",
+        "SAS1-G2",
+        "SAS1-U",
+        "SAS1-V2",
+        "SAS1-W",
+        "SAS1-Y1",
+        "SAS1-Y2",
+        "SAS1-Z"
+      ],
+      "faculty": [
+        "ALAGAD, KRISTINE RELOVA",
+        "DAYAO, JOYCE OCAMPO",
+        "DIZON-LUNA, STEPHANIE ROSE T.",
+        "ENANO, THERESE VICTORIA B"
+      ]
+    }
+  },
+  "paletteFilters": {
+    "no4to7pm": true,
+    "earlyFridayBy": 960
+  }
+}
