@@ -15,7 +15,7 @@ module.exports = {
           pastel: "#D8C4EF",
           lilac: "#B99AD9",
           dusty: "#C9B8D9",
-          muted: "#9270B8",
+          muted: "var(--planner-muted)",
           deep: "#704C96",
           ink: "#49345F",
           plum: "#30263D",
