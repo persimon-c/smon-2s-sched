@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/tailwind.css?v=20261201b" />
-  <link rel="stylesheet" href="css/app.css?v=20261201b" />
+  <link rel="stylesheet" href="css/tailwind.css?v=20261201c" />
+  <link rel="stylesheet" href="css/app.css?v=20261201c" />
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
 
@@ -382,10 +382,10 @@
   </main>
 
   <!-- Modal: Add Custom Block / Personal Event -->
-  <div id="custom-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="custom-modal" role="dialog" aria-modal="true" aria-labelledby="custom-modal-title" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-5 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold">Add Custom Schedule Block</h3>
+        <h3 id="custom-modal-title" class="text-base font-bold">Add Custom Schedule Block</h3>
         <button onclick="closeCustomModal()" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white">✕</button>
       </div>
 
@@ -472,10 +472,10 @@
   </div>
 
   <!-- Modal: Saved Schedule Drafts -->
-  <div id="drafts-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="drafts-modal" role="dialog" aria-modal="true" aria-labelledby="drafts-modal-title" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-5 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold">Saved Schedule Drafts</h3>
+        <h3 id="drafts-modal-title" class="text-base font-bold">Saved Schedule Drafts</h3>
         <button onclick="closeDraftsModal()" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white">✕</button>
       </div>
 
@@ -489,11 +489,11 @@
   </div>
 
   <!-- Modal: Saved Auto Generator Choices -->
-  <div id="gen-drafts-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="gen-drafts-modal" role="dialog" aria-modal="true" aria-labelledby="gen-drafts-modal-title" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full p-5 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-base font-bold">Saved Auto Generator Choices</h3>
+          <h3 id="gen-drafts-modal-title" class="text-base font-bold">Saved Auto Generator Choices</h3>
           <p class="text-[11px] text-slate-500 dark:text-slate-400">Save combinations of target courses, day patterns, section locks, filters, and ranking rules.</p>
         </div>
         <button onclick="closeGenDraftsModal()" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white">✕</button>
@@ -510,6 +510,6 @@
     </div>
   </div>
 
-  <script src="js/core/app.js?v=20261201b" defer></script>
+  <script src="js/core/app.js?v=20261201c" defer></script>
 </body>
 </html>
