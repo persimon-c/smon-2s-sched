@@ -15,15 +15,15 @@
     ],
     "dayFilters": {},
     "locks": {
-      "CMSC 128": "ANY",
-      "CMSC 137": "ANY",
+      "CMSC 128": "LEC:T",
+      "CMSC 137": "LEC:B",
       "CMSC 142": "LEC:ST",
       "CMSC 180": "LEC:CD",
       "CMSC 191": "ANY",
-      "SAS 1": "ANY",
-      "JAP 10": "ANY"
+      "SAS 1": "SEC:SAS1-V2",
+      "JAP 10": "SEC:JAP10-E"
     },
-    "sasProf": "PREFERRED",
+    "sasProf": "ALAGAD, KRISTINE R.",
     "no7am": true,
     "no4to7pm": true,
     "earlyFriday": true,
