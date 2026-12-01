@@ -175,6 +175,8 @@ export function toLegacyCatalog(sections, { colors = {}, palette = DEFAULT_PALET
         const m = s.meetings[0];
         const out = {
           id: s.id,
+          courseCode: code,
+          units: s.units ?? lead.units ?? 0,
           section: s.section,
           type: s.type,
           parent: s.parentSection,
