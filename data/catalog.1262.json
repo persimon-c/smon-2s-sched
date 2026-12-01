@@ -1,0 +1,2168 @@
+{
+ "schema": 1,
+ "termId": 1262,
+ "sources": [
+  "AmisTerm1262_CMSC.json",
+  "AmisTerm1262_SAS1.json",
+  "AmisTerm1262_JAP10.json"
+ ],
+ "sections": [
+  {
+   "id": "CMSC128-A",
+   "code": "CMSC 128",
+   "title": "Introduction to Software Engineering",
+   "units": 3,
+   "section": "A",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "W",
+      "F"
+     ],
+     "start": 420,
+     "end": 480
+    }
+   ],
+   "room": "MMM LH",
+   "faculty": [],
+   "slots": {
+    "max": 100,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC128-T",
+   "code": "CMSC 128",
+   "title": "Introduction to Software Engineering",
+   "units": 3,
+   "section": "T",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "T",
+      "Th"
+     ],
+     "start": 540,
+     "end": 600
+    }
+   ],
+   "room": "MMM LH",
+   "faculty": [],
+   "slots": {
+    "max": 100,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC128-A-1L",
+   "code": "CMSC 128",
+   "title": "Introduction to Software Engineering",
+   "units": 3,
+   "section": "A-1L",
+   "type": "LAB",
+   "parentSection": "A",
+   "meetings": [
+    {
+     "days": [
+      "M"
+     ],
+     "start": 960,
+     "end": 1140
+    }
+   ],
+   "room": "ICS PC5",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC128-A-2L",
+   "code": "CMSC 128",
+   "title": "Introduction to Software Engineering",
+   "units": 3,
+   "section": "A-2L",
+   "type": "LAB",
+   "parentSection": "A",
+   "meetings": [
+    {
+     "days": [
+      "T"
+     ],
+     "start": 600,
+     "end": 780
+    }
+   ],
+   "room": "ICS PC5",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC128-A-3L",
+   "code": "CMSC 128",
+   "title": "Introduction to Software Engineering",
+   "units": 3,
+   "section": "A-3L",
+   "type": "LAB",
+   "parentSection": "A",
+   "meetings": [
+    {
+     "days": [
+      "T"
+     ],
+     "start": 960,
+     "end": 1140
+    }
+   ],
+   "room": "ICS PC5",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC128-A-4L",
+   "code": "CMSC 128",
+   "title": "Introduction to Software Engineering",
+   "units": 3,
+   "section": "A-4L",
+   "type": "LAB",
+   "parentSection": "A",
+   "meetings": [
+    {
+     "days": [
+      "W"
+     ],
+     "start": 960,
+     "end": 1140
+    }
+   ],
+   "room": "ICS PC5",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC128-A-5L",
+   "code": "CMSC 128",
+   "title": "Introduction to Software Engineering",
+   "units": 3,
+   "section": "A-5L",
+   "type": "LAB",
+   "parentSection": "A",
+   "meetings": [
+    {
+     "days": [
+      "F"
+     ],
+     "start": 600,
+     "end": 780
+    }
+   ],
+   "room": "ICS PC4",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC128-T-1L",
+   "code": "CMSC 128",
+   "title": "Introduction to Software Engineering",
+   "units": 3,
+   "section": "T-1L",
+   "type": "LAB",
+   "parentSection": "T",
+   "meetings": [
+    {
+     "days": [
+      "M"
+     ],
+     "start": 960,
+     "end": 1140
+    }
+   ],
+   "room": "ICS PC4",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC128-T-2L",
+   "code": "CMSC 128",
+   "title": "Introduction to Software Engineering",
+   "units": 3,
+   "section": "T-2L",
+   "type": "LAB",
+   "parentSection": "T",
+   "meetings": [
+    {
+     "days": [
+      "T"
+     ],
+     "start": 780,
+     "end": 960
+    }
+   ],
+   "room": "ICS PC5",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC128-T-3L",
+   "code": "CMSC 128",
+   "title": "Introduction to Software Engineering",
+   "units": 3,
+   "section": "T-3L",
+   "type": "LAB",
+   "parentSection": "T",
+   "meetings": [
+    {
+     "days": [
+      "W"
+     ],
+     "start": 600,
+     "end": 780
+    }
+   ],
+   "room": "ICS PC5",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC128-T-4L",
+   "code": "CMSC 128",
+   "title": "Introduction to Software Engineering",
+   "units": 3,
+   "section": "T-4L",
+   "type": "LAB",
+   "parentSection": "T",
+   "meetings": [
+    {
+     "days": [
+      "Th"
+     ],
+     "start": 600,
+     "end": 780
+    }
+   ],
+   "room": "ICS PC5",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC128-T-5L",
+   "code": "CMSC 128",
+   "title": "Introduction to Software Engineering",
+   "units": 3,
+   "section": "T-5L",
+   "type": "LAB",
+   "parentSection": "T",
+   "meetings": [
+    {
+     "days": [
+      "Th"
+     ],
+     "start": 960,
+     "end": 1140
+    }
+   ],
+   "room": "ICS PC5",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC137-AB",
+   "code": "CMSC 137",
+   "title": "Data Communications and Networking",
+   "units": 3,
+   "section": "AB",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "W",
+      "F"
+     ],
+     "start": 480,
+     "end": 540
+    }
+   ],
+   "room": "EAA LH",
+   "faculty": [],
+   "slots": {
+    "max": 100,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC137-B",
+   "code": "CMSC 137",
+   "title": "Data Communications and Networking",
+   "units": 3,
+   "section": "B",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "W",
+      "F"
+     ],
+     "start": 540,
+     "end": 600
+    }
+   ],
+   "room": "EAA LH",
+   "faculty": [],
+   "slots": {
+    "max": 120,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC137-AB-1L",
+   "code": "CMSC 137",
+   "title": "Data Communications and Networking",
+   "units": 3,
+   "section": "AB-1L",
+   "type": "LAB",
+   "parentSection": "AB",
+   "meetings": [
+    {
+     "days": [
+      "T"
+     ],
+     "start": 600,
+     "end": 780
+    }
+   ],
+   "room": "ICS PC9",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC137-AB-2L",
+   "code": "CMSC 137",
+   "title": "Data Communications and Networking",
+   "units": 3,
+   "section": "AB-2L",
+   "type": "LAB",
+   "parentSection": "AB",
+   "meetings": [
+    {
+     "days": [
+      "Th"
+     ],
+     "start": 600,
+     "end": 780
+    }
+   ],
+   "room": "ICS PC9",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC137-AB-3L",
+   "code": "CMSC 137",
+   "title": "Data Communications and Networking",
+   "units": 3,
+   "section": "AB-3L",
+   "type": "LAB",
+   "parentSection": "AB",
+   "meetings": [
+    {
+     "days": [
+      "Th"
+     ],
+     "start": 960,
+     "end": 1140
+    }
+   ],
+   "room": "ICS PC9",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC137-AB-4L",
+   "code": "CMSC 137",
+   "title": "Data Communications and Networking",
+   "units": 3,
+   "section": "AB-4L",
+   "type": "LAB",
+   "parentSection": "AB",
+   "meetings": [
+    {
+     "days": [
+      "F"
+     ],
+     "start": 600,
+     "end": 780
+    }
+   ],
+   "room": "ICS PC9",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC137-AB-5L",
+   "code": "CMSC 137",
+   "title": "Data Communications and Networking",
+   "units": 3,
+   "section": "AB-5L",
+   "type": "LAB",
+   "parentSection": "AB",
+   "meetings": [
+    {
+     "days": [
+      "F"
+     ],
+     "start": 960,
+     "end": 1140
+    }
+   ],
+   "room": "ICS PC9",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC137-B-1L",
+   "code": "CMSC 137",
+   "title": "Data Communications and Networking",
+   "units": 3,
+   "section": "B-1L",
+   "type": "LAB",
+   "parentSection": "B",
+   "meetings": [
+    {
+     "days": [
+      "M"
+     ],
+     "start": 780,
+     "end": 960
+    }
+   ],
+   "room": "ICS PC9",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC137-B-2L",
+   "code": "CMSC 137",
+   "title": "Data Communications and Networking",
+   "units": 3,
+   "section": "B-2L",
+   "type": "LAB",
+   "parentSection": "B",
+   "meetings": [
+    {
+     "days": [
+      "T"
+     ],
+     "start": 960,
+     "end": 1140
+    }
+   ],
+   "room": "ICS PC9",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC137-B-3L",
+   "code": "CMSC 137",
+   "title": "Data Communications and Networking",
+   "units": 3,
+   "section": "B-3L",
+   "type": "LAB",
+   "parentSection": "B",
+   "meetings": [
+    {
+     "days": [
+      "W"
+     ],
+     "start": 600,
+     "end": 780
+    }
+   ],
+   "room": "ICS PC9",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC137-B-4L",
+   "code": "CMSC 137",
+   "title": "Data Communications and Networking",
+   "units": 3,
+   "section": "B-4L",
+   "type": "LAB",
+   "parentSection": "B",
+   "meetings": [
+    {
+     "days": [
+      "W"
+     ],
+     "start": 960,
+     "end": 1140
+    }
+   ],
+   "room": "ICS PC9",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC137-B-5L",
+   "code": "CMSC 137",
+   "title": "Data Communications and Networking",
+   "units": 3,
+   "section": "B-5L",
+   "type": "LAB",
+   "parentSection": "B",
+   "meetings": [
+    {
+     "days": [
+      "Th"
+     ],
+     "start": 780,
+     "end": 960
+    }
+   ],
+   "room": "ICS PC9",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC137-B-6L",
+   "code": "CMSC 137",
+   "title": "Data Communications and Networking",
+   "units": 3,
+   "section": "B-6L",
+   "type": "LAB",
+   "parentSection": "B",
+   "meetings": [
+    {
+     "days": [
+      "F"
+     ],
+     "start": 780,
+     "end": 960
+    }
+   ],
+   "room": "ICS PC9",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC142-ST",
+   "code": "CMSC 142",
+   "title": "Design and Analysis of Algorithms",
+   "units": 3,
+   "section": "ST",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "T",
+      "Th"
+     ],
+     "start": 480,
+     "end": 540
+    }
+   ],
+   "room": "SMA LH",
+   "faculty": [],
+   "slots": {
+    "max": 80,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC142-T",
+   "code": "CMSC 142",
+   "title": "Design and Analysis of Algorithms",
+   "units": 3,
+   "section": "T",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "T",
+      "Th"
+     ],
+     "start": 540,
+     "end": 600
+    }
+   ],
+   "room": "SMA LH",
+   "faculty": [],
+   "slots": {
+    "max": 100,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC142-ST-1L",
+   "code": "CMSC 142",
+   "title": "Design and Analysis of Algorithms",
+   "units": 3,
+   "section": "ST-1L",
+   "type": "LAB",
+   "parentSection": "ST",
+   "meetings": [
+    {
+     "days": [
+      "M"
+     ],
+     "start": 780,
+     "end": 960
+    }
+   ],
+   "room": "ICS PC2",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC142-ST-2L",
+   "code": "CMSC 142",
+   "title": "Design and Analysis of Algorithms",
+   "units": 3,
+   "section": "ST-2L",
+   "type": "LAB",
+   "parentSection": "ST",
+   "meetings": [
+    {
+     "days": [
+      "T"
+     ],
+     "start": 600,
+     "end": 780
+    }
+   ],
+   "room": "ICS PC7",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC142-ST-3L",
+   "code": "CMSC 142",
+   "title": "Design and Analysis of Algorithms",
+   "units": 3,
+   "section": "ST-3L",
+   "type": "LAB",
+   "parentSection": "ST",
+   "meetings": [
+    {
+     "days": [
+      "Th"
+     ],
+     "start": 960,
+     "end": 1140
+    }
+   ],
+   "room": "ICS PC2",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC142-ST-4L",
+   "code": "CMSC 142",
+   "title": "Design and Analysis of Algorithms",
+   "units": 3,
+   "section": "ST-4L",
+   "type": "LAB",
+   "parentSection": "ST",
+   "meetings": [
+    {
+     "days": [
+      "F"
+     ],
+     "start": 600,
+     "end": 780
+    }
+   ],
+   "room": "ICS PC2",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC142-T-1L",
+   "code": "CMSC 142",
+   "title": "Design and Analysis of Algorithms",
+   "units": 3,
+   "section": "T-1L",
+   "type": "LAB",
+   "parentSection": "T",
+   "meetings": [
+    {
+     "days": [
+      "M"
+     ],
+     "start": 600,
+     "end": 780
+    }
+   ],
+   "room": "ICS PC7",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC142-T-2L",
+   "code": "CMSC 142",
+   "title": "Design and Analysis of Algorithms",
+   "units": 3,
+   "section": "T-2L",
+   "type": "LAB",
+   "parentSection": "T",
+   "meetings": [
+    {
+     "days": [
+      "T"
+     ],
+     "start": 780,
+     "end": 960
+    }
+   ],
+   "room": "ICS PC2",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC142-T-3L",
+   "code": "CMSC 142",
+   "title": "Design and Analysis of Algorithms",
+   "units": 3,
+   "section": "T-3L",
+   "type": "LAB",
+   "parentSection": "T",
+   "meetings": [
+    {
+     "days": [
+      "W"
+     ],
+     "start": 780,
+     "end": 960
+    }
+   ],
+   "room": "ICS PC7",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC142-T-4L",
+   "code": "CMSC 142",
+   "title": "Design and Analysis of Algorithms",
+   "units": 3,
+   "section": "T-4L",
+   "type": "LAB",
+   "parentSection": "T",
+   "meetings": [
+    {
+     "days": [
+      "W"
+     ],
+     "start": 780,
+     "end": 960
+    }
+   ],
+   "room": "ICS PC2",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC142-T-5L",
+   "code": "CMSC 142",
+   "title": "Design and Analysis of Algorithms",
+   "units": 3,
+   "section": "T-5L",
+   "type": "LAB",
+   "parentSection": "T",
+   "meetings": [
+    {
+     "days": [
+      "Th"
+     ],
+     "start": 960,
+     "end": 1140
+    }
+   ],
+   "room": "ICS PC7",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC180-AB",
+   "code": "CMSC 180",
+   "title": "Introduction to Parallel Computing",
+   "units": 3,
+   "section": "AB",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "M"
+     ],
+     "start": 480,
+     "end": 600
+    }
+   ],
+   "room": "EAA LH",
+   "faculty": [],
+   "slots": {
+    "max": 140,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC180-CD",
+   "code": "CMSC 180",
+   "title": "Introduction to Parallel Computing",
+   "units": 3,
+   "section": "CD",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "M"
+     ],
+     "start": 660,
+     "end": 780
+    }
+   ],
+   "room": "EAA LH",
+   "faculty": [],
+   "slots": {
+    "max": 100,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC180-AB-1L",
+   "code": "CMSC 180",
+   "title": "Introduction to Parallel Computing",
+   "units": 3,
+   "section": "AB-1L",
+   "type": "LAB",
+   "parentSection": "AB",
+   "meetings": [
+    {
+     "days": [
+      "M"
+     ],
+     "start": 600,
+     "end": 780
+    }
+   ],
+   "room": "ICS PC3",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC180-AB-2L",
+   "code": "CMSC 180",
+   "title": "Introduction to Parallel Computing",
+   "units": 3,
+   "section": "AB-2L",
+   "type": "LAB",
+   "parentSection": "AB",
+   "meetings": [
+    {
+     "days": [
+      "T"
+     ],
+     "start": 600,
+     "end": 780
+    }
+   ],
+   "room": "ICS PC3",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC180-AB-3L",
+   "code": "CMSC 180",
+   "title": "Introduction to Parallel Computing",
+   "units": 3,
+   "section": "AB-3L",
+   "type": "LAB",
+   "parentSection": "AB",
+   "meetings": [
+    {
+     "days": [
+      "T"
+     ],
+     "start": 780,
+     "end": 960
+    }
+   ],
+   "room": "ICS PC3",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC180-AB-4L",
+   "code": "CMSC 180",
+   "title": "Introduction to Parallel Computing",
+   "units": 3,
+   "section": "AB-4L",
+   "type": "LAB",
+   "parentSection": "AB",
+   "meetings": [
+    {
+     "days": [
+      "T"
+     ],
+     "start": 960,
+     "end": 1140
+    }
+   ],
+   "room": "ICS PC3",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC180-AB-5L",
+   "code": "CMSC 180",
+   "title": "Introduction to Parallel Computing",
+   "units": 3,
+   "section": "AB-5L",
+   "type": "LAB",
+   "parentSection": "AB",
+   "meetings": [
+    {
+     "days": [
+      "W"
+     ],
+     "start": 780,
+     "end": 960
+    }
+   ],
+   "room": "ICS PC3",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC180-AB-6L",
+   "code": "CMSC 180",
+   "title": "Introduction to Parallel Computing",
+   "units": 3,
+   "section": "AB-6L",
+   "type": "LAB",
+   "parentSection": "AB",
+   "meetings": [
+    {
+     "days": [
+      "W"
+     ],
+     "start": 960,
+     "end": 1140
+    }
+   ],
+   "room": "ICS PC3",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC180-AB-7L",
+   "code": "CMSC 180",
+   "title": "Introduction to Parallel Computing",
+   "units": 3,
+   "section": "AB-7L",
+   "type": "LAB",
+   "parentSection": "AB",
+   "meetings": [
+    {
+     "days": [
+      "M"
+     ],
+     "start": 780,
+     "end": 960
+    }
+   ],
+   "room": "ICS PC3",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC180-CD-1L",
+   "code": "CMSC 180",
+   "title": "Introduction to Parallel Computing",
+   "units": 3,
+   "section": "CD-1L",
+   "type": "LAB",
+   "parentSection": "CD",
+   "meetings": [
+    {
+     "days": [
+      "M"
+     ],
+     "start": 960,
+     "end": 1140
+    }
+   ],
+   "room": "ICS PC3",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC180-CD-2L",
+   "code": "CMSC 180",
+   "title": "Introduction to Parallel Computing",
+   "units": 3,
+   "section": "CD-2L",
+   "type": "LAB",
+   "parentSection": "CD",
+   "meetings": [
+    {
+     "days": [
+      "Th"
+     ],
+     "start": 600,
+     "end": 780
+    }
+   ],
+   "room": "ICS PC3",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC180-CD-3L",
+   "code": "CMSC 180",
+   "title": "Introduction to Parallel Computing",
+   "units": 3,
+   "section": "CD-3L",
+   "type": "LAB",
+   "parentSection": "CD",
+   "meetings": [
+    {
+     "days": [
+      "Th"
+     ],
+     "start": 780,
+     "end": 960
+    }
+   ],
+   "room": "ICS PC3",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC180-CD-4L",
+   "code": "CMSC 180",
+   "title": "Introduction to Parallel Computing",
+   "units": 3,
+   "section": "CD-4L",
+   "type": "LAB",
+   "parentSection": "CD",
+   "meetings": [
+    {
+     "days": [
+      "Th"
+     ],
+     "start": 960,
+     "end": 1140
+    }
+   ],
+   "room": "ICS PC3",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC180-CD-5L",
+   "code": "CMSC 180",
+   "title": "Introduction to Parallel Computing",
+   "units": 3,
+   "section": "CD-5L",
+   "type": "LAB",
+   "parentSection": "CD",
+   "meetings": [
+    {
+     "days": [
+      "F"
+     ],
+     "start": 780,
+     "end": 960
+    }
+   ],
+   "room": "ICS PC3",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json"
+  },
+  {
+   "id": "CMSC191-EF",
+   "code": "CMSC 191",
+   "title": "Special Topics",
+   "units": 3,
+   "section": "EF",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "M"
+     ],
+     "start": 780,
+     "end": 960
+    }
+   ],
+   "room": "EAA LH (D-206)",
+   "faculty": [],
+   "slots": {
+    "max": 40,
+    "active": 0
+   },
+   "consent": "I",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json",
+   "topic": "Knowledge Management Systems"
+  },
+  {
+   "id": "CMSC191-WX",
+   "code": "CMSC 191",
+   "title": "Special Topics",
+   "units": 3,
+   "section": "WX",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "T"
+     ],
+     "start": 780,
+     "end": 960
+    }
+   ],
+   "room": "EAA LH (D-206)",
+   "faculty": [],
+   "slots": {
+    "max": 40,
+    "active": 0
+   },
+   "consent": "I",
+   "status": "Active",
+   "source": "AmisTerm1262_CMSC.json",
+   "topic": "Introduction to Natural Language Processing"
+  },
+  {
+   "id": "SAS1-A",
+   "code": "SAS 1",
+   "title": "(GE). Self and Society",
+   "units": 3,
+   "section": "A",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "W",
+      "F"
+     ],
+     "start": 420,
+     "end": 510
+    }
+   ],
+   "room": "CAS B03",
+   "faculty": [
+    "DIZON-LUNA, STEPHANIE ROSE T."
+   ],
+   "slots": {
+    "max": 35,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_SAS1.json"
+  },
+  {
+   "id": "SAS1-B",
+   "code": "SAS 1",
+   "title": "(GE). Self and Society",
+   "units": 3,
+   "section": "B",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "W",
+      "F"
+     ],
+     "start": 510,
+     "end": 600
+    }
+   ],
+   "room": "CAS 101",
+   "faculty": [
+    "BAES, AMAPOLA L."
+   ],
+   "slots": {
+    "max": 35,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_SAS1.json"
+  },
+  {
+   "id": "SAS1-C",
+   "code": "SAS 1",
+   "title": "(GE). Self and Society",
+   "units": 3,
+   "section": "C",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "W",
+      "F"
+     ],
+     "start": 600,
+     "end": 690
+    }
+   ],
+   "room": "CAS 101",
+   "faculty": [
+    "BAES, AMAPOLA L."
+   ],
+   "slots": {
+    "max": 35,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_SAS1.json"
+  },
+  {
+   "id": "SAS1-D1",
+   "code": "SAS 1",
+   "title": "(GE). Self and Society",
+   "units": 3,
+   "section": "D1",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "W",
+      "F"
+     ],
+     "start": 690,
+     "end": 780
+    }
+   ],
+   "room": "CAS 102",
+   "faculty": [
+    "DAYAO, JOYCE O."
+   ],
+   "slots": {
+    "max": 35,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_SAS1.json"
+  },
+  {
+   "id": "SAS1-D2",
+   "code": "SAS 1",
+   "title": "(GE). Self and Society",
+   "units": 3,
+   "section": "D2",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "W",
+      "F"
+     ],
+     "start": 690,
+     "end": 780
+    }
+   ],
+   "room": "CAS 104",
+   "faculty": [
+    "VIRAY, TEOFILO C."
+   ],
+   "slots": {
+    "max": 35,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_SAS1.json"
+  },
+  {
+   "id": "SAS1-E1",
+   "code": "SAS 1",
+   "title": "(GE). Self and Society",
+   "units": 3,
+   "section": "E1",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "W",
+      "F"
+     ],
+     "start": 780,
+     "end": 870
+    }
+   ],
+   "room": "CAS 101",
+   "faculty": [
+    "DAYAO, JOYCE O."
+   ],
+   "slots": {
+    "max": 35,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_SAS1.json"
+  },
+  {
+   "id": "SAS1-E2",
+   "code": "SAS 1",
+   "title": "(GE). Self and Society",
+   "units": 3,
+   "section": "E2",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "W",
+      "F"
+     ],
+     "start": 780,
+     "end": 870
+    }
+   ],
+   "room": "CAS B03",
+   "faculty": [
+    "FULO, JOYCE ANNE T."
+   ],
+   "slots": {
+    "max": 35,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_SAS1.json"
+  },
+  {
+   "id": "SAS1-F",
+   "code": "SAS 1",
+   "title": "(GE). Self and Society",
+   "units": 3,
+   "section": "F",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "W",
+      "F"
+     ],
+     "start": 870,
+     "end": 960
+    }
+   ],
+   "room": "CAS A2 103",
+   "faculty": [
+    "ENANO, THERESE VICTORIA B."
+   ],
+   "slots": {
+    "max": 35,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_SAS1.json"
+  },
+  {
+   "id": "SAS1-G1",
+   "code": "SAS 1",
+   "title": "(GE). Self and Society",
+   "units": 3,
+   "section": "G1",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "W",
+      "F"
+     ],
+     "start": 960,
+     "end": 1050
+    }
+   ],
+   "room": "CAS 104",
+   "faculty": [
+    "FULO, JOYCE ANNE T."
+   ],
+   "slots": {
+    "max": 35,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_SAS1.json"
+  },
+  {
+   "id": "SAS1-G2",
+   "code": "SAS 1",
+   "title": "(GE). Self and Society",
+   "units": 3,
+   "section": "G2",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "W",
+      "F"
+     ],
+     "start": 960,
+     "end": 1050
+    }
+   ],
+   "room": "CAS A1 304",
+   "faculty": [
+    "ENANO, THERESE VICTORIA B."
+   ],
+   "slots": {
+    "max": 35,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_SAS1.json"
+  },
+  {
+   "id": "SAS1-S",
+   "code": "SAS 1",
+   "title": "(GE). Self and Society",
+   "units": 3,
+   "section": "S",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "T",
+      "Th"
+     ],
+     "start": 420,
+     "end": 510
+    }
+   ],
+   "room": "CAS 101",
+   "faculty": [
+    "BANDOY, LAARNI LEE V."
+   ],
+   "slots": {
+    "max": 35,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_SAS1.json"
+  },
+  {
+   "id": "SAS1-T",
+   "code": "SAS 1",
+   "title": "(GE). Self and Society",
+   "units": 3,
+   "section": "T",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "T",
+      "Th"
+     ],
+     "start": 510,
+     "end": 600
+    }
+   ],
+   "room": "CAS B03",
+   "faculty": [
+    "BANDOY, LAARNI LEE V."
+   ],
+   "slots": {
+    "max": 35,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_SAS1.json"
+  },
+  {
+   "id": "SAS1-U",
+   "code": "SAS 1",
+   "title": "(GE). Self and Society",
+   "units": 3,
+   "section": "U",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "T",
+      "Th"
+     ],
+     "start": 600,
+     "end": 690
+    }
+   ],
+   "room": "CAS 103",
+   "faculty": [
+    "DAYAO, JOYCE O."
+   ],
+   "slots": {
+    "max": 35,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_SAS1.json"
+  },
+  {
+   "id": "SAS1-V1",
+   "code": "SAS 1",
+   "title": "(GE). Self and Society",
+   "units": 3,
+   "section": "V1",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "T",
+      "Th"
+     ],
+     "start": 690,
+     "end": 780
+    }
+   ],
+   "room": "CAS 102",
+   "faculty": [
+    "BAES, AMAPOLA L."
+   ],
+   "slots": {
+    "max": 35,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_SAS1.json"
+  },
+  {
+   "id": "SAS1-V2",
+   "code": "SAS 1",
+   "title": "(GE). Self and Society",
+   "units": 3,
+   "section": "V2",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "T",
+      "Th"
+     ],
+     "start": 690,
+     "end": 780
+    }
+   ],
+   "room": "CAS 104",
+   "faculty": [
+    "ALAGAD, KRISTINE R."
+   ],
+   "slots": {
+    "max": 35,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_SAS1.json"
+  },
+  {
+   "id": "SAS1-W",
+   "code": "SAS 1",
+   "title": "(GE). Self and Society",
+   "units": 3,
+   "section": "W",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "T",
+      "Th"
+     ],
+     "start": 780,
+     "end": 870
+    }
+   ],
+   "room": "CAS 104",
+   "faculty": [
+    "ALAGAD, KRISTINE R."
+   ],
+   "slots": {
+    "max": 35,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_SAS1.json"
+  },
+  {
+   "id": "SAS1-X",
+   "code": "SAS 1",
+   "title": "(GE). Self and Society",
+   "units": 3,
+   "section": "X",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "T",
+      "Th"
+     ],
+     "start": 870,
+     "end": 960
+    }
+   ],
+   "room": "CAS 102",
+   "faculty": [
+    "EUSEBIO, MARK JULIUS F."
+   ],
+   "slots": {
+    "max": 35,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_SAS1.json"
+  },
+  {
+   "id": "SAS1-Y1",
+   "code": "SAS 1",
+   "title": "(GE). Self and Society",
+   "units": 3,
+   "section": "Y1",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "T",
+      "Th"
+     ],
+     "start": 960,
+     "end": 1050
+    }
+   ],
+   "room": "CAS 103",
+   "faculty": [
+    "ENANO, THERESE VICTORIA B."
+   ],
+   "slots": {
+    "max": 35,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_SAS1.json"
+  },
+  {
+   "id": "SAS1-Y2",
+   "code": "SAS 1",
+   "title": "(GE). Self and Society",
+   "units": 3,
+   "section": "Y2",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "T",
+      "Th"
+     ],
+     "start": 960,
+     "end": 1050
+    }
+   ],
+   "room": "CAS B03",
+   "faculty": [
+    "DIZON-LUNA, STEPHANIE ROSE T."
+   ],
+   "slots": {
+    "max": 35,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_SAS1.json"
+  },
+  {
+   "id": "SAS1-Z",
+   "code": "SAS 1",
+   "title": "(GE). Self and Society",
+   "units": 3,
+   "section": "Z",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "T",
+      "Th"
+     ],
+     "start": 1050,
+     "end": 1140
+    }
+   ],
+   "room": "CAS A2 101",
+   "faculty": [
+    "DIZON-LUNA, STEPHANIE ROSE T."
+   ],
+   "slots": {
+    "max": 35,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_SAS1.json"
+  },
+  {
+   "id": "JAP10-D",
+   "code": "JAP 10",
+   "title": "Elementary Japanese I",
+   "units": 3,
+   "section": "D",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "W",
+      "F"
+     ],
+     "start": 690,
+     "end": 780
+    }
+   ],
+   "room": "CAS 110",
+   "faculty": [],
+   "slots": {
+    "max": 10,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_JAP10.json",
+   "hiddenInAmis": true
+  },
+  {
+   "id": "JAP10-E",
+   "code": "JAP 10",
+   "title": "Elementary Japanese I",
+   "units": 3,
+   "section": "E",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "W",
+      "F"
+     ],
+     "start": 780,
+     "end": 870
+    }
+   ],
+   "room": "CAS 110",
+   "faculty": [],
+   "slots": {
+    "max": 10,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_JAP10.json",
+   "hiddenInAmis": true
+  },
+  {
+   "id": "JAP10-H",
+   "code": "JAP 10",
+   "title": "Elementary Japanese I",
+   "units": 3,
+   "section": "H",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "W",
+      "F"
+     ],
+     "start": 1050,
+     "end": 1140
+    }
+   ],
+   "room": "CAS 109",
+   "faculty": [],
+   "slots": {
+    "max": 10,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_JAP10.json",
+   "hiddenInAmis": true
+  },
+  {
+   "id": "JAP10-U",
+   "code": "JAP 10",
+   "title": "Elementary Japanese I",
+   "units": 3,
+   "section": "U",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "T",
+      "Th"
+     ],
+     "start": 600,
+     "end": 690
+    }
+   ],
+   "room": "CAS 108",
+   "faculty": [],
+   "slots": {
+    "max": 10,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_JAP10.json",
+   "hiddenInAmis": true
+  },
+  {
+   "id": "JAP10-Y",
+   "code": "JAP 10",
+   "title": "Elementary Japanese I",
+   "units": 3,
+   "section": "Y",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "T",
+      "Th"
+     ],
+     "start": 960,
+     "end": 1050
+    }
+   ],
+   "room": "LITE ROOM 5",
+   "faculty": [],
+   "slots": {
+    "max": 10,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_JAP10.json",
+   "hiddenInAmis": true
+  }
+ ]
+}
