@@ -1,6 +1,7 @@
 # Smon's 2nd Sem Schedule
  
-note: this will not show my actual sched, this is only for viewing potential combinations, given some custom constraints 
+note: this will not show my actual sched, this is only for viewing potential combinations, given some custom constraints  
+note 2: this is mostly for personal use :3, so it is limited to courses that im planning to take.
 
 A public, read-only schedule viewer and personal timetable builder for UPLB AY 2026–2027, second semester (term 1262). The viewer at `/` shows the published schedule and any schedule shared through a link. The builder at `/build.html` opens with Smon's presets and works entirely in the browser.
 
