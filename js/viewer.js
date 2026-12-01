@@ -46,7 +46,7 @@ const $ = (id) => document.getElementById(id);
 const ROW_HEIGHT = 24;
 
 function getRowHeight() {
-  return ROW_HEIGHT;
+  return isMobile() ? 28 : ROW_HEIGHT;
 }
 
 function minsToTime(mins) {
@@ -62,6 +62,16 @@ function minsToCompact(mins) {
   const m = mins % 60;
   const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
   return `${h12}:${String(m).padStart(2, '0')}`;
+}
+
+function minsToHourShort(mins) {
+  const h24 = Math.floor(mins / 60);
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  return `${h12}${h24 >= 12 ? 'p' : 'a'}`;
+}
+
+function isMobile() {
+  return window.matchMedia('(max-width: 639px)').matches;
 }
 
 function formatDays(days) {
@@ -417,16 +427,30 @@ function renderStats() {
   $('stat-gaps').textContent = metrics.totalGapHours;
 }
 
+function renderConflictNote(conflictingUids, messages) {
+  const note = $('conflict-note');
+  if (!note) return;
+  const has = conflictingUids.size > 0;
+  note.classList.toggle('hidden', !has);
+  note.classList.toggle('flex', has);
+  if (!has) return;
+  const text = $('conflict-note-text');
+  if (text) {
+    const count = messages.length;
+    text.textContent = `${count} schedule conflict${count === 1 ? '' : 's'}: ${messages.slice(0, 2).join('; ')}${count > 2 ? '; …' : ''}`;
+  }
+}
+
 function renderDayHeaders() {
   const container = $('viewer-day-headers');
   container.innerHTML = '';
   const time = document.createElement('div');
-  time.className = 'py-2 px-2 text-center font-mono text-[10px] text-slate-400';
+  time.className = 'viewer-day-header py-2 px-2 text-center font-mono text-[10px] text-slate-400';
   time.textContent = 'TIME';
   container.appendChild(time);
   for (const day of DAYS) {
     const cell = document.createElement('div');
-    cell.className = 'border-l border-slate-200 py-2 px-2 text-center dark:border-slate-800';
+    cell.className = 'viewer-day-header border-l border-slate-200 py-2 px-2 text-center dark:border-slate-800';
     cell.textContent = DAY_NAMES[day].toUpperCase();
     container.appendChild(cell);
   }
@@ -438,7 +462,9 @@ function renderGrid() {
   const rowHeight = getRowHeight();
   const rowCount = (GRID_END - GRID_START) / SLOT_MINS;
   const totalHeight = rowCount * rowHeight;
-  const { conflictingUids } = detectConflicts(state.items);
+  const { conflictingUids, messages } = detectConflicts(state.items);
+  const compactLabels = isMobile();
+  renderConflictNote(conflictingUids, messages);
 
   const timeColumn = document.createElement('div');
   timeColumn.className = 'viewer-time';
@@ -446,11 +472,11 @@ function renderGrid() {
   for (let i = 0; i < rowCount; i++) {
     const mins = GRID_START + i * SLOT_MINS;
     const cell = document.createElement('div');
-    cell.className = mins % 60 === 0
+    cell.className = `viewer-time-cell ${mins % 60 === 0
       ? 'flex items-start justify-end border-t border-slate-200 px-1.5 pt-1 font-mono text-[10px] font-semibold leading-none text-slate-600 dark:border-slate-800 dark:text-slate-300'
-      : 'flex items-start justify-end border-t border-dashed border-slate-100 px-1.5 pt-1 font-mono text-[10px] leading-none text-transparent dark:border-slate-800/50';
+      : 'flex items-start justify-end border-t border-dashed border-slate-100 px-1.5 pt-1 font-mono text-[10px] leading-none text-transparent dark:border-slate-800/50'}`;
     cell.style.height = `${rowHeight}px`;
-    cell.textContent = mins % 60 === 0 ? minsToTime(mins) : '';
+    cell.textContent = mins % 60 === 0 ? (compactLabels ? minsToHourShort(mins) : minsToTime(mins)) : '';
     timeColumn.appendChild(cell);
   }
   grid.appendChild(timeColumn);
@@ -493,20 +519,22 @@ function renderGrid() {
       const leftPercent = columnIndex * widthPercent;
       const style = COLOR_STYLES[event.color] || COLOR_STYLES.slate;
 
+      const isConflict = conflictingUids.has(event.uid);
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = `viewer-card ${style.bg} ${style.border} ${style.text}${height < 42 ? ' compact' : ''}${conflictingUids.has(event.uid) ? ' viewer-card-conflict' : ''}`;
+      card.className = `viewer-card ${style.bg} ${style.border} ${style.text}${height < 42 ? ' compact' : ''}${isConflict ? ' viewer-card-conflict' : ''}`;
       card.style.top = `${top + 1}px`;
       card.style.height = `${height}px`;
       card.style.left = `calc(${leftPercent}% + 2px)`;
       card.style.width = `calc(${widthPercent}% - 4px)`;
-      card.setAttribute('aria-label', `${event.code} ${event.section}, ${formatDays(event.days)} ${minsToTime(event.start)} to ${minsToTime(event.end)}, ${event.room}`);
+      card.setAttribute('aria-label', `${event.code} ${event.section}, ${formatDays(event.days)} ${minsToTime(event.start)} to ${minsToTime(event.end)}, ${event.room}${isConflict ? ', scheduling conflict' : ''}`);
       card.innerHTML = `
         <span class="viewer-card-head">
           <span class="viewer-card-code">${escapeHtml(event.code)} <span>${escapeHtml(event.section)}</span></span>
           <span class="viewer-card-details ${style.sub}">${minsToCompact(event.start)}–${minsToCompact(event.end)} · ${escapeHtml(event.room)}</span>
         </span>
         ${height >= 64 ? `<span class="viewer-card-faculty">${escapeHtml(event.type)} · ${escapeHtml(event.faculty)}</span>` : ''}
+        ${isConflict ? '<span class="viewer-card-flag" aria-hidden="true">!</span>' : ''}
       `;
       card.addEventListener('click', () => openSheet(event));
       overlay.appendChild(card);
