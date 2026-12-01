@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My 2nd Sem Schedule — AY 2026–2027</title>
-  <meta name="description" content="My published 2nd semester schedule for AY 2026–2027, term 1262." />
+  <title>smon's 2nd sem sched</title>
+  <meta name="description" content="smon's 2nd sem sched for AY 2026–2027, term 1262." />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <script>
     try {
@@ -29,7 +29,7 @@
     <div class="mx-auto flex max-w-[1100px] items-center justify-between gap-3">
       <a href="./" class="flex items-center gap-2.5">
         <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-upmaroon-700 text-xs font-extrabold tracking-tight text-white">1262</span>
-        <span class="text-sm font-bold tracking-tight">My 2nd Sem Schedule</span>
+        <span class="text-sm font-bold tracking-tight">smon's 2nd sem sched</span>
       </a>
       <div class="flex items-center gap-2">
         <span class="hidden items-center rounded-full border border-upforest-600/20 bg-upforest-600/10 px-2.5 py-1 text-[10px] font-semibold text-upforest-600 sm:inline-flex dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
@@ -48,8 +48,7 @@
 
     <section class="mb-5">
       <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-upmaroon-700 dark:text-rose-400">2nd Semester · AY 2026–2027</p>
-      <h1 class="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">My 2nd Sem Schedule</h1>
-      <p id="viewer-subtitle" class="mt-1.5 max-w-2xl text-sm text-slate-600 dark:text-slate-400">Published schedule for term 1262. Preview Smon's drafts, or plan your own combination below.</p>
+      <h1 class="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">smon's 2nd sem sched</h1>
       <p id="updated-at" class="mt-1 text-[11px] text-slate-500 dark:text-slate-400"></p>
 
       <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -84,6 +83,26 @@
       <span id="preview-banner-text"></span>
       <button id="back-to-published" type="button" class="shrink-0 rounded-lg bg-amber-900 px-2.5 py-1 text-[11px] font-bold text-white dark:bg-amber-200 dark:text-amber-950">Back to published</button>
     </div>
+
+    <section id="timetable-section" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/90 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-900">
+        <div class="flex items-center gap-2">
+          <span class="h-2.5 w-2.5 rounded-full bg-upmaroon-700"></span>
+          <h2 class="text-xs font-extrabold tracking-tight sm:text-sm">Weekly timetable</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <p class="text-[10px] font-medium text-slate-500 dark:text-slate-400 sm:text-[11px]">Mon–Sat · 7:00 AM – 7:30 PM</p>
+          <div id="timetable-nav" class="hidden items-center gap-1">
+            <button id="timetable-prev" type="button" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-700 transition hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-700" aria-label="Previous combination">←</button>
+            <span id="timetable-index" class="min-w-[52px] text-center font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-300">0 / 0</span>
+            <button id="timetable-next" type="button" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-700 transition hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-700" aria-label="Next combination">→</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="viewer-day-headers border-b border-slate-200 bg-slate-100/90 text-[11px] font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-800/90 dark:text-slate-200" id="viewer-day-headers"></div>
+      <div id="viewer-grid" class="viewer-grid select-none"></div>
+    </section>
 
     <section class="no-print mb-3 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
       <button id="planner-toggle" type="button" class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-slate-50 dark:hover:bg-slate-800/60" aria-expanded="false" aria-controls="planner-panel">
@@ -156,19 +175,6 @@
       </div>
     </section>
 
-    <section id="timetable-section" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/90 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-900">
-        <div class="flex items-center gap-2">
-          <span class="h-2.5 w-2.5 rounded-full bg-upmaroon-700"></span>
-          <h2 class="text-xs font-extrabold tracking-tight sm:text-sm">Weekly timetable</h2>
-        </div>
-        <p class="text-[10px] font-medium text-slate-500 dark:text-slate-400 sm:text-[11px]">Mon–Sat · 7:00 AM – 7:30 PM</p>
-      </div>
-
-      <div class="viewer-day-headers border-b border-slate-200 bg-slate-100/90 text-[11px] font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-800/90 dark:text-slate-200" id="viewer-day-headers"></div>
-      <div id="viewer-grid" class="viewer-grid select-none"></div>
-    </section>
-
     <section class="mt-5">
       <div class="mb-2 flex items-end justify-between gap-3">
         <div>
@@ -179,17 +185,6 @@
       <div id="course-list" class="grid grid-cols-1 gap-2 sm:grid-cols-2"></div>
     </section>
 
-    <section id="drafts-section" class="mt-6 hidden">
-      <div class="mb-2">
-        <h2 class="text-base font-extrabold tracking-tight">Drafts &amp; saved choices</h2>
-        <p class="text-[11px] text-slate-500 dark:text-slate-400">Smon's public drafts, and the generator setups behind them. Preview any draft, or load a saved choice into the planner.</p>
-      </div>
-      <div id="drafts-list" class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3"></div>
-      <div class="mt-4">
-        <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Saved choices</h3>
-        <div id="choices-list" class="mt-2 flex flex-wrap gap-2"></div>
-      </div>
-    </section>
   </main>
 
   <footer class="border-t border-slate-200 px-4 py-4 dark:border-slate-800">
