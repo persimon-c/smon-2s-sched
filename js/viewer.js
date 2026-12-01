@@ -24,7 +24,7 @@ const COLOR_STYLES = {
 const PALETTE = {
   blue: '#5b8def', emerald: '#439a78', purple: '#704C96', amber: '#c98528',
   rose: '#b25bb5', teal: '#2e938a', pink: '#d16496', indigo: '#6a67ce',
-  cyan: '#3a97b3', slate: '#9270B8',
+  cyan: '#3a97b3', slate: '#7C5A9F',
 };
 
 const state = {
