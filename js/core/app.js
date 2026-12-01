@@ -49,6 +49,11 @@
     const STORAGE_KEY_DRAFTS = "uplb_saved_drafts";
     const STORAGE_KEY_GEN_CONFIG = "uplb_gen_active_config_v1";
     const STORAGE_KEY_GEN_DRAFTS = "uplb_saved_gen_choices_v1";
+    const STORAGE_KEY_IMPORTED_CATALOG = "smon1262:imported-catalog";
+
+    let NORMALIZER = null;
+    let IMPORTED_CATALOG = null;
+    let pendingImport = null;
 
     /*************************************************************************
      * 2. APPLICATION STATE
@@ -154,7 +159,7 @@
       }, 2800);
     }
 
-    const MODAL_IDS = ["custom-modal", "drafts-modal", "gen-drafts-modal"];
+    const MODAL_IDS = ["custom-modal", "drafts-modal", "gen-drafts-modal", "import-modal"];
     const modalRestoreFocus = new Map();
 
     function modalFocusable(modal) {
@@ -166,6 +171,7 @@
       if (id === "custom-modal") closeCustomModal();
       else if (id === "drafts-modal") closeDraftsModal();
       else if (id === "gen-drafts-modal") closeGenDraftsModal();
+      else if (id === "import-modal") closeImportModal();
     }
 
     function initModalA11y() {
@@ -219,6 +225,191 @@
     }
 
     /*************************************************************************
+     * 3b. HEADER MENU & CATALOG IMPORT
+     *************************************************************************/
+    function toggleHeaderMenu(event) {
+      if (event) event.stopPropagation();
+      const panel = document.getElementById("header-secondary");
+      const btn = document.getElementById("header-more-btn");
+      if (!panel || !btn) return;
+      const willOpen = panel.classList.contains("hidden");
+      panel.classList.toggle("hidden", !willOpen);
+      btn.setAttribute("aria-expanded", String(willOpen));
+    }
+
+    function closeHeaderMenu() {
+      const panel = document.getElementById("header-secondary");
+      const btn = document.getElementById("header-more-btn");
+      if (panel) panel.classList.add("hidden");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+    }
+
+    document.addEventListener("click", (event) => {
+      const panel = document.getElementById("header-secondary");
+      const btn = document.getElementById("header-more-btn");
+      if (!panel || panel.classList.contains("hidden")) return;
+      if (!panel.contains(event.target) && !btn.contains(event.target)) closeHeaderMenu();
+    });
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    }
+
+    function openImportModal() {
+      pendingImport = null;
+      const input = document.getElementById("import-files");
+      if (input) input.value = "";
+      const report = document.getElementById("import-report");
+      if (report) report.innerHTML = "No files selected yet.";
+      const applyBtn = document.getElementById("import-apply");
+      if (applyBtn) applyBtn.disabled = true;
+      const resetBtn = document.getElementById("import-reset");
+      if (resetBtn) resetBtn.classList.toggle("hidden", !IMPORTED_CATALOG);
+      document.getElementById("import-modal").classList.remove("hidden");
+    }
+
+    function closeImportModal() {
+      document.getElementById("import-modal").classList.add("hidden");
+    }
+
+    async function handleImportFiles(event) {
+      const input = event.target;
+      const files = Array.from(input.files || []);
+      const reportEl = document.getElementById("import-report");
+      const applyBtn = document.getElementById("import-apply");
+      pendingImport = null;
+      applyBtn.disabled = true;
+
+      if (!files.length) {
+        reportEl.innerHTML = "No files selected yet.";
+        return;
+      }
+
+      reportEl.innerHTML = `<span class="text-slate-500 dark:text-slate-400">Parsing ${files.length} file${files.length === 1 ? "" : "s"} locally…</span>`;
+
+      const payloads = [];
+      const readErrors = [];
+      for (const file of files) {
+        try {
+          payloads.push({ name: file.name, json: JSON.parse(await file.text()) });
+        } catch (err) {
+          readErrors.push(`${file.name}: ${err.message}`);
+        }
+      }
+      if (!payloads.length) {
+        reportEl.innerHTML = `<div class="text-rose-600 dark:text-rose-400 font-semibold">Could not read any file.</div><ul class="mt-1 list-disc list-inside space-y-0.5">${readErrors.map(e => `<li>${escapeHtml(e)}</li>`).join("")}</ul>`;
+        return;
+      }
+
+      try {
+        if (!NORMALIZER) NORMALIZER = await import(new URL("../normalizer/index.js", APP_SCRIPT_URL).href);
+        const unitsByCode = {};
+        COURSES_CATALOG.forEach(course => { if (course.units != null) unitsByCode[course.code] = course.units; });
+        const { sections, report } = NORMALIZER.normalizeMany(payloads, { facultyStyle: "initial", unitsByCode });
+        pendingImport = { file: NORMALIZER.toCatalogFile(sections, { termId: report.termId ?? 1262, sources: payloads.map(p => p.name) }), sections, report };
+        reportEl.innerHTML = renderImportReport(report, readErrors);
+        applyBtn.disabled = !report.ok;
+      } catch (err) {
+        reportEl.innerHTML = `<div class="text-rose-600 dark:text-rose-400 font-semibold">Import failed: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function renderImportReport(report, readErrors = []) {
+      const t = report.totals;
+      const levelBadge = {
+        error: "bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300",
+        warn: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
+        info: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+      };
+      const counts = { error: 0, warn: 0, info: 0 };
+      report.issues.forEach(i => { counts[i.level] = (counts[i.level] || 0) + 1; });
+      const issueRows = report.issues.slice(0, 60).map(i => `
+        <li class="flex items-start gap-1.5 py-1 border-t border-slate-100 dark:border-slate-800 first:border-0">
+          <span class="shrink-0 px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase ${levelBadge[i.level] || levelBadge.info}">${i.level}</span>
+          <span class="min-w-0 break-words">${escapeHtml(i.file ? `${i.file}: ` : "")}${escapeHtml(i.message)}${i.row ? ` <span class="font-mono text-slate-400">(${escapeHtml(i.row)})</span>` : ""}</span>
+        </li>`).join("");
+      const fileRows = report.files.map(f => `
+        <tr class="border-t border-slate-100 dark:border-slate-800">
+          <td class="py-1 pr-2 font-medium break-all">${escapeHtml(f.name)}</td>
+          <td class="py-1 pr-2 font-mono">${escapeHtml(f.adapter || "—")}</td>
+          <td class="py-1 pr-2 text-right">${f.rows}</td>
+          <td class="py-1 pr-2 text-right">${f.sections}</td>
+          <td class="py-1 text-right ${f.needsReview ? "text-amber-600 dark:text-amber-400 font-semibold" : ""}">${Math.round((f.confidence || 0) * 100)}%</td>
+        </tr>`).join("");
+
+      return `
+        <div class="rounded-xl border ${report.ok ? "border-emerald-200 dark:border-emerald-900 bg-emerald-50/60 dark:bg-emerald-950/40" : "border-rose-200 dark:border-rose-900 bg-rose-50/60 dark:bg-rose-950/40"} px-3 py-2 font-semibold ${report.ok ? "text-emerald-800 dark:text-emerald-200" : "text-rose-700 dark:text-rose-300"}">
+          ${report.ok ? "Looks good — nothing will be applied until you press Apply." : "Fix the errors below before applying."}
+        </div>
+        ${readErrors.length ? `<ul class="mt-2 list-disc list-inside text-rose-600 dark:text-rose-400">${readErrors.map(e => `<li>${escapeHtml(e)}</li>`).join("")}</ul>` : ""}
+        <div class="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+          <div class="rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1"><div class="text-slate-500 dark:text-slate-400">Courses</div><div class="font-bold text-slate-800 dark:text-slate-100">${t.courses}</div></div>
+          <div class="rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1"><div class="text-slate-500 dark:text-slate-400">Sections</div><div class="font-bold text-slate-800 dark:text-slate-100">${t.sections}</div></div>
+          <div class="rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1"><div class="text-slate-500 dark:text-slate-400">Rows read</div><div class="font-bold text-slate-800 dark:text-slate-100">${t.rowsRead}</div></div>
+          <div class="rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1"><div class="text-slate-500 dark:text-slate-400">Problems</div><div class="font-bold text-slate-800 dark:text-slate-100">${counts.error} err · ${counts.warn} warn</div></div>
+        </div>
+        <div class="mt-2 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+          <table class="w-full text-[10px]">
+            <thead class="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400">
+              <tr><th class="text-left px-2 py-1 font-semibold">File</th><th class="text-left px-2 py-1 font-semibold">Shape</th><th class="text-right px-2 py-1 font-semibold">Rows</th><th class="text-right px-2 py-1 font-semibold">Sections</th><th class="text-right px-2 py-1 font-semibold">Match</th></tr>
+            </thead>
+            <tbody>${fileRows}</tbody>
+          </table>
+        </div>
+        ${report.issues.length ? `<ul class="mt-2 max-h-40 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700 px-2 py-1">${issueRows}</ul>` : ""}
+        ${report.issues.length > 60 ? `<div class="mt-1 text-slate-400">…and ${report.issues.length - 60} more issue(s).</div>` : ""}
+        <div class="mt-2 text-slate-500 dark:text-slate-400">${t.excludedInactive} inactive and ${t.hiddenInAmis} hidden AMIS row(s) noted; ${t.labsWithoutLecture} lab(s) without a linked lecture.</div>
+      `;
+    }
+
+    function applyImport() {
+      if (!pendingImport || !pendingImport.report.ok) return;
+      applyImportedCatalog(pendingImport.file);
+      closeImportModal();
+      showToast(`Imported ${pendingImport.report.totals.courses} courses. Saved in this browser.`, "success");
+      pendingImport = null;
+    }
+
+    function applyImportedCatalog(file) {
+      const prevCfg = readCurrentGeneratorConfig();
+      const prevSelected = new Set(state.selectedSectionIds);
+      IMPORTED_CATALOG = file;
+      try { localStorage.setItem(STORAGE_KEY_IMPORTED_CATALOG, JSON.stringify(file)); } catch (err) { console.warn("Could not persist imported catalog", err); }
+      CATALOG_SECTIONS = file.sections || [];
+      COURSES_CATALOG = NORMALIZER.toLegacyCatalog(CATALOG_SECTIONS);
+      const checkedCodes = new Set(prevCfg.checkedCodes || []);
+      COURSES_CATALOG.forEach(course => { course.defaultChecked = checkedCodes.has(course.code); });
+      indexCatalog();
+      state.selectedSectionIds = new Set([...prevSelected].filter(id => SECTION_MAP.has(id)));
+      state.activeCourseFilter = COURSES_CATALOG[0] ? COURSES_CATALOG[0].code : null;
+      state.generatedSchedules = [];
+      state.generatedIndex = 0;
+      const genList = document.getElementById("gen-list-container");
+      if (genList) genList.innerHTML = "";
+      const genTotal = document.getElementById("gen-total-count");
+      if (genTotal) genTotal.textContent = "0";
+      populateSasProfSelect(document.getElementById("palette-sas-prof"), "All SAS 1 Profs");
+      renderSubjectFilterPills();
+      renderCompactPalette();
+      renderGeneratorCourseList();
+      const codes = new Set(COURSES_CATALOG.map(c => c.code));
+      applyGeneratorConfig({
+        ...prevCfg,
+        checkedCodes: (prevCfg.checkedCodes || []).filter(code => codes.has(code)),
+        dayFilters: Object.fromEntries(Object.entries(prevCfg.dayFilters || {}).filter(([code]) => codes.has(code))),
+        locks: Object.fromEntries(Object.entries(prevCfg.locks || {}).filter(([code]) => codes.has(code)))
+      });
+      refreshAll();
+    }
+
+    function resetImportedCatalog() {
+      if (!confirm("Switch back to the built-in term 1262 catalog? Your imported catalog is removed from this browser.")) return;
+      localStorage.removeItem(STORAGE_KEY_IMPORTED_CATALOG);
+      IMPORTED_CATALOG = null;
+      location.reload();
+    }
+
+    /*************************************************************************
      * 4. INITIALIZATION & GRID SKELETON
      *************************************************************************/
     const APP_SCRIPT_URL = document.currentScript ? document.currentScript.src : location.href;
@@ -227,15 +418,27 @@
     let GENERATOR = null;
 
     async function loadCatalog() {
-      const [catalogFile, presets] = await Promise.all([
+      const [remoteCatalog, presets] = await Promise.all([
         fetch("./data/catalog.1262.json").then(r => { if (!r.ok) throw new Error(`catalog ${r.status}`); return r.json(); }),
         fetch("./presets/smon.json").then(r => { if (!r.ok) throw new Error(`presets ${r.status}`); return r.json(); })
       ]);
-      const [{ toLegacyCatalog }, generator] = await Promise.all([
+      const [normalizer, generator] = await Promise.all([
         import(new URL("../normalizer/index.js", APP_SCRIPT_URL).href),
         import(new URL("./generator.js", APP_SCRIPT_URL).href)
       ]);
+      NORMALIZER = normalizer;
+      const { toLegacyCatalog } = normalizer;
       GENERATOR = generator;
+      let catalogFile = remoteCatalog;
+      try {
+        const stored = JSON.parse(localStorage.getItem(STORAGE_KEY_IMPORTED_CATALOG) || "null");
+        if (stored && Array.isArray(stored.sections) && stored.sections.length) {
+          catalogFile = stored;
+          IMPORTED_CATALOG = stored;
+        }
+      } catch (err) {
+        console.warn("Ignoring unreadable imported catalog", err);
+      }
       CATALOG_SECTIONS = catalogFile.sections || [];
       PRESETS = presets;
       COURSES_CATALOG = toLegacyCatalog(CATALOG_SECTIONS);
