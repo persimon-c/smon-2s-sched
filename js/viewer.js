@@ -1,4 +1,5 @@
 import { loadSiteData, resolveSectionMap } from './core/catalog.js';
+import { generateSchedules, describeConfig } from './core/generator.js';
 import { encodeShare, decodeShare } from './share.js';
 
 const DAYS = ['M', 'T', 'W', 'Th', 'F', 'S'];
@@ -31,8 +32,15 @@ const state = {
   items: [],
   selection: { sectionIds: [], customBlocks: [], sections: [] },
   active: 'published',
+  activeDraftName: '',
   colorByCode: new Map(),
+  plannerConfig: null,
+  plannerSolutions: [],
+  plannerIndex: 0,
 };
+
+const PLANNER_STORAGE = 'smon1262:planner-config';
+const THEME_STORAGE = 'smon1262:theme';
 
 const $ = (id) => document.getElementById(id);
 
@@ -166,6 +174,283 @@ function computeMetrics(items) {
     longestDayName,
     totalGapHours: (totalGapMins / 60).toFixed(1),
   };
+}
+
+function initTheme() {
+  let stored = null;
+  try { stored = localStorage.getItem(THEME_STORAGE) || localStorage.getItem('uplb_theme'); } catch {}
+  const dark = stored === 'dark' || (!stored && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.classList.toggle('dark', dark);
+  const button = $('theme-toggle');
+  if (button) button.setAttribute('aria-pressed', String(dark));
+}
+
+function toggleTheme() {
+  const dark = !document.documentElement.classList.contains('dark');
+  document.documentElement.classList.toggle('dark', dark);
+  try { localStorage.setItem(THEME_STORAGE, dark ? 'dark' : 'light'); } catch {}
+  const button = $('theme-toggle');
+  if (button) button.setAttribute('aria-pressed', String(dark));
+}
+
+function defaultPlannerConfig() {
+  const generator = state.data?.presets?.generator || {};
+  return {
+    checkedCodes: [...(generator.checkedCodes || [])],
+    dayFilters: { ...(generator.dayFilters || {}) },
+    locks: { ...(generator.locks || {}) },
+    sasProf: generator.sasProf || 'ALL',
+    no7am: Boolean(generator.no7am),
+    no4to7pm: Boolean(generator.no4to7pm),
+    earlyFriday: Boolean(generator.earlyFriday),
+    sortBy: generator.sortBy || 'min-max-day',
+  };
+}
+
+function plannerCourseRow(course) {
+  const labs = course.sections.filter((section) => section.type === 'LAB');
+  const lectures = course.sections.filter((section) => section.type === 'LEC');
+  let lockOptions = '<option value="ANY">Any section</option>';
+  if (labs.length) {
+    for (const lecture of lectures) {
+      lockOptions += `<option value="LEC:${escapeHtml(lecture.section)}">Lec ${escapeHtml(lecture.section)}</option>`;
+    }
+    for (const lab of labs) {
+      lockOptions += `<option value="PAIR:${escapeHtml(lab.parent || '')}|${escapeHtml(lab.id)}">${escapeHtml(lab.section)}</option>`;
+    }
+  } else {
+    for (const lecture of lectures) {
+      lockOptions += `<option value="SEC:${escapeHtml(lecture.id)}">${escapeHtml(lecture.section)}</option>`;
+    }
+  }
+
+  return `
+    <div class="rounded-xl border border-slate-200 p-2.5 dark:border-slate-700">
+      <label class="flex items-center justify-between gap-2">
+        <span class="flex min-w-0 items-center gap-1.5 text-xs font-bold">
+          <input type="checkbox" class="planner-course-cb rounded text-upmaroon-700 focus:ring-upmaroon-600" data-code="${escapeHtml(course.code)}" />
+          <span class="truncate">${escapeHtml(course.code)}</span>
+        </span>
+        <span class="shrink-0 text-[10px] font-semibold text-slate-400">${course.units || 0}u</span>
+      </label>
+      <div class="mt-1.5 grid grid-cols-2 gap-1.5">
+        <select class="planner-lock w-full min-w-0 rounded-lg border border-slate-200 bg-white px-1.5 py-1 text-[10px] font-semibold text-slate-700 outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200" data-code="${escapeHtml(course.code)}" aria-label="Lock section for ${escapeHtml(course.code)}">${lockOptions}</select>
+        <select class="planner-day w-full min-w-0 rounded-lg border border-slate-200 bg-white px-1.5 py-1 text-[10px] font-semibold text-slate-700 outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200" data-code="${escapeHtml(course.code)}" aria-label="Day filter for ${escapeHtml(course.code)}">
+          <option value="ANY">Any days</option>
+          <option value="TTH">TTh only</option>
+          <option value="WF">WF only</option>
+          <option value="NO_FRI">No Friday</option>
+          <option value="M">Monday only</option>
+        </select>
+      </div>
+    </div>
+  `;
+}
+
+function renderPlannerCourses() {
+  $('planner-course-list').innerHTML = (state.data?.courses || []).map(plannerCourseRow).join('');
+
+  const sasSelect = $('planner-sas-prof');
+  const sasCourse = state.data?.courses.find((course) => course.code === 'SAS 1');
+  const professors = [...new Set((sasCourse?.sections || []).map((section) => section.faculty).filter((name) => name && name !== 'TBA'))].sort();
+  sasSelect.innerHTML = [
+    '<option value="ALL">Any professor</option>',
+    '<option value="PREFERRED">★ Preferred professors</option>',
+    ...professors.map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`),
+  ].join('');
+}
+
+function readPlannerConfig() {
+  const checkedCodes = [...document.querySelectorAll('.planner-course-cb:checked')].map((cb) => cb.dataset.code);
+  const dayFilters = {};
+  const locks = {};
+  document.querySelectorAll('.planner-day').forEach((select) => { dayFilters[select.dataset.code] = select.value; });
+  document.querySelectorAll('.planner-lock').forEach((select) => { locks[select.dataset.code] = select.value; });
+  return {
+    checkedCodes,
+    dayFilters,
+    locks,
+    sasProf: $('planner-sas-prof').value,
+    no7am: $('planner-no-7am').checked,
+    no4to7pm: $('planner-no-4to7pm').checked,
+    earlyFriday: $('planner-early-friday').checked,
+    sortBy: $('planner-sort').value,
+  };
+}
+
+function writePlannerConfig(config) {
+  const cfg = { ...defaultPlannerConfig(), ...(config || {}) };
+  state.plannerConfig = cfg;
+  const checked = new Set(cfg.checkedCodes || []);
+  document.querySelectorAll('.planner-course-cb').forEach((cb) => { cb.checked = checked.has(cb.dataset.code); });
+  document.querySelectorAll('.planner-lock').forEach((select) => {
+    const value = cfg.locks?.[select.dataset.code] || 'ANY';
+    select.value = [...select.options].some((option) => option.value === value) ? value : 'ANY';
+  });
+  document.querySelectorAll('.planner-day').forEach((select) => {
+    const value = cfg.dayFilters?.[select.dataset.code] || 'ANY';
+    select.value = [...select.options].some((option) => option.value === value) ? value : 'ANY';
+  });
+  $('planner-no-7am').checked = Boolean(cfg.no7am);
+  $('planner-no-4to7pm').checked = Boolean(cfg.no4to7pm);
+  $('planner-early-friday').checked = Boolean(cfg.earlyFriday);
+  $('planner-sort').value = cfg.sortBy || 'min-max-day';
+  const sasSelect = $('planner-sas-prof');
+  sasSelect.value = [...sasSelect.options].some((option) => option.value === cfg.sasProf) ? cfg.sasProf : 'ALL';
+  renderPlannerSummary();
+}
+
+function renderPlannerSummary() {
+  const summary = $('planner-summary');
+  if (!summary || !state.plannerConfig) return;
+  const ranking = $('planner-sort')?.selectedOptions?.[0]?.textContent || '';
+  summary.textContent = `${describeConfig(state.plannerConfig, state.data?.courses || [])} · ${ranking}`;
+}
+
+function persistPlannerConfig() {
+  try { localStorage.setItem(PLANNER_STORAGE, JSON.stringify(readPlannerConfig())); } catch {}
+}
+
+function setPlannerOpen(open) {
+  $('planner-panel').classList.toggle('hidden', !open);
+  $('planner-toggle').setAttribute('aria-expanded', String(open));
+  $('planner-chevron').classList.toggle('rotate-180', open);
+}
+
+function previewPlannerSolution(index) {
+  const total = state.plannerSolutions.length;
+  if (!total) return;
+  const next = ((index % total) + total) % total;
+  state.plannerIndex = next;
+  const solution = state.plannerSolutions[next];
+  state.active = 'custom';
+  state.activeDraftName = '';
+  state.selection = {
+    sectionIds: solution.sections.map((section) => section.id),
+    customBlocks: [],
+    sections: [],
+  };
+  state.items = resolveItems(state.selection.sectionIds, state.selection.customBlocks);
+  renderAll();
+  renderPlannerResults();
+}
+
+function renderPlannerResults() {
+  const total = state.plannerSolutions.length;
+  $('planner-count').textContent = total.toLocaleString();
+  $('planner-index').textContent = total ? `${state.plannerIndex + 1} / ${total.toLocaleString()}` : '0 / 0';
+  $('planner-prev').disabled = total < 2;
+  $('planner-next').disabled = total < 2;
+  const solution = state.plannerSolutions[state.plannerIndex];
+  if (!solution) {
+    $('planner-metrics').textContent = '';
+    return;
+  }
+  const m = solution.metrics;
+  $('planner-metrics').textContent = `Gaps ${(m.gapMins / 60).toFixed(1)}h · longest day ${(m.maxDayMins / 60).toFixed(1)}h · ${minsToCompact(m.earliestStart)}–${minsToCompact(m.latestEnd)} · ${m.daysUsed} days used`;
+}
+
+function runPlanner() {
+  const config = readPlannerConfig();
+  state.plannerConfig = config;
+  persistPlannerConfig();
+  renderPlannerSummary();
+
+  const { solutions, errors } = generateSchedules(state.data.courses, config);
+  const errorEl = $('planner-error');
+  if (errors.length) {
+    errorEl.textContent = errors[0];
+    errorEl.classList.remove('hidden');
+    $('planner-results').classList.add('hidden');
+    return;
+  }
+  if (!solutions.length) {
+    errorEl.textContent = 'No conflict-free combinations found. Try relaxing filters or locks.';
+    errorEl.classList.remove('hidden');
+    $('planner-results').classList.add('hidden');
+    return;
+  }
+
+  errorEl.classList.add('hidden');
+  state.plannerSolutions = solutions;
+  state.plannerIndex = 0;
+  $('planner-results').classList.remove('hidden');
+  previewPlannerSolution(0);
+  showToast(`Found ${solutions.length.toLocaleString()} conflict-free combinations`, 'success');
+}
+
+function resetPlanner() {
+  writePlannerConfig(defaultPlannerConfig());
+  runPlanner();
+  showToast("Loaded Smon's default choices", 'success');
+}
+
+function previewDraft(id) {
+  const draft = (state.data?.drafts?.drafts || []).find((item) => item.id === id);
+  if (!draft) return;
+  state.active = 'draft';
+  state.activeDraftName = draft.name;
+  state.selection = {
+    sectionIds: draft.sectionIds || [],
+    customBlocks: draft.customBlocks || [],
+    sections: [],
+  };
+  state.items = resolveItems(state.selection.sectionIds, state.selection.customBlocks);
+  renderAll();
+  $('timetable-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  showToast(`Previewing "${draft.name}"`, 'success');
+}
+
+function applySavedChoice(id) {
+  const choice = (state.data?.savedChoices?.choices || []).find((item) => item.id === id);
+  if (!choice) return;
+  writePlannerConfig(choice.config);
+  setPlannerOpen(true);
+  runPlanner();
+  showToast(`Loaded "${choice.name}"`, 'success');
+}
+
+function renderDraftsAndChoices() {
+  const drafts = (state.data?.drafts?.drafts || []).filter((draft) => draft.visibility === 'public' && (draft.sectionIds || []).length);
+  const choices = state.data?.savedChoices?.choices || [];
+  const section = $('drafts-section');
+  if (!drafts.length && !choices.length) {
+    section.classList.add('hidden');
+    return;
+  }
+  section.classList.remove('hidden');
+
+  const draftsList = $('drafts-list');
+  draftsList.innerHTML = drafts.map((draft) => {
+    const items = resolveItems(draft.sectionIds, draft.customBlocks || []);
+    const metrics = computeMetrics(items);
+    return `
+      <article class="flex flex-col rounded-2xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
+        <div class="flex items-start justify-between gap-2">
+          <h3 class="text-sm font-extrabold">${escapeHtml(draft.name)}</h3>
+          <span class="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">${metrics.totalUnits}u</span>
+        </div>
+        <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(draft.description || '')}</p>
+        <p class="mt-1.5 text-[10px] font-semibold text-slate-400">${metrics.weeklyHours}h/wk · longest ${metrics.longestDayHours} · gaps ${metrics.totalGapHours}h</p>
+        <button type="button" data-draft-id="${escapeHtml(draft.id)}" class="draft-preview mt-2.5 w-full rounded-xl bg-upmaroon-700 px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-upmaroon-800">Preview draft</button>
+      </article>
+    `;
+  }).join('');
+
+  draftsList.querySelectorAll('[data-draft-id]').forEach((button) => {
+    button.addEventListener('click', () => previewDraft(button.dataset.draftId));
+  });
+
+  const choicesList = $('choices-list');
+  choicesList.innerHTML = choices.map((choice) => `
+    <button type="button" data-choice-id="${escapeHtml(choice.id)}" class="choice-apply rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-left text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700" title="${escapeHtml(choice.description || '')}">
+      ${escapeHtml(choice.name)}
+    </button>
+  `).join('');
+
+  choicesList.querySelectorAll('[data-choice-id]').forEach((button) => {
+    button.addEventListener('click', () => applySavedChoice(button.dataset.choiceId));
+  });
 }
 
 function detectConflicts(items) {
@@ -360,10 +645,19 @@ function renderCourseList() {
 function renderPreviewBanner() {
   const banner = $('preview-banner');
   const text = $('preview-banner-text');
+  let message = '';
   if (state.active === 'shared') {
+    message = 'Viewing a shared schedule. Save it as your own in the builder.';
+  } else if (state.active === 'draft') {
+    message = `Viewing Smon's draft: ${state.activeDraftName || 'draft'}.`;
+  } else if (state.active === 'custom') {
+    message = 'Viewing your custom combination. Share it or open it in the builder.';
+  }
+
+  if (message) {
     banner.classList.remove('hidden');
     banner.classList.add('flex');
-    text.textContent = 'Viewing a shared schedule. Save it as your own in the builder.';
+    text.textContent = message;
   } else {
     banner.classList.add('hidden');
     banner.classList.remove('flex');
@@ -401,6 +695,7 @@ function renderAll() {
 
 function showPublished() {
   state.active = 'published';
+  state.activeDraftName = '';
   state.selection = {
     sectionIds: state.data?.published?.sectionIds || [],
     customBlocks: state.data?.published?.customBlocks || [],
@@ -412,6 +707,7 @@ function showPublished() {
 
 function showShared(shared) {
   state.active = 'shared';
+  state.activeDraftName = '';
   state.selection = {
     sectionIds: shared.sectionIds || [],
     customBlocks: shared.customBlocks || [],
@@ -439,7 +735,7 @@ function showToast(message, type = 'info') {
 async function copyShareLink() {
   try {
     const hash = await encodeShare(state.selection);
-    const url = new URL('build.html', location.href);
+    const url = new URL('./', location.href);
     url.hash = hash;
     await navigator.clipboard.writeText(url.href);
     showToast('Share link copied', 'success');
@@ -651,6 +947,13 @@ async function init() {
   }
   state.colorByCode = new Map((state.data.courses || []).map((course) => [course.code, course.color]));
 
+  initTheme();
+  renderPlannerCourses();
+  let savedConfig = null;
+  try { savedConfig = JSON.parse(localStorage.getItem(PLANNER_STORAGE) || 'null'); } catch {}
+  writePlannerConfig(savedConfig && Array.isArray(savedConfig.checkedCodes) ? savedConfig : defaultPlannerConfig());
+  renderDraftsAndChoices();
+
   const shared = await decodeShare(location.hash);
   if (shared) {
     showShared(shared);
@@ -662,6 +965,23 @@ async function init() {
   $('download-png').addEventListener('click', downloadPNG);
   $('download-ics').addEventListener('click', downloadICS);
   $('back-to-published').addEventListener('click', showPublished);
+  $('theme-toggle').addEventListener('click', toggleTheme);
+  $('planner-toggle').addEventListener('click', () => setPlannerOpen($('planner-panel').classList.contains('hidden')));
+  $('planner-run').addEventListener('click', runPlanner);
+  $('planner-reset').addEventListener('click', resetPlanner);
+  $('planner-prev').addEventListener('click', () => previewPlannerSolution(state.plannerIndex - 1));
+  $('planner-next').addEventListener('click', () => previewPlannerSolution(state.plannerIndex + 1));
+  $('planner-apply').addEventListener('click', () => {
+    previewPlannerSolution(state.plannerIndex);
+    setPlannerOpen(false);
+    $('timetable-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    showToast('Combination applied', 'success');
+  });
+  $('planner-panel').addEventListener('change', () => {
+    persistPlannerConfig();
+    state.plannerConfig = readPlannerConfig();
+    renderPlannerSummary();
+  });
   $('sheet-close').addEventListener('click', closeSheet);
   $('sheet-backdrop').addEventListener('click', closeSheet);
   $('owner-signin').addEventListener('click', (event) => {
