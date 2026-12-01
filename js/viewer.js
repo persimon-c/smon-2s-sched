@@ -1,6 +1,6 @@
-import { loadSiteData, resolveSectionMap } from './core/catalog.js';
-import { generateSchedules, describeConfig } from './core/generator.js';
-import { encodeShare, decodeShare } from './share.js';
+import { loadSiteData, resolveSectionMap } from './core/catalog.js?v=20261201i';
+import { generateSchedules, describeConfig } from './core/generator.js?v=20261201i';
+import { encodeShare, decodeShare, decodeConfig } from './share.js?v=20261201i';
 
 const DAYS = ['M', 'T', 'W', 'Th', 'F', 'S'];
 const DAY_NAMES = { M: 'Mon', T: 'Tue', W: 'Wed', Th: 'Thu', F: 'Fri', S: 'Sat' };
@@ -209,7 +209,29 @@ function defaultPlannerConfig() {
     no4to7pm: Boolean(generator.no4to7pm),
     earlyFriday: Boolean(generator.earlyFriday),
     sortBy: generator.sortBy || 'min-max-day',
+    minUnits: generator.minUnits ?? null,
+    maxUnits: generator.maxUnits ?? null,
+    earliestStart: generator.earliestStart ?? null,
+    latestEnd: generator.latestEnd ?? null,
+    maxClassDays: generator.maxClassDays ?? null,
+    freeDay: generator.freeDay ?? null,
+    maxDailySpanMins: generator.maxDailySpanMins ?? null,
+    lunchBlock: Boolean(generator.lunchBlock),
+    excludeRooms: generator.excludeRooms || '',
+    preferRooms: generator.preferRooms || '',
+    weights: { ...(generator.weights || {}) },
   };
+}
+
+function plannerNumber(id) {
+  const value = $(id)?.value;
+  if (value === '' || value === null || value === undefined) return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
+
+function plannerText(id) {
+  return String($(id)?.value || '').trim();
 }
 
 function plannerCourseRow(course) {
@@ -280,6 +302,23 @@ function readPlannerConfig() {
     no4to7pm: $('planner-no-4to7pm').checked,
     earlyFriday: $('planner-early-friday').checked,
     sortBy: $('planner-sort').value,
+    minUnits: plannerNumber('planner-min-units'),
+    maxUnits: plannerNumber('planner-max-units'),
+    earliestStart: plannerNumber('planner-earliest'),
+    latestEnd: plannerNumber('planner-latest'),
+    maxClassDays: plannerNumber('planner-max-days'),
+    freeDay: plannerText('planner-free-day') || null,
+    maxDailySpanMins: plannerNumber('planner-max-span'),
+    lunchBlock: $('planner-lunch').checked,
+    excludeRooms: plannerText('planner-exclude-rooms'),
+    preferRooms: plannerText('planner-prefer-rooms'),
+    weights: {
+      gap: plannerNumber('planner-w-gap'),
+      maxDay: plannerNumber('planner-w-day'),
+      days: plannerNumber('planner-w-days'),
+      startEnd: plannerNumber('planner-w-span'),
+      room: plannerNumber('planner-w-room'),
+    },
   };
 }
 
@@ -299,7 +338,26 @@ function writePlannerConfig(config) {
   $('planner-no-7am').checked = Boolean(cfg.no7am);
   $('planner-no-4to7pm').checked = Boolean(cfg.no4to7pm);
   $('planner-early-friday').checked = Boolean(cfg.earlyFriday);
-  $('planner-sort').value = cfg.sortBy || 'min-max-day';
+  $('planner-sort').value = [...$('planner-sort').options].some((option) => option.value === cfg.sortBy) ? cfg.sortBy : 'min-max-day';
+  const setValue = (id, value) => {
+    const el = $(id);
+    if (el) el.value = value === null || value === undefined ? '' : String(value);
+  };
+  setValue('planner-min-units', cfg.minUnits);
+  setValue('planner-max-units', cfg.maxUnits);
+  setValue('planner-earliest', cfg.earliestStart);
+  setValue('planner-latest', cfg.latestEnd);
+  setValue('planner-max-days', cfg.maxClassDays);
+  setValue('planner-free-day', cfg.freeDay);
+  setValue('planner-max-span', cfg.maxDailySpanMins);
+  setValue('planner-exclude-rooms', cfg.excludeRooms);
+  setValue('planner-prefer-rooms', cfg.preferRooms);
+  setValue('planner-w-gap', cfg.weights?.gap);
+  setValue('planner-w-day', cfg.weights?.maxDay);
+  setValue('planner-w-days', cfg.weights?.days);
+  setValue('planner-w-span', cfg.weights?.startEnd);
+  setValue('planner-w-room', cfg.weights?.room);
+  $('planner-lunch').checked = Boolean(cfg.lunchBlock);
   const sasSelect = $('planner-sas-prof');
   sasSelect.value = [...sasSelect.options].some((option) => option.value === cfg.sasProf) ? cfg.sasProf : 'ALL';
   renderPlannerSummary();
@@ -362,7 +420,46 @@ function renderPlannerResults() {
     return;
   }
   const m = solution.metrics;
-  $('planner-metrics').textContent = `Gaps ${(m.gapMins / 60).toFixed(1)}h · longest day ${(m.maxDayMins / 60).toFixed(1)}h · ${minsToCompact(m.earliestStart)}–${minsToCompact(m.latestEnd)} · ${m.daysUsed} days used`;
+  const roomText = m.roomMisses ? ` · ${m.roomMisses} room miss${m.roomMisses === 1 ? '' : 'es'}` : '';
+  $('planner-metrics').textContent = `${m.totalUnits} units · ${m.daysUsed} days · gaps ${(m.gapMins / 60).toFixed(1)}h · longest day ${(m.maxDayMins / 60).toFixed(1)}h · ${minsToCompact(m.earliestStart)}–${minsToCompact(m.latestEnd)}${roomText}`;
+}
+
+function renderPlannerDiagnostics(result) {
+  const el = $('planner-diagnostics');
+  if (!el) return;
+  const rows = [];
+  (result.diagnostics || []).forEach((diagnostic) => {
+    if (diagnostic.afterGlobal >= diagnostic.total && !diagnostic.orphanLabs.length) return;
+    const steps = [`${diagnostic.total} bundle${diagnostic.total === 1 ? '' : 's'}`];
+    if (diagnostic.afterDay !== diagnostic.total) steps.push(`${diagnostic.afterDay} after day filter`);
+    if (diagnostic.afterLock !== diagnostic.afterDay) steps.push(`${diagnostic.afterLock} after lock`);
+    if (diagnostic.afterGlobal !== diagnostic.afterLock) steps.push(`${diagnostic.afterGlobal} after global filters`);
+    rows.push(`<div><strong>${escapeHtml(diagnostic.code)}</strong>: ${steps.join(' → ')}${diagnostic.orphanLabs.length ? ` · orphan lab(s): ${escapeHtml(diagnostic.orphanLabs.join(', '))}` : ''}</div>`);
+  });
+  (result.warnings || []).forEach((warning) => rows.push(`<div class="text-amber-600 dark:text-amber-400">${escapeHtml(warning)}</div>`));
+  (result.errors || []).forEach((error) => rows.push(`<div class="text-rose-600 dark:text-rose-400">${escapeHtml(error)}</div>`));
+  if (result.stats?.truncated) {
+    rows.push(`<div class="text-amber-600 dark:text-amber-400">Search stopped at ${result.stats.nodes.toLocaleString()} nodes; showing the best ${result.stats.kept.toLocaleString()} kept.</div>`);
+  } else if (result.stats?.capped) {
+    rows.push(`<div class="text-amber-600 dark:text-amber-400">More than ${result.stats.kept.toLocaleString()} valid schedules — showing only the best.</div>`);
+  }
+  if (!rows.length) {
+    el.classList.add('hidden');
+    el.innerHTML = '';
+    return;
+  }
+  el.innerHTML = rows.join('');
+  el.classList.remove('hidden');
+}
+
+function clearPlannerResults() {
+  state.plannerSolutions = [];
+  state.plannerIndex = 0;
+  $('planner-count').textContent = '0';
+  $('planner-index').textContent = '0 / 0';
+  $('timetable-index').textContent = '0 / 0';
+  $('planner-metrics').textContent = '';
+  ['planner-prev', 'planner-next', 'timetable-prev', 'timetable-next'].forEach((id) => { $(id).disabled = true; });
 }
 
 function runPlanner() {
@@ -371,27 +468,41 @@ function runPlanner() {
   persistPlannerConfig();
   renderPlannerSummary();
 
-  const { solutions, errors } = generateSchedules(state.data.courses, config);
+  if (!config.checkedCodes.length) {
+    $('planner-error').textContent = 'Select at least one course to generate schedules.';
+    $('planner-error').classList.remove('hidden');
+    $('planner-results').classList.add('hidden');
+    clearPlannerResults();
+    return;
+  }
+
+  const result = generateSchedules(state.data.courses, config);
+  renderPlannerDiagnostics(result);
+  const { solutions, errors } = result;
   const errorEl = $('planner-error');
   if (errors.length) {
     errorEl.textContent = errors[0];
     errorEl.classList.remove('hidden');
     $('planner-results').classList.add('hidden');
+    clearPlannerResults();
     return;
   }
   if (!solutions.length) {
     errorEl.textContent = 'No conflict-free combinations found. Try relaxing filters or locks.';
     errorEl.classList.remove('hidden');
     $('planner-results').classList.add('hidden');
+    clearPlannerResults();
     return;
   }
 
+  errorEl.textContent = '';
   errorEl.classList.add('hidden');
   state.plannerSolutions = solutions;
   state.plannerIndex = 0;
   $('planner-results').classList.remove('hidden');
   previewPlannerSolution(0);
-  showToast(`Found ${solutions.length.toLocaleString()} conflict-free combinations`, 'success');
+  const capped = result.stats?.capped || result.stats?.truncated;
+  showToast(`Found ${solutions.length.toLocaleString()}${capped ? '+' : ''} conflict-free combinations`, 'success');
 }
 
 function resetPlanner() {
@@ -903,6 +1014,20 @@ function debounce(fn, wait) {
   };
 }
 
+async function loadFromHash() {
+  const config = await decodeConfig(location.hash);
+  if (config) {
+    writePlannerConfig(config);
+    setPlannerOpen(true);
+    runPlanner();
+    showToast('Loaded shared generator settings', 'success');
+    return;
+  }
+  const shared = await decodeShare(location.hash);
+  if (shared) showShared(shared);
+  else showPublished();
+}
+
 async function init() {
   try {
     state.data = await loadSiteData();
@@ -918,12 +1043,7 @@ async function init() {
   try { savedConfig = JSON.parse(localStorage.getItem(PLANNER_STORAGE) || 'null'); } catch {}
   writePlannerConfig(savedConfig && Array.isArray(savedConfig.checkedCodes) ? savedConfig : defaultPlannerConfig());
 
-  const shared = await decodeShare(location.hash);
-  if (shared) {
-    showShared(shared);
-  } else {
-    showPublished();
-  }
+  await loadFromHash();
 
   $('copy-share').addEventListener('click', copyShareLink);
   $('download-png').addEventListener('click', downloadPNG);
@@ -960,11 +1080,7 @@ async function init() {
     trapFocus(event);
   });
   window.addEventListener('resize', debounce(renderGrid, 150));
-  window.addEventListener('hashchange', async () => {
-    const shared = await decodeShare(location.hash);
-    if (shared) showShared(shared);
-    else showPublished();
-  });
+  window.addEventListener('hashchange', loadFromHash);
 }
 
 if (document.readyState === 'loading') {
