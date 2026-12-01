@@ -154,6 +154,70 @@
       }, 2800);
     }
 
+    const MODAL_IDS = ["custom-modal", "drafts-modal", "gen-drafts-modal"];
+    const modalRestoreFocus = new Map();
+
+    function modalFocusable(modal) {
+      return [...modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+        .filter(el => !el.disabled && el.offsetParent !== null);
+    }
+
+    function closeVisibleModal(id) {
+      if (id === "custom-modal") closeCustomModal();
+      else if (id === "drafts-modal") closeDraftsModal();
+      else if (id === "gen-drafts-modal") closeGenDraftsModal();
+    }
+
+    function initModalA11y() {
+      const modals = MODAL_IDS.map(id => document.getElementById(id)).filter(Boolean);
+      if (!modals.length) return;
+
+      const observer = new MutationObserver((mutations) => {
+        for (const mutation of mutations) {
+          const modal = mutation.target;
+          const visible = !modal.classList.contains("hidden");
+          const hadFocus = modalRestoreFocus.has(modal.id);
+          if (visible && !hadFocus) {
+            modalRestoreFocus.set(modal.id, document.activeElement);
+            requestAnimationFrame(() => {
+              const first = modalFocusable(modal)[0];
+              if (first) first.focus();
+            });
+          } else if (!visible && hadFocus) {
+            const restore = modalRestoreFocus.get(modal.id);
+            modalRestoreFocus.delete(modal.id);
+            if (restore && typeof restore.focus === "function") restore.focus();
+          }
+        }
+      });
+      modals.forEach(modal => observer.observe(modal, { attributes: true, attributeFilter: ["class"] }));
+
+      document.addEventListener("keydown", (event) => {
+        const open = modals.filter(modal => !modal.classList.contains("hidden")).pop();
+        if (!open) return;
+        if (event.key === "Escape") {
+          event.preventDefault();
+          closeVisibleModal(open.id);
+          return;
+        }
+        if (event.key !== "Tab") return;
+        const focusable = modalFocusable(open);
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (!open.contains(document.activeElement)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        } else if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      });
+    }
+
     /*************************************************************************
      * 4. INITIALIZATION & GRID SKELETON
      *************************************************************************/
@@ -198,6 +262,7 @@
       }
 
       buildGridSkeleton();
+      initModalA11y();
       populateTimeSelects();
       populateSasProfSelect(document.getElementById("palette-sas-prof"), "All SAS 1 Profs");
       renderSubjectFilterPills();
