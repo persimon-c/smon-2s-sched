@@ -1,0 +1,1210 @@
+[
+ {
+  "code": "CMSC 128",
+  "title": "Introduction to Software Engineering",
+  "units": 3,
+  "consent": "N",
+  "color": "blue",
+  "defaultChecked": true,
+  "defaultLock": "ANY",
+  "sections": [
+   {
+    "id": "CMSC128-A",
+    "section": "A",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "W",
+     "F"
+    ],
+    "start": 420,
+    "end": 480,
+    "room": "MMM LH",
+    "slots": "0/100",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC128-T",
+    "section": "T",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "T",
+     "Th"
+    ],
+    "start": 540,
+    "end": 600,
+    "room": "MMM LH",
+    "slots": "0/100",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC128-A-1L",
+    "section": "A-1L",
+    "type": "LAB",
+    "parent": "A",
+    "days": [
+     "M"
+    ],
+    "start": 960,
+    "end": 1140,
+    "room": "ICS PC5",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC128-A-2L",
+    "section": "A-2L",
+    "type": "LAB",
+    "parent": "A",
+    "days": [
+     "T"
+    ],
+    "start": 600,
+    "end": 780,
+    "room": "ICS PC5",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC128-A-3L",
+    "section": "A-3L",
+    "type": "LAB",
+    "parent": "A",
+    "days": [
+     "T"
+    ],
+    "start": 960,
+    "end": 1140,
+    "room": "ICS PC5",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC128-A-4L",
+    "section": "A-4L",
+    "type": "LAB",
+    "parent": "A",
+    "days": [
+     "W"
+    ],
+    "start": 960,
+    "end": 1140,
+    "room": "ICS PC5",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC128-A-5L",
+    "section": "A-5L",
+    "type": "LAB",
+    "parent": "A",
+    "days": [
+     "F"
+    ],
+    "start": 600,
+    "end": 780,
+    "room": "ICS PC4",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC128-T-1L",
+    "section": "T-1L",
+    "type": "LAB",
+    "parent": "T",
+    "days": [
+     "M"
+    ],
+    "start": 960,
+    "end": 1140,
+    "room": "ICS PC4",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC128-T-2L",
+    "section": "T-2L",
+    "type": "LAB",
+    "parent": "T",
+    "days": [
+     "T"
+    ],
+    "start": 780,
+    "end": 960,
+    "room": "ICS PC5",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC128-T-3L",
+    "section": "T-3L",
+    "type": "LAB",
+    "parent": "T",
+    "days": [
+     "W"
+    ],
+    "start": 600,
+    "end": 780,
+    "room": "ICS PC5",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC128-T-4L",
+    "section": "T-4L",
+    "type": "LAB",
+    "parent": "T",
+    "days": [
+     "Th"
+    ],
+    "start": 600,
+    "end": 780,
+    "room": "ICS PC5",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC128-T-5L",
+    "section": "T-5L",
+    "type": "LAB",
+    "parent": "T",
+    "days": [
+     "Th"
+    ],
+    "start": 960,
+    "end": 1140,
+    "room": "ICS PC5",
+    "slots": "0/20",
+    "faculty": "TBA"
+   }
+  ]
+ },
+ {
+  "code": "CMSC 137",
+  "title": "Data Communications and Networking",
+  "units": 3,
+  "consent": "N",
+  "color": "emerald",
+  "defaultChecked": true,
+  "defaultLock": "ANY",
+  "sections": [
+   {
+    "id": "CMSC137-AB",
+    "section": "AB",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "W",
+     "F"
+    ],
+    "start": 480,
+    "end": 540,
+    "room": "EAA LH",
+    "slots": "0/100",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC137-B",
+    "section": "B",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "W",
+     "F"
+    ],
+    "start": 540,
+    "end": 600,
+    "room": "EAA LH",
+    "slots": "0/120",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC137-AB-1L",
+    "section": "AB-1L",
+    "type": "LAB",
+    "parent": "AB",
+    "days": [
+     "T"
+    ],
+    "start": 600,
+    "end": 780,
+    "room": "ICS PC9",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC137-AB-2L",
+    "section": "AB-2L",
+    "type": "LAB",
+    "parent": "AB",
+    "days": [
+     "Th"
+    ],
+    "start": 600,
+    "end": 780,
+    "room": "ICS PC9",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC137-AB-3L",
+    "section": "AB-3L",
+    "type": "LAB",
+    "parent": "AB",
+    "days": [
+     "Th"
+    ],
+    "start": 960,
+    "end": 1140,
+    "room": "ICS PC9",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC137-AB-4L",
+    "section": "AB-4L",
+    "type": "LAB",
+    "parent": "AB",
+    "days": [
+     "F"
+    ],
+    "start": 600,
+    "end": 780,
+    "room": "ICS PC9",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC137-AB-5L",
+    "section": "AB-5L",
+    "type": "LAB",
+    "parent": "AB",
+    "days": [
+     "F"
+    ],
+    "start": 960,
+    "end": 1140,
+    "room": "ICS PC9",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC137-B-1L",
+    "section": "B-1L",
+    "type": "LAB",
+    "parent": "B",
+    "days": [
+     "M"
+    ],
+    "start": 780,
+    "end": 960,
+    "room": "ICS PC9",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC137-B-2L",
+    "section": "B-2L",
+    "type": "LAB",
+    "parent": "B",
+    "days": [
+     "T"
+    ],
+    "start": 960,
+    "end": 1140,
+    "room": "ICS PC9",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC137-B-3L",
+    "section": "B-3L",
+    "type": "LAB",
+    "parent": "B",
+    "days": [
+     "W"
+    ],
+    "start": 600,
+    "end": 780,
+    "room": "ICS PC9",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC137-B-4L",
+    "section": "B-4L",
+    "type": "LAB",
+    "parent": "B",
+    "days": [
+     "W"
+    ],
+    "start": 960,
+    "end": 1140,
+    "room": "ICS PC9",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC137-B-5L",
+    "section": "B-5L",
+    "type": "LAB",
+    "parent": "B",
+    "days": [
+     "Th"
+    ],
+    "start": 780,
+    "end": 960,
+    "room": "ICS PC9",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC137-B-6L",
+    "section": "B-6L",
+    "type": "LAB",
+    "parent": "B",
+    "days": [
+     "F"
+    ],
+    "start": 780,
+    "end": 960,
+    "room": "ICS PC9",
+    "slots": "0/20",
+    "faculty": "TBA"
+   }
+  ]
+ },
+ {
+  "code": "CMSC 142",
+  "title": "Design and Analysis of Algorithms",
+  "units": 3,
+  "consent": "N",
+  "color": "purple",
+  "defaultChecked": true,
+  "defaultLock": "LEC:ST",
+  "sections": [
+   {
+    "id": "CMSC142-ST",
+    "section": "ST",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "T",
+     "Th"
+    ],
+    "start": 480,
+    "end": 540,
+    "room": "SMA LH",
+    "slots": "0/80",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC142-T",
+    "section": "T",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "T",
+     "Th"
+    ],
+    "start": 540,
+    "end": 600,
+    "room": "SMA LH",
+    "slots": "0/100",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC142-ST-1L",
+    "section": "ST-1L",
+    "type": "LAB",
+    "parent": "ST",
+    "days": [
+     "M"
+    ],
+    "start": 780,
+    "end": 960,
+    "room": "ICS PC2",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC142-ST-2L",
+    "section": "ST-2L",
+    "type": "LAB",
+    "parent": "ST",
+    "days": [
+     "T"
+    ],
+    "start": 600,
+    "end": 780,
+    "room": "ICS PC7",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC142-ST-3L",
+    "section": "ST-3L",
+    "type": "LAB",
+    "parent": "ST",
+    "days": [
+     "Th"
+    ],
+    "start": 960,
+    "end": 1140,
+    "room": "ICS PC2",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC142-ST-4L",
+    "section": "ST-4L",
+    "type": "LAB",
+    "parent": "ST",
+    "days": [
+     "F"
+    ],
+    "start": 600,
+    "end": 780,
+    "room": "ICS PC2",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC142-T-1L",
+    "section": "T-1L",
+    "type": "LAB",
+    "parent": "T",
+    "days": [
+     "M"
+    ],
+    "start": 600,
+    "end": 780,
+    "room": "ICS PC7",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC142-T-2L",
+    "section": "T-2L",
+    "type": "LAB",
+    "parent": "T",
+    "days": [
+     "T"
+    ],
+    "start": 780,
+    "end": 960,
+    "room": "ICS PC2",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC142-T-3L",
+    "section": "T-3L",
+    "type": "LAB",
+    "parent": "T",
+    "days": [
+     "W"
+    ],
+    "start": 780,
+    "end": 960,
+    "room": "ICS PC7",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC142-T-4L",
+    "section": "T-4L",
+    "type": "LAB",
+    "parent": "T",
+    "days": [
+     "W"
+    ],
+    "start": 780,
+    "end": 960,
+    "room": "ICS PC2",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC142-T-5L",
+    "section": "T-5L",
+    "type": "LAB",
+    "parent": "T",
+    "days": [
+     "Th"
+    ],
+    "start": 960,
+    "end": 1140,
+    "room": "ICS PC7",
+    "slots": "0/20",
+    "faculty": "TBA"
+   }
+  ]
+ },
+ {
+  "code": "CMSC 180",
+  "title": "Introduction to Parallel Computing",
+  "units": 3,
+  "consent": "N",
+  "color": "amber",
+  "defaultChecked": true,
+  "defaultLock": "LEC:CD",
+  "sections": [
+   {
+    "id": "CMSC180-AB",
+    "section": "AB",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "M"
+    ],
+    "start": 480,
+    "end": 600,
+    "room": "EAA LH",
+    "slots": "0/140",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC180-CD",
+    "section": "CD",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "M"
+    ],
+    "start": 660,
+    "end": 780,
+    "room": "EAA LH",
+    "slots": "0/100",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC180-AB-1L",
+    "section": "AB-1L",
+    "type": "LAB",
+    "parent": "AB",
+    "days": [
+     "M"
+    ],
+    "start": 600,
+    "end": 780,
+    "room": "ICS PC3",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC180-AB-2L",
+    "section": "AB-2L",
+    "type": "LAB",
+    "parent": "AB",
+    "days": [
+     "T"
+    ],
+    "start": 600,
+    "end": 780,
+    "room": "ICS PC3",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC180-AB-3L",
+    "section": "AB-3L",
+    "type": "LAB",
+    "parent": "AB",
+    "days": [
+     "T"
+    ],
+    "start": 780,
+    "end": 960,
+    "room": "ICS PC3",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC180-AB-4L",
+    "section": "AB-4L",
+    "type": "LAB",
+    "parent": "AB",
+    "days": [
+     "T"
+    ],
+    "start": 960,
+    "end": 1140,
+    "room": "ICS PC3",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC180-AB-5L",
+    "section": "AB-5L",
+    "type": "LAB",
+    "parent": "AB",
+    "days": [
+     "W"
+    ],
+    "start": 780,
+    "end": 960,
+    "room": "ICS PC3",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC180-AB-6L",
+    "section": "AB-6L",
+    "type": "LAB",
+    "parent": "AB",
+    "days": [
+     "W"
+    ],
+    "start": 960,
+    "end": 1140,
+    "room": "ICS PC3",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC180-AB-7L",
+    "section": "AB-7L",
+    "type": "LAB",
+    "parent": "AB",
+    "days": [
+     "M"
+    ],
+    "start": 780,
+    "end": 960,
+    "room": "ICS PC3",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC180-CD-1L",
+    "section": "CD-1L",
+    "type": "LAB",
+    "parent": "CD",
+    "days": [
+     "M"
+    ],
+    "start": 960,
+    "end": 1140,
+    "room": "ICS PC3",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC180-CD-2L",
+    "section": "CD-2L",
+    "type": "LAB",
+    "parent": "CD",
+    "days": [
+     "Th"
+    ],
+    "start": 600,
+    "end": 780,
+    "room": "ICS PC3",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC180-CD-3L",
+    "section": "CD-3L",
+    "type": "LAB",
+    "parent": "CD",
+    "days": [
+     "Th"
+    ],
+    "start": 780,
+    "end": 960,
+    "room": "ICS PC3",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC180-CD-4L",
+    "section": "CD-4L",
+    "type": "LAB",
+    "parent": "CD",
+    "days": [
+     "Th"
+    ],
+    "start": 960,
+    "end": 1140,
+    "room": "ICS PC3",
+    "slots": "0/20",
+    "faculty": "TBA"
+   },
+   {
+    "id": "CMSC180-CD-5L",
+    "section": "CD-5L",
+    "type": "LAB",
+    "parent": "CD",
+    "days": [
+     "F"
+    ],
+    "start": 780,
+    "end": 960,
+    "room": "ICS PC3",
+    "slots": "0/20",
+    "faculty": "TBA"
+   }
+  ]
+ },
+ {
+  "code": "CMSC 191",
+  "title": "Special Topics",
+  "units": 3,
+  "consent": "I",
+  "color": "rose",
+  "defaultChecked": false,
+  "defaultLock": "ANY",
+  "sections": [
+   {
+    "id": "CMSC191-EF",
+    "section": "EF",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "M"
+    ],
+    "start": 780,
+    "end": 960,
+    "room": "EAA LH (D-206)",
+    "slots": "0/40",
+    "faculty": "TBA",
+    "topic": "Knowledge Management Systems"
+   },
+   {
+    "id": "CMSC191-WX",
+    "section": "WX",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "T"
+    ],
+    "start": 780,
+    "end": 960,
+    "room": "EAA LH (D-206)",
+    "slots": "0/40",
+    "faculty": "TBA",
+    "topic": "Introduction to Natural Language Processing"
+   }
+  ]
+ },
+ {
+  "code": "SAS 1",
+  "title": "(GE) Self and Society",
+  "units": 3,
+  "consent": "N",
+  "color": "teal",
+  "defaultChecked": true,
+  "defaultLock": "ANY",
+  "sections": [
+   {
+    "id": "SAS1-A",
+    "section": "A",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "W",
+     "F"
+    ],
+    "start": 420,
+    "end": 510,
+    "room": "CAS B03",
+    "slots": "0/35",
+    "faculty": "DIZON-LUNA, STEPHANIE ROSE T.",
+    "preferred": true
+   },
+   {
+    "id": "SAS1-B",
+    "section": "B",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "W",
+     "F"
+    ],
+    "start": 510,
+    "end": 600,
+    "room": "CAS 101",
+    "slots": "0/35",
+    "faculty": "BAES, AMAPOLA LUSTRE",
+    "preferred": false
+   },
+   {
+    "id": "SAS1-C",
+    "section": "C",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "W",
+     "F"
+    ],
+    "start": 600,
+    "end": 690,
+    "room": "CAS 101",
+    "slots": "0/35",
+    "faculty": "BAES, AMAPOLA LUSTRE",
+    "preferred": false
+   },
+   {
+    "id": "SAS1-D1",
+    "section": "D1",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "W",
+     "F"
+    ],
+    "start": 690,
+    "end": 780,
+    "room": "CAS 102",
+    "slots": "0/35",
+    "faculty": "DAYAO, JOYCE OCAMPO",
+    "preferred": true
+   },
+   {
+    "id": "SAS1-D2",
+    "section": "D2",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "W",
+     "F"
+    ],
+    "start": 690,
+    "end": 780,
+    "room": "CAS 104",
+    "slots": "0/35",
+    "faculty": "VIRAY, TEOFILO CALVADORES",
+    "preferred": false
+   },
+   {
+    "id": "SAS1-E1",
+    "section": "E1",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "W",
+     "F"
+    ],
+    "start": 780,
+    "end": 870,
+    "room": "CAS 101",
+    "slots": "0/35",
+    "faculty": "DAYAO, JOYCE OCAMPO",
+    "preferred": true
+   },
+   {
+    "id": "SAS1-E2",
+    "section": "E2",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "W",
+     "F"
+    ],
+    "start": 780,
+    "end": 870,
+    "room": "CAS B03",
+    "slots": "0/35",
+    "faculty": "FULO, JOYCE ANNE TAN",
+    "preferred": false
+   },
+   {
+    "id": "SAS1-F",
+    "section": "F",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "W",
+     "F"
+    ],
+    "start": 870,
+    "end": 960,
+    "room": "CAS A2 103",
+    "slots": "0/35",
+    "faculty": "ENANO, THERESE VICTORIA B",
+    "preferred": true
+   },
+   {
+    "id": "SAS1-G1",
+    "section": "G1",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "W",
+     "F"
+    ],
+    "start": 960,
+    "end": 1050,
+    "room": "CAS 104",
+    "slots": "0/35",
+    "faculty": "FULO, JOYCE ANNE TAN",
+    "preferred": false
+   },
+   {
+    "id": "SAS1-G2",
+    "section": "G2",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "W",
+     "F"
+    ],
+    "start": 960,
+    "end": 1050,
+    "room": "CAS A1 304",
+    "slots": "0/35",
+    "faculty": "ENANO, THERESE VICTORIA B",
+    "preferred": true
+   },
+   {
+    "id": "SAS1-S",
+    "section": "S",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "T",
+     "Th"
+    ],
+    "start": 420,
+    "end": 510,
+    "room": "CAS 101",
+    "slots": "0/35",
+    "faculty": "BANDOY, LAARNI LEE V",
+    "preferred": false
+   },
+   {
+    "id": "SAS1-T",
+    "section": "T",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "T",
+     "Th"
+    ],
+    "start": 510,
+    "end": 600,
+    "room": "CAS B03",
+    "slots": "0/35",
+    "faculty": "BANDOY, LAARNI LEE V",
+    "preferred": false
+   },
+   {
+    "id": "SAS1-U",
+    "section": "U",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "T",
+     "Th"
+    ],
+    "start": 600,
+    "end": 690,
+    "room": "CAS 103",
+    "slots": "0/35",
+    "faculty": "DAYAO, JOYCE OCAMPO",
+    "preferred": true
+   },
+   {
+    "id": "SAS1-V1",
+    "section": "V1",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "T",
+     "Th"
+    ],
+    "start": 690,
+    "end": 780,
+    "room": "CAS 102",
+    "slots": "0/35",
+    "faculty": "BAES, AMAPOLA LUSTRE",
+    "preferred": false
+   },
+   {
+    "id": "SAS1-V2",
+    "section": "V2",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "T",
+     "Th"
+    ],
+    "start": 690,
+    "end": 780,
+    "room": "CAS 104",
+    "slots": "0/35",
+    "faculty": "ALAGAD, KRISTINE RELOVA",
+    "preferred": true
+   },
+   {
+    "id": "SAS1-W",
+    "section": "W",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "T",
+     "Th"
+    ],
+    "start": 780,
+    "end": 870,
+    "room": "CAS 104",
+    "slots": "0/35",
+    "faculty": "ALAGAD, KRISTINE RELOVA",
+    "preferred": true
+   },
+   {
+    "id": "SAS1-X",
+    "section": "X",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "T",
+     "Th"
+    ],
+    "start": 870,
+    "end": 960,
+    "room": "CAS 102",
+    "slots": "0/35",
+    "faculty": "EUSEBIO, MARK JULIUS FERRERAS",
+    "preferred": false
+   },
+   {
+    "id": "SAS1-Y1",
+    "section": "Y1",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "T",
+     "Th"
+    ],
+    "start": 960,
+    "end": 1050,
+    "room": "CAS 103",
+    "slots": "0/35",
+    "faculty": "ENANO, THERESE VICTORIA B",
+    "preferred": true
+   },
+   {
+    "id": "SAS1-Y2",
+    "section": "Y2",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "T",
+     "Th"
+    ],
+    "start": 960,
+    "end": 1050,
+    "room": "CAS B03",
+    "slots": "0/35",
+    "faculty": "DIZON-LUNA, STEPHANIE ROSE T.",
+    "preferred": true
+   },
+   {
+    "id": "SAS1-Z",
+    "section": "Z",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "T",
+     "Th"
+    ],
+    "start": 1050,
+    "end": 1140,
+    "room": "CAS A2 101",
+    "slots": "0/35",
+    "faculty": "DIZON-LUNA, STEPHANIE ROSE T.",
+    "preferred": true
+   }
+  ]
+ },
+ {
+  "code": "JAP 10",
+  "title": "Elementary Japanese I",
+  "units": 3,
+  "consent": "N",
+  "color": "pink",
+  "defaultChecked": true,
+  "defaultLock": "ANY",
+  "sections": [
+   {
+    "id": "JAP10-D",
+    "section": "D",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "W",
+     "F"
+    ],
+    "start": 690,
+    "end": 780,
+    "room": "CAS 110",
+    "slots": "0/10",
+    "faculty": "TBA"
+   },
+   {
+    "id": "JAP10-E",
+    "section": "E",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "W",
+     "F"
+    ],
+    "start": 780,
+    "end": 870,
+    "room": "CAS 110",
+    "slots": "0/10",
+    "faculty": "TBA"
+   },
+   {
+    "id": "JAP10-H",
+    "section": "H",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "W",
+     "F"
+    ],
+    "start": 1050,
+    "end": 1140,
+    "room": "CAS 109",
+    "slots": "0/10",
+    "faculty": "TBA"
+   },
+   {
+    "id": "JAP10-U",
+    "section": "U",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "T",
+     "Th"
+    ],
+    "start": 600,
+    "end": 690,
+    "room": "CAS 108",
+    "slots": "0/10",
+    "faculty": "TBA"
+   },
+   {
+    "id": "JAP10-Y",
+    "section": "Y",
+    "type": "LEC",
+    "parent": null,
+    "days": [
+     "T",
+     "Th"
+    ],
+    "start": 960,
+    "end": 1050,
+    "room": "LITE ROOM 5",
+    "slots": "0/10",
+    "faculty": "TBA"
+   }
+  ]
+ }
+]
