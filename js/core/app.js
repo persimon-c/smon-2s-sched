@@ -287,7 +287,7 @@
         return;
       }
 
-      reportEl.innerHTML = `<span class="text-slate-500 dark:text-slate-400">Parsing ${files.length} file${files.length === 1 ? "" : "s"} locally…</span>`;
+      reportEl.innerHTML = `<span class="text-planner-muted dark:text-planner-dusty">Parsing ${files.length} file${files.length === 1 ? "" : "s"} locally…</span>`;
 
       const payloads = [];
       const readErrors = [];
@@ -322,17 +322,17 @@
       const levelBadge = {
         error: "bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300",
         warn: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
-        info: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+        info: "bg-planner-lavender text-planner-ink/80 dark:bg-planner-plum-elevated dark:text-planner-dusty"
       };
       const counts = { error: 0, warn: 0, info: 0 };
       report.issues.forEach(i => { counts[i.level] = (counts[i.level] || 0) + 1; });
       const issueRows = report.issues.slice(0, 60).map(i => `
-        <li class="flex items-start gap-1.5 py-1 border-t border-slate-100 dark:border-slate-800 first:border-0">
+        <li class="flex items-start gap-1.5 py-1 border-t border-planner-lavender dark:border-planner-plum-elevated first:border-0">
           <span class="shrink-0 px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase ${levelBadge[i.level] || levelBadge.info}">${i.level}</span>
-          <span class="min-w-0 break-words">${escapeHtml(i.file ? `${i.file}: ` : "")}${escapeHtml(i.message)}${i.row ? ` <span class="font-mono text-slate-400">(${escapeHtml(i.row)})</span>` : ""}</span>
+          <span class="min-w-0 break-words">${escapeHtml(i.file ? `${i.file}: ` : "")}${escapeHtml(i.message)}${i.row ? ` <span class="font-mono text-planner-muted dark:text-planner-dusty">(${escapeHtml(i.row)})</span>` : ""}</span>
         </li>`).join("");
       const fileRows = report.files.map(f => `
-        <tr class="border-t border-slate-100 dark:border-slate-800">
+        <tr class="border-t border-planner-lavender dark:border-planner-plum-elevated">
           <td class="py-1 pr-2 font-medium break-all">${escapeHtml(f.name)}</td>
           <td class="py-1 pr-2 font-mono">${escapeHtml(f.adapter || "—")}</td>
           <td class="py-1 pr-2 text-right">${f.rows}</td>
@@ -346,22 +346,22 @@
         </div>
         ${readErrors.length ? `<ul class="mt-2 list-disc list-inside text-rose-600 dark:text-rose-400">${readErrors.map(e => `<li>${escapeHtml(e)}</li>`).join("")}</ul>` : ""}
         <div class="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-          <div class="rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1"><div class="text-slate-500 dark:text-slate-400">Courses</div><div class="font-bold text-slate-800 dark:text-slate-100">${t.courses}</div></div>
-          <div class="rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1"><div class="text-slate-500 dark:text-slate-400">Sections</div><div class="font-bold text-slate-800 dark:text-slate-100">${t.sections}</div></div>
-          <div class="rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1"><div class="text-slate-500 dark:text-slate-400">Rows read</div><div class="font-bold text-slate-800 dark:text-slate-100">${t.rowsRead}</div></div>
-          <div class="rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1"><div class="text-slate-500 dark:text-slate-400">Problems</div><div class="font-bold text-slate-800 dark:text-slate-100">${counts.error} err · ${counts.warn} warn</div></div>
+          <div class="rounded-lg border border-planner-lilac/50 dark:border-planner-plum-elevated px-2 py-1"><div class="text-planner-muted dark:text-planner-dusty">Courses</div><div class="font-bold text-planner-ink dark:text-planner-paper">${t.courses}</div></div>
+          <div class="rounded-lg border border-planner-lilac/50 dark:border-planner-plum-elevated px-2 py-1"><div class="text-planner-muted dark:text-planner-dusty">Sections</div><div class="font-bold text-planner-ink dark:text-planner-paper">${t.sections}</div></div>
+          <div class="rounded-lg border border-planner-lilac/50 dark:border-planner-plum-elevated px-2 py-1"><div class="text-planner-muted dark:text-planner-dusty">Rows read</div><div class="font-bold text-planner-ink dark:text-planner-paper">${t.rowsRead}</div></div>
+          <div class="rounded-lg border border-planner-lilac/50 dark:border-planner-plum-elevated px-2 py-1"><div class="text-planner-muted dark:text-planner-dusty">Problems</div><div class="font-bold text-planner-ink dark:text-planner-paper">${counts.error} err · ${counts.warn} warn</div></div>
         </div>
-        <div class="mt-2 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+        <div class="mt-2 rounded-xl border border-planner-lilac/50 dark:border-planner-plum-elevated overflow-hidden">
           <table class="w-full text-[10px]">
-            <thead class="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400">
+            <thead class="bg-planner-lavender/50 dark:bg-planner-plum-elevated text-planner-muted dark:text-planner-dusty">
               <tr><th class="text-left px-2 py-1 font-semibold">File</th><th class="text-left px-2 py-1 font-semibold">Shape</th><th class="text-right px-2 py-1 font-semibold">Rows</th><th class="text-right px-2 py-1 font-semibold">Sections</th><th class="text-right px-2 py-1 font-semibold">Match</th></tr>
             </thead>
             <tbody>${fileRows}</tbody>
           </table>
         </div>
-        ${report.issues.length ? `<ul class="mt-2 max-h-40 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700 px-2 py-1">${issueRows}</ul>` : ""}
-        ${report.issues.length > 60 ? `<div class="mt-1 text-slate-400">…and ${report.issues.length - 60} more issue(s).</div>` : ""}
-        <div class="mt-2 text-slate-500 dark:text-slate-400">${t.excludedInactive} inactive and ${t.hiddenInAmis} hidden AMIS row(s) noted; ${t.labsWithoutLecture} lab(s) without a linked lecture.</div>
+        ${report.issues.length ? `<ul class="mt-2 max-h-40 overflow-y-auto rounded-xl border border-planner-lilac/50 dark:border-planner-plum-elevated px-2 py-1">${issueRows}</ul>` : ""}
+        ${report.issues.length > 60 ? `<div class="mt-1 text-planner-muted dark:text-planner-dusty">…and ${report.issues.length - 60} more issue(s).</div>` : ""}
+        <div class="mt-2 text-planner-muted dark:text-planner-dusty">${t.excludedInactive} inactive and ${t.hiddenInAmis} hidden AMIS row(s) noted; ${t.labsWithoutLecture} lab(s) without a linked lecture.</div>
       `;
     }
 
@@ -374,7 +374,7 @@
         <div class="mt-2 rounded-xl border ${errors.length ? "border-rose-200 dark:border-rose-900" : "border-amber-200 dark:border-amber-900"} px-2 py-1.5">
           <div class="font-semibold ${errors.length ? "text-rose-700 dark:text-rose-300" : "text-amber-700 dark:text-amber-300"}">Catalog check: ${errors.length} error(s), ${issues.length - errors.length} warning(s)</div>
           <ul class="mt-1 list-disc list-inside space-y-0.5 max-h-32 overflow-y-auto">${rows}</ul>
-          ${issues.length > 40 ? `<div class="text-slate-400">...and ${issues.length - 40} more.</div>` : ""}
+          ${issues.length > 40 ? `<div class="text-planner-muted dark:text-planner-dusty">...and ${issues.length - 40} more.</div>` : ""}
         </div>`;
     }
 
@@ -1174,7 +1174,7 @@
 
       const tbody = document.getElementById("summary-table-body");
       if (items.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-5 text-center text-slate-400">No classes or custom blocks selected yet. Drag cards onto the top timetable or use the Auto Generator!</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-5 text-center text-planner-muted dark:text-planner-dusty">No classes or custom blocks selected yet. Drag cards onto the top timetable or use the Auto Generator!</td></tr>`;
         return;
       }
 
@@ -1192,16 +1192,16 @@
         }
 
         return `
-          <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+          <tr class="hover:bg-planner-lavender/50 dark:hover:bg-planner-plum-elevated/60 transition">
             <td class="py-2 px-3 font-bold flex items-center gap-2">
               <span class="w-2 h-2 rounded-full ${style.accent}"></span>
               <span>${it.code}</span>
             </td>
             <td class="py-2 px-3 font-mono font-semibold">${it.section}</td>
-            <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${it.type}</span></td>
+            <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-planner-lavender dark:bg-planner-plum-elevated text-planner-ink/80 dark:text-planner-dusty">${it.type}</span></td>
             <td class="py-2 px-3 font-medium">${it.days.join("")} ${minsToCompact(it.start)}–${minsToCompact(it.end)}</td>
-            <td class="py-2 px-3 text-slate-600 dark:text-slate-300">${it.room}</td>
-            <td class="py-2 px-3 text-slate-500 dark:text-slate-400 max-w-[220px] truncate">${it.faculty}</td>
+            <td class="py-2 px-3 text-planner-ink/80 dark:text-planner-dusty">${it.room}</td>
+            <td class="py-2 px-3 text-planner-muted dark:text-planner-dusty max-w-[220px] truncate">${it.faculty}</td>
             <td class="py-2 px-3 font-semibold">${unitDisplay}</td>
             <td class="no-print py-2 px-3 text-right">
               <button onclick="removeItemByUid('${it.uid}', ${it.isCustom})" class="text-rose-600 hover:underline font-semibold text-[11px]">Remove</button>
@@ -1564,7 +1564,7 @@
       const cfg = readCurrentGeneratorConfig();
       const summaryBox = document.getElementById("gen-current-summary-box");
       if (summaryBox) {
-        summaryBox.innerHTML = `<strong class="text-slate-800 dark:text-slate-100">Current Setup:</strong> ${describeGenConfig(cfg)}`;
+        summaryBox.innerHTML = `<strong class="text-planner-ink dark:text-planner-paper">Current Setup:</strong> ${describeGenConfig(cfg)}`;
       }
       renderGenDraftsList();
       document.getElementById("gen-drafts-modal").classList.remove("hidden");
@@ -1614,15 +1614,15 @@
       const listEl = document.getElementById("gen-drafts-list");
       const items = getSavedGenChoices();
       if (items.length === 0) {
-        listEl.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">No saved generator choices yet. Configure your courses &amp; filters above and click <strong>Save Choices</strong>.</div>`;
+        listEl.innerHTML = `<div class="p-4 text-center text-xs text-planner-muted dark:text-planner-dusty">No saved generator choices yet. Configure your courses &amp; filters above and click <strong>Save Choices</strong>.</div>`;
         return;
       }
       listEl.innerHTML = items.map(d => `
         <div class="p-2.5 flex items-center justify-between gap-2 text-xs">
           <div class="min-w-0">
             <div class="font-bold truncate">${d.name}</div>
-            <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${describeGenConfig(d.config)}</div>
-            <div class="text-[9px] text-slate-400">${d.savedAt}</div>
+            <div class="text-[10px] text-planner-muted dark:text-planner-dusty truncate">${describeGenConfig(d.config)}</div>
+            <div class="text-[9px] text-planner-muted dark:text-planner-dusty">${d.savedAt}</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button onclick="loadGenChoice(${d.id})" class="px-2.5 py-1 rounded-lg bg-planner-deep hover:bg-planner-ink dark:bg-planner-muted dark:text-planner-plum-deep text-white font-semibold text-[11px] transition">Apply</button>
@@ -1748,11 +1748,11 @@
           <span>Idle Gaps: <strong>${(m.gapMins / 60).toFixed(1)}h</strong></span>
           <span>Max Day: <strong>${(m.maxDayMins / 60).toFixed(1)}h</strong></span>
         </div>
-        <div class="flex justify-between text-[10px] text-slate-500">
+        <div class="flex justify-between text-[10px] text-planner-muted dark:text-planner-dusty">
           <span>Earliest: ${m.earliestStart < 1440 ? minsToCompact(m.earliestStart) : "—"}</span>
           <span>Latest: ${m.latestEnd > 0 ? minsToCompact(m.latestEnd) : "—"}</span>
         </div>
-        <div class="flex justify-between text-[10px] text-slate-500">
+        <div class="flex justify-between text-[10px] text-planner-muted dark:text-planner-dusty">
           <span>Longest gap: ${(m.longestGapMins / 60).toFixed(1)}h</span>
           <span>Room misses: ${m.roomMisses || 0}</span>
         </div>
@@ -1847,7 +1847,7 @@
       const rows = pins.map((p, i) => {
         const m = p.metrics;
         return `
-          <tr class="border-t border-slate-100 dark:border-slate-800">
+          <tr class="border-t border-planner-lavender dark:border-planner-plum-elevated">
             <td class="py-1 pr-1 font-bold">${i + 1}</td>
             <td class="py-1 pr-1 text-right">${m.totalUnits}</td>
             <td class="py-1 pr-1 text-right">${(m.gapMins / 60).toFixed(1)}h</td>
@@ -1860,9 +1860,9 @@
           </tr>`;
       }).join("");
       box.innerHTML = `
-        <div class="text-[10px] font-bold uppercase text-slate-400">Compare pinned</div>
+        <div class="text-[10px] font-bold uppercase text-planner-muted dark:text-planner-dusty">Compare pinned</div>
         <table class="w-full text-[10px] mt-1">
-          <thead><tr class="text-slate-400"><th class="text-left font-semibold py-0.5">#</th><th class="text-right font-semibold py-0.5">Units</th><th class="text-right font-semibold py-0.5">Gap</th><th class="text-right font-semibold py-0.5">Day</th><th class="text-right font-semibold py-0.5">Days</th><th></th></tr></thead>
+          <thead><tr class="text-planner-muted dark:text-planner-dusty"><th class="text-left font-semibold py-0.5">#</th><th class="text-right font-semibold py-0.5">Units</th><th class="text-right font-semibold py-0.5">Gap</th><th class="text-right font-semibold py-0.5">Day</th><th class="text-right font-semibold py-0.5">Days</th><th></th></tr></thead>
           <tbody>${rows}</tbody>
         </table>`;
       box.classList.remove("hidden");
@@ -1932,14 +1932,14 @@
       const list = document.getElementById("drafts-list");
       const drafts = getSavedDrafts();
       if (drafts.length === 0) {
-        list.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">No saved drafts yet.</div>`;
+        list.innerHTML = `<div class="p-4 text-center text-xs text-planner-muted dark:text-planner-dusty">No saved drafts yet.</div>`;
         return;
       }
       list.innerHTML = drafts.map(d => `
         <div class="p-2.5 flex items-center justify-between gap-2 text-xs">
           <div class="min-w-0">
             <div class="font-bold truncate">${d.name}</div>
-            <div class="text-[10px] text-slate-400">${d.savedAt} · ${(d.sectionIds || []).length} classes</div>
+            <div class="text-[10px] text-planner-muted dark:text-planner-dusty">${d.savedAt} · ${(d.sectionIds || []).length} classes</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button onclick="loadDraft(${d.id})" class="px-2.5 py-1 rounded-lg bg-planner-deep hover:bg-planner-ink dark:bg-planner-muted dark:text-planner-plum-deep text-white font-semibold text-[11px] transition">Load</button>
@@ -2132,7 +2132,7 @@
       const palette = {
         blue: "#5b8def", emerald: "#439a78", purple: "#704C96", amber: "#c98528",
         rose: "#b25bb5", teal: "#2e938a", pink: "#d16496", indigo: "#6a67ce",
-        cyan: "#3a97b3", slate: "#9270B8"
+        cyan: "#3a97b3", slate: "#7C5A9F"
       };
 
       items.forEach(it => {
