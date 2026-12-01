@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UPLB AMIS Term 1262 — Schedule Planner & Generator</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            upmaroon: {
+              50: '#fdf2f4',
+              100: '#fce7eb',
+              600: '#8b1e3f',
+              700: '#7b1113',
+              800: '#5e0d0f',
+              900: '#42080a',
+            },
+            upforest: {
+              600: '#1b5e20',
+              700: '#144718',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="no-print sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-3 sm:px-5 py-2">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-upmaroon-700 text-white flex items-center justify-center font-extrabold text-xs shadow-xs tracking-tight">
+          1262
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-sm sm:text-base tracking-tight leading-none">UPLB AMIS Schedule Planner</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-upforest-600/10 text-upforest-600 dark:bg-emerald-950 dark:text-emerald-300 border border-upforest-600/20 dark:border-emerald-800">
+              2nd Sem AY 2026–2027
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Top Timetable + Drag-and-Drop Course Workbench &amp; Conflict-Free Solver</p>
+        </div>
+      </div>
+
+      <!-- Compact Live Metrics Pill Strip (Desktop) -->
+      <div class="hidden xl:flex items-center gap-3 bg-slate-100/90 dark:bg-slate-800/90 px-3 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700 text-xs">
+        <div class="flex items-baseline gap-1">
+          <span class="text-[10px] uppercase font-bold text-slate-400">Units:</span>
+          <span id="stat-units-top" class="font-extrabold text-upmaroon-700 dark:text-rose-400">0</span>
+        </div>
+        <span class="text-slate-300 dark:text-slate-600">|</span>
+        <div class="flex items-baseline gap-1">
+          <span class="text-[10px] uppercase font-bold text-slate-400">Hrs/Wk:</span>
+          <span id="stat-hours-top" class="font-extrabold">0.0</span>
+        </div>
+        <span class="text-slate-300 dark:text-slate-600">|</span>
+        <div class="flex items-baseline gap-1">
+          <span class="text-[10px] uppercase font-bold text-slate-400">Max Day:</span>
+          <span id="stat-longest-top" class="font-extrabold">—</span>
+        </div>
+        <span class="text-slate-300 dark:text-slate-600">|</span>
+        <div class="flex items-baseline gap-1">
+          <span class="text-[10px] uppercase font-bold text-slate-400">Gaps:</span>
+          <span id="stat-gaps-top" class="font-extrabold">0.0h</span>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button onclick="openCustomModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-upforest-600 hover:bg-upforest-700 text-white shadow-2xs transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span>Custom Block</span>
+        </button>
+
+        <button onclick="openDraftsModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">
+          <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+          <span>Drafts (<span id="draft-count">0</span>)</span>
+        </button>
+
+        <button onclick="exportSchedulePNG()" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition" title="Download timetable as PNG">
+          PNG
+        </button>
+
+        <button onclick="clearAllSchedule()" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-xl text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 border border-transparent hover:border-rose-200 dark:hover:border-rose-900 transition" title="Clear current schedule">
+          Clear
+        </button>
+
+        <button onclick="toggleDarkMode()" id="theme-toggle" class="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition" aria-label="Toggle Dark Mode">
+          <svg id="sun-icon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="moon-icon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Vertical Stack: 1. TOP WEEKLY TIMETABLE -> 2. COMPACT BOTTOM WORKBENCH -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-3 space-y-3.5">
+
+    <!-- Real-Time Conflict Warning Banner -->
+    <div id="conflict-banner" class="hidden bg-rose-50 dark:bg-rose-950/75 border border-rose-300 dark:border-rose-800 rounded-2xl px-4 py-2.5 flex items-start gap-3 shadow-xs">
+      <div class="w-7 h-7 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+      </div>
+      <div class="flex-1">
+        <h3 class="text-xs font-bold text-rose-900 dark:text-rose-200">Schedule Conflict Detected!</h3>
+        <ul id="conflict-details" class="text-[11px] text-rose-800 dark:text-rose-300 mt-0.5 list-disc list-inside space-y-0.5"></ul>
+      </div>
+    </div>
+
+    <!-- SECTION 1 (TOP): FULL-WIDTH WEEKLY TIMETABLE DROPZONE -->
+    <section id="print-area" class="w-full">
+      <div id="timetable-card"
+           ondragover="handleTimetableDragOver(event)"
+           ondragleave="handleTimetableDragLeave(event)"
+           ondrop="handleTimetableDrop(event)"
+           class="bg-white dark:bg-slate-900 rounded-2xl border-2 border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden transition-colors duration-150">
+
+        <!-- Timetable Top Bar -->
+        <div class="px-4 py-2 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50/90 dark:bg-slate-900">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-upmaroon-700"></span>
+            <h2 class="text-xs sm:text-sm font-extrabold tracking-tight">Weekly Timetable (Mon – Sat · 7:00 AM – 7:30 PM)</h2>
+            <span id="drop-status-pill" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-upforest-600 text-white">
+              Release to drop onto schedule
+            </span>
+          </div>
+
+          <!-- Compact Stats Bar for Mobile/Tablet + Helpful Hint -->
+          <div class="flex items-center gap-3 text-[11px]">
+            <div class="flex xl:hidden items-center gap-2 font-semibold text-slate-600 dark:text-slate-300">
+              <span><strong id="stat-units" class="text-upmaroon-700 dark:text-rose-400">0</strong>u</span>
+              <span>·</span>
+              <span><strong id="stat-hours">0.0</strong>h/wk</span>
+              <span>·</span>
+              <span>Max <strong id="stat-longest">—</strong> <span id="stat-longest-day" class="text-slate-400"></span></span>
+              <span>·</span>
+              <span>Gaps <strong id="stat-gaps">0.0</strong>h</span>
+            </div>
+            <span class="no-print hidden md:inline text-slate-500 dark:text-slate-400">
+              Drag any class card below onto the grid · Click empty slot for custom block
+            </span>
+          </div>
+        </div>
+
+        <!-- Scrollable Responsive Timetable Matrix -->
+        <div class="overflow-x-auto">
+          <div class="min-w-[820px] select-none">
+            <!-- Day Column Headers -->
+            <div class="grid grid-cols-[64px_repeat(6,1fr)] border-b border-slate-200 dark:border-slate-800 bg-slate-100/90 dark:bg-slate-800/90 text-xs font-bold text-slate-700 dark:text-slate-200">
+              <div class="py-2 px-2 text-center text-[10px] text-slate-400 font-mono">TIME</div>
+              <div class="py-2 px-2 text-center border-l border-slate-200 dark:border-slate-800">MON</div>
+              <div class="py-2 px-2 text-center border-l border-slate-200 dark:border-slate-800">TUE</div>
+              <div class="py-2 px-2 text-center border-l border-slate-200 dark:border-slate-800">WED</div>
+              <div class="py-2 px-2 text-center border-l border-slate-200 dark:border-slate-800">THU</div>
+              <div class="py-2 px-2 text-center border-l border-slate-200 dark:border-slate-800">FRI</div>
+              <div class="py-2 px-2 text-center border-l border-slate-200 dark:border-slate-800">SAT</div>
+            </div>
+
+            <!-- Timetable Body (25 half-hour rows: 07:00 to 19:30) -->
+            <div id="timetable-grid-body" class="relative grid grid-cols-[64px_repeat(6,1fr)]">
+              <!-- Time labels & day columns injected by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2 (BOTTOM): COMPACT HORIZONTAL WORKBENCH -->
+    <section class="no-print bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+      <!-- Workbench Top Navigation Tabs -->
+      <div class="px-3 sm:px-4 py-2 bg-slate-100/80 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <button id="wb-tab-palette" onclick="switchWorkbenchTab('palette')" class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-upmaroon-700 text-white shadow-2xs transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h7"/></svg>
+            <span>Course Palette &amp; Drag</span>
+          </button>
+          <button id="wb-tab-generator" onclick="switchWorkbenchTab('generator')" class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition">
+            <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            <span>Auto Generator</span>
+          </button>
+          <button id="wb-tab-summary" onclick="switchWorkbenchTab('summary')" class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition">
+            <svg class="w-3.5 h-3.5 text-upforest-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span>Enlisted Summary &amp; Export (<span id="enlisted-count-badge">0</span>)</span>
+          </button>
+        </div>
+
+        <!-- Smart Auto-Pair Option -->
+        <label class="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer select-none bg-white dark:bg-slate-900 px-2.5 py-1 rounded-xl border border-slate-200 dark:border-slate-700">
+          <input type="checkbox" id="auto-pair-toggle" checked class="rounded text-upmaroon-700 focus:ring-upmaroon-600" />
+          <span>Auto-pair Lecture &amp; Lab</span>
+        </label>
+      </div>
+
+      <!-- TAB 1: COMPACT COURSE PALETTE & DRAG -->
+      <div id="wb-panel-palette" class="p-3 sm:p-4 space-y-3">
+        <!-- Subject Pills + Search + Quick Filter Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <!-- Subject Filter Pills -->
+          <div id="subject-filter-pills" class="flex flex-wrap items-center gap-1.5">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Search & Quick Filter Toggles -->
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="palette-day-filter" onchange="renderCompactPalette()" class="text-[11px] font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-2.5 py-1.5 outline-none" title="Filter sections by meeting days">
+              <option value="ALL">All Days</option>
+              <option value="TTH">TTh Only</option>
+              <option value="WF">WF Only</option>
+              <option value="NO_FRI">No Friday</option>
+              <option value="M">Mon Only</option>
+            </select>
+            <button type="button" onclick="togglePaletteNo4to7Filter()" id="palette-no-4to7-btn" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition flex items-center gap-1 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700">
+              <span>No 4–7 PM</span>
+            </button>
+            <button type="button" onclick="togglePaletteEarlyFridayFilter()" id="palette-early-fri-btn" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition flex items-center gap-1 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700">
+              <span>Fri ≤ 4 PM</span>
+            </button>
+            <div id="sas-pref-pill-wrap" class="hidden flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="toggleSasPreferredFilter()" id="sas-pref-btn" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition flex items-center gap-1.5">
+                <span>★ Preferred (4)</span>
+              </button>
+              <select id="palette-sas-prof" onchange="setSasProfFilter(this.value)" class="text-[11px] font-bold rounded-xl border border-teal-200 dark:border-teal-800 bg-teal-50/70 dark:bg-teal-950/50 text-teal-900 dark:text-teal-200 px-2.5 py-1.5 max-w-[190px] outline-none" title="Filter SAS 1 sections by professor">
+                <option value="ALL">All SAS 1 Profs</option>
+              </select>
+            </div>
+            <div class="relative">
+              <input type="text" id="palette-search" oninput="renderCompactPalette()" placeholder="Filter section, day, room, prof..." class="text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 pl-7 pr-3 py-1.5 w-52 sm:w-60 focus:ring-2 focus:ring-upmaroon-600 outline-none" />
+              <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact Multi-Column Grid of Draggable Class Cards -->
+        <div id="compact-palette-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2 max-h-[260px] overflow-y-auto pr-1">
+          <!-- Compact draggable cards injected here -->
+        </div>
+      </div>
+
+      <!-- TAB 2: COMPACT HORIZONTAL AUTO GENERATOR -->
+      <div id="wb-panel-generator" class="hidden p-3 sm:p-4 space-y-2.5">
+        <!-- Auto Generator Top Toolbar: Saved Choices & Reset -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-slate-100 dark:border-slate-800">
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            Configure target courses, day patterns, section locks, and filters to solve conflict-free schedules.
+          </p>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="openGenDraftsModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
+              <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+              <span>Saved Choices (<span id="gen-draft-count">0</span>)</span>
+            </button>
+            <button type="button" onclick="resetGeneratorToDefault()" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition" title="Restore default courses, locks, and filters">
+              Reset Default
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <!-- Left: Course Checkboxes, Day Filters & Section Locks -->
+          <div class="lg:col-span-5 bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-upmaroon-800 dark:text-rose-300">1. Target Courses, Days &amp; Locks</h3>
+              <span class="text-[10px] text-slate-400">Filter days, profs, or pin sections</span>
+            </div>
+            <div id="generator-course-list" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+          </div>
+
+          <!-- Middle: Constraints & Generate Button -->
+          <div class="lg:col-span-3 bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">2. Filters &amp; Ranking</h3>
+
+            <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+              <input type="checkbox" id="gen-no-7am" checked onchange="persistActiveGeneratorConfig()" class="rounded text-upmaroon-700 focus:ring-upmaroon-600" />
+              <span>Exclude 07:00 AM classes</span>
+            </label>
+
+            <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+              <input type="checkbox" id="gen-no-4to7pm" checked onchange="persistActiveGeneratorConfig()" class="rounded text-upmaroon-700 focus:ring-upmaroon-600" />
+              <span>Exclude 04:00–07:00 PM classes</span>
+            </label>
+
+            <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+              <input type="checkbox" id="gen-early-friday" checked onchange="persistActiveGeneratorConfig()" class="rounded text-upmaroon-700 focus:ring-upmaroon-600" />
+              <span>Early Friday dismissal (by 4:00 PM)</span>
+            </label>
+
+            <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+              <input type="checkbox" id="gen-sas-preferred" checked onchange="onGenSasPreferredCheckboxChange(this.checked)" class="rounded text-upmaroon-700 focus:ring-upmaroon-600" />
+              <span>SAS 1: Preferred profs only</span>
+            </label>
+
+            <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+              <input type="checkbox" id="gen-respect-custom" checked onchange="persistActiveGeneratorConfig()" class="rounded text-upmaroon-700 focus:ring-upmaroon-600" />
+              <span>Respect custom timetable blocks</span>
+            </label>
+
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Rank Results By:</label>
+              <select id="gen-sort-by" onchange="persistActiveGeneratorConfig()" class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-medium outline-none">
+                <option value="balanced">Balanced (Low gaps + light days)</option>
+                <option value="min-gaps">Fewest Idle Gap Hours</option>
+                <option value="min-max-day" selected>Shortest Longest Day</option>
+                <option value="late-start">Latest Morning Start</option>
+                <option value="early-end">Earliest Dismissal Time</option>
+              </select>
+            </div>
+
+            <button onclick="runScheduleGenerator()" class="w-full py-2 px-3 rounded-xl bg-upmaroon-700 hover:bg-upmaroon-800 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              <span>Generate Schedules</span>
+            </button>
+          </div>
+
+          <!-- Right: Generated Results Browser -->
+          <div class="lg:col-span-4 bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl border border-slate-200 dark:border-slate-800 min-h-[195px] flex flex-col justify-between">
+            <div id="gen-empty-hint" class="flex-1 flex flex-col items-center justify-center text-center p-4 text-xs text-slate-400">
+              <p class="font-semibold text-slate-500 dark:text-slate-300">Ready to Solve Combinations</p>
+              <p class="text-[11px] mt-1">Click <strong>Generate Schedules</strong> to find conflict-free timetables and apply them directly to the top grid.</p>
+            </div>
+
+            <div id="gen-results-box" class="hidden space-y-2">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-xs font-extrabold text-upforest-600 dark:text-emerald-400" id="gen-total-count">0</span>
+                  <span class="text-xs font-medium text-slate-600 dark:text-slate-400"> valid combinations</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button onclick="stepGeneratedSchedule(-1)" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100">←</button>
+                  <span class="text-[11px] font-mono px-2" id="gen-current-index">0 / 0</span>
+                  <button onclick="stepGeneratedSchedule(1)" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100">→</button>
+                </div>
+              </div>
+
+              <div id="gen-preview-metrics" class="text-[11px] text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 p-2 rounded-lg border border-slate-200 dark:border-slate-700 space-y-0.5"></div>
+
+              <div id="gen-list-container" class="max-h-28 overflow-y-auto space-y-1 pr-1"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: ENLISTED SUMMARY & EXPORT -->
+      <div id="wb-panel-summary" class="hidden p-3 sm:p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-xs sm:text-sm font-bold">Enlistment Summary &amp; AMIS Reference</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Review selected sections, copy enlistment list, or export calendar files (.ICS / .CSV / .JSON / .PNG)</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="copySummaryText()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              Copy List
+            </button>
+            <button onclick="exportICS()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-upforest-600 hover:bg-upforest-700 text-white transition">
+              Export .ICS
+            </button>
+            <button onclick="exportCSV()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              Export CSV
+            </button>
+            <button onclick="exportJSON()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              Export JSON
+            </button>
+            <button onclick="window.print()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              Print
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-xl">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">
+                <th class="py-2 px-3">Course</th>
+                <th class="py-2 px-3">Section</th>
+                <th class="py-2 px-3">Type</th>
+                <th class="py-2 px-3">Schedule</th>
+                <th class="py-2 px-3">Room</th>
+                <th class="py-2 px-3">Faculty / Topic</th>
+                <th class="py-2 px-3">Units</th>
+                <th class="py-2 px-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="summary-table-body" class="divide-y divide-slate-100 dark:divide-slate-800">
+              <tr>
+                <td colspan="8" class="py-5 text-center text-slate-400">No classes or custom blocks selected yet. Drag cards onto the top timetable or use the Auto Generator!</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Add Custom Block / Personal Event -->
+  <div id="custom-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Add Custom Schedule Block</h3>
+        <button onclick="closeCustomModal()" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white">✕</button>
+      </div>
+
+      <form id="custom-block-form" onsubmit="saveCustomBlock(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Title / Course Code</label>
+          <input type="text" id="cb-title" required placeholder="e.g. HK 12, NSTP 1, Lunch Break, Org Meeting" class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 focus:ring-2 focus:ring-indigo-500 outline-none" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Section / Tag (optional)</label>
+            <input type="text" id="cb-section" placeholder="e.g. B-2 or Break" class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Room / Location</label>
+            <input type="text" id="cb-room" placeholder="e.g. Copeland Gym / SU" class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1.5">Days of Week</label>
+          <div class="grid grid-cols-6 gap-1.5">
+            <label class="cursor-pointer">
+              <input type="checkbox" name="cb-days" value="M" class="peer sr-only" />
+              <div class="text-center py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">Mon</div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="checkbox" name="cb-days" value="T" class="peer sr-only" />
+              <div class="text-center py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">Tue</div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="checkbox" name="cb-days" value="W" class="peer sr-only" />
+              <div class="text-center py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">Wed</div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="checkbox" name="cb-days" value="Th" class="peer sr-only" />
+              <div class="text-center py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">Thu</div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="checkbox" name="cb-days" value="F" class="peer sr-only" />
+              <div class="text-center py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">Fri</div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="checkbox" name="cb-days" value="S" class="peer sr-only" />
+              <div class="text-center py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">Sat</div>
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Start Time</label>
+            <select id="cb-start" class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">End Time</label>
+            <select id="cb-end" class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Units</label>
+            <input type="number" id="cb-units" value="0" min="0" max="6" step="1" class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1.5">Card Color</label>
+          <div class="flex items-center gap-2" id="cb-color-picker">
+            <label class="cursor-pointer"><input type="radio" name="cb-color" value="slate" checked class="sr-only peer"/><span class="block w-6 h-6 rounded-full bg-slate-500 ring-offset-2 dark:ring-offset-slate-900 peer-checked:ring-2 ring-slate-500"></span></label>
+            <label class="cursor-pointer"><input type="radio" name="cb-color" value="indigo" class="sr-only peer"/><span class="block w-6 h-6 rounded-full bg-indigo-500 ring-offset-2 dark:ring-offset-slate-900 peer-checked:ring-2 ring-indigo-500"></span></label>
+            <label class="cursor-pointer"><input type="radio" name="cb-color" value="emerald" class="sr-only peer"/><span class="block w-6 h-6 rounded-full bg-emerald-500 ring-offset-2 dark:ring-offset-slate-900 peer-checked:ring-2 ring-emerald-500"></span></label>
+            <label class="cursor-pointer"><input type="radio" name="cb-color" value="amber" class="sr-only peer"/><span class="block w-6 h-6 rounded-full bg-amber-500 ring-offset-2 dark:ring-offset-slate-900 peer-checked:ring-2 ring-amber-500"></span></label>
+            <label class="cursor-pointer"><input type="radio" name="cb-color" value="pink" class="sr-only peer"/><span class="block w-6 h-6 rounded-full bg-pink-500 ring-offset-2 dark:ring-offset-slate-900 peer-checked:ring-2 ring-pink-500"></span></label>
+            <label class="cursor-pointer"><input type="radio" name="cb-color" value="cyan" class="sr-only peer"/><span class="block w-6 h-6 rounded-full bg-cyan-500 ring-offset-2 dark:ring-offset-slate-900 peer-checked:ring-2 ring-cyan-500"></span></label>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeCustomModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition">Add to Grid</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Saved Schedule Drafts -->
+  <div id="drafts-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Saved Schedule Drafts</h3>
+        <button onclick="closeDraftsModal()" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white">✕</button>
+      </div>
+
+      <div class="flex gap-2">
+        <input type="text" id="draft-name-input" placeholder="Draft name (e.g. Ideal 18u + SAS 1)" class="flex-1 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 outline-none" />
+        <button onclick="saveCurrentDraft()" class="px-4 py-2 rounded-xl text-xs font-bold bg-upmaroon-700 hover:bg-upmaroon-800 text-white transition">Save Current</button>
+      </div>
+
+      <div id="drafts-list" class="max-h-64 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Saved Auto Generator Choices -->
+  <div id="gen-drafts-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">Saved Auto Generator Choices</h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Save combinations of target courses, day patterns, section locks, filters, and ranking rules.</p>
+        </div>
+        <button onclick="closeGenDraftsModal()" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white">✕</button>
+      </div>
+
+      <div id="gen-current-summary-box" class="text-[11px] bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 text-slate-600 dark:text-slate-300"></div>
+
+      <div class="flex gap-2">
+        <input type="text" id="gen-draft-name-input" placeholder="Preset name (e.g. 18u TTh JAP + Lec ST/CD)" class="flex-1 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 outline-none" />
+        <button onclick="saveCurrentGenChoice()" class="px-4 py-2 rounded-xl text-xs font-bold bg-upmaroon-700 hover:bg-upmaroon-800 text-white transition shrink-0">Save Choices</button>
+      </div>
+
+      <div id="gen-drafts-list" class="max-h-64 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl"></div>
+    </div>
+  </div>
+
+  <script src="js/core/app.js" defer></script>
+</body>
+</html>
