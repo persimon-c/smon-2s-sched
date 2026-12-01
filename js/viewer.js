@@ -32,7 +32,6 @@ const state = {
   items: [],
   selection: { sectionIds: [], customBlocks: [], sections: [] },
   active: 'published',
-  activeDraftName: '',
   colorByCode: new Map(),
   plannerConfig: null,
   plannerSolutions: [],
@@ -324,7 +323,6 @@ function previewPlannerSolution(index) {
   state.plannerIndex = next;
   const solution = state.plannerSolutions[next];
   state.active = 'custom';
-  state.activeDraftName = '';
   state.selection = {
     sectionIds: solution.sections.map((section) => section.id),
     customBlocks: [],
@@ -335,12 +333,23 @@ function previewPlannerSolution(index) {
   renderPlannerResults();
 }
 
+function renderTimetableNav() {
+  const nav = $('timetable-nav');
+  const visible = state.active === 'custom' && state.plannerSolutions.length > 0;
+  nav.classList.toggle('hidden', !visible);
+  nav.classList.toggle('flex', visible);
+}
+
 function renderPlannerResults() {
   const total = state.plannerSolutions.length;
+  const label = total ? `${state.plannerIndex + 1} / ${total.toLocaleString()}` : '0 / 0';
   $('planner-count').textContent = total.toLocaleString();
-  $('planner-index').textContent = total ? `${state.plannerIndex + 1} / ${total.toLocaleString()}` : '0 / 0';
+  $('planner-index').textContent = label;
+  $('timetable-index').textContent = label;
   $('planner-prev').disabled = total < 2;
   $('planner-next').disabled = total < 2;
+  $('timetable-prev').disabled = total < 2;
+  $('timetable-next').disabled = total < 2;
   const solution = state.plannerSolutions[state.plannerIndex];
   if (!solution) {
     $('planner-metrics').textContent = '';
@@ -383,74 +392,6 @@ function resetPlanner() {
   writePlannerConfig(defaultPlannerConfig());
   runPlanner();
   showToast("Loaded Smon's default choices", 'success');
-}
-
-function previewDraft(id) {
-  const draft = (state.data?.drafts?.drafts || []).find((item) => item.id === id);
-  if (!draft) return;
-  state.active = 'draft';
-  state.activeDraftName = draft.name;
-  state.selection = {
-    sectionIds: draft.sectionIds || [],
-    customBlocks: draft.customBlocks || [],
-    sections: [],
-  };
-  state.items = resolveItems(state.selection.sectionIds, state.selection.customBlocks);
-  renderAll();
-  $('timetable-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  showToast(`Previewing "${draft.name}"`, 'success');
-}
-
-function applySavedChoice(id) {
-  const choice = (state.data?.savedChoices?.choices || []).find((item) => item.id === id);
-  if (!choice) return;
-  writePlannerConfig(choice.config);
-  setPlannerOpen(true);
-  runPlanner();
-  showToast(`Loaded "${choice.name}"`, 'success');
-}
-
-function renderDraftsAndChoices() {
-  const drafts = (state.data?.drafts?.drafts || []).filter((draft) => draft.visibility === 'public' && (draft.sectionIds || []).length);
-  const choices = state.data?.savedChoices?.choices || [];
-  const section = $('drafts-section');
-  if (!drafts.length && !choices.length) {
-    section.classList.add('hidden');
-    return;
-  }
-  section.classList.remove('hidden');
-
-  const draftsList = $('drafts-list');
-  draftsList.innerHTML = drafts.map((draft) => {
-    const items = resolveItems(draft.sectionIds, draft.customBlocks || []);
-    const metrics = computeMetrics(items);
-    return `
-      <article class="flex flex-col rounded-2xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
-        <div class="flex items-start justify-between gap-2">
-          <h3 class="text-sm font-extrabold">${escapeHtml(draft.name)}</h3>
-          <span class="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">${metrics.totalUnits}u</span>
-        </div>
-        <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(draft.description || '')}</p>
-        <p class="mt-1.5 text-[10px] font-semibold text-slate-400">${metrics.weeklyHours}h/wk · longest ${metrics.longestDayHours} · gaps ${metrics.totalGapHours}h</p>
-        <button type="button" data-draft-id="${escapeHtml(draft.id)}" class="draft-preview mt-2.5 w-full rounded-xl bg-upmaroon-700 px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-upmaroon-800">Preview draft</button>
-      </article>
-    `;
-  }).join('');
-
-  draftsList.querySelectorAll('[data-draft-id]').forEach((button) => {
-    button.addEventListener('click', () => previewDraft(button.dataset.draftId));
-  });
-
-  const choicesList = $('choices-list');
-  choicesList.innerHTML = choices.map((choice) => `
-    <button type="button" data-choice-id="${escapeHtml(choice.id)}" class="choice-apply rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-left text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700" title="${escapeHtml(choice.description || '')}">
-      ${escapeHtml(choice.name)}
-    </button>
-  `).join('');
-
-  choicesList.querySelectorAll('[data-choice-id]').forEach((button) => {
-    button.addEventListener('click', () => applySavedChoice(button.dataset.choiceId));
-  });
 }
 
 function detectConflicts(items) {
@@ -648,8 +589,6 @@ function renderPreviewBanner() {
   let message = '';
   if (state.active === 'shared') {
     message = 'Viewing a shared schedule. Save it as your own in the builder.';
-  } else if (state.active === 'draft') {
-    message = `Viewing Smon's draft: ${state.activeDraftName || 'draft'}.`;
   } else if (state.active === 'custom') {
     message = 'Viewing your custom combination. Share it or open it in the builder.';
   }
@@ -689,13 +628,13 @@ function renderAll() {
   renderGrid();
   renderCourseList();
   renderPreviewBanner();
+  renderTimetableNav();
   renderUpdatedAt();
   updateShareLinks();
 }
 
 function showPublished() {
   state.active = 'published';
-  state.activeDraftName = '';
   state.selection = {
     sectionIds: state.data?.published?.sectionIds || [],
     customBlocks: state.data?.published?.customBlocks || [],
@@ -707,7 +646,6 @@ function showPublished() {
 
 function showShared(shared) {
   state.active = 'shared';
-  state.activeDraftName = '';
   state.selection = {
     sectionIds: shared.sectionIds || [],
     customBlocks: shared.customBlocks || [],
@@ -783,7 +721,7 @@ function downloadICS() {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'My_2nd_Sem_Schedule.ics';
+  link.download = 'smon_2nd_sem_sched.ics';
   link.click();
   URL.revokeObjectURL(url);
   showToast('Exported .ics calendar file', 'success');
@@ -809,7 +747,7 @@ function downloadPNG() {
   ctx.fillRect(0, 0, width, 58);
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 18px Inter, sans-serif';
-  ctx.fillText('My 2nd Sem Schedule — 2nd Sem AY 2026–2027', 24, 36);
+  ctx.fillText("smon's 2nd sem sched — 2nd Sem AY 2026–2027", 24, 36);
 
   const marginLeft = 78;
   const marginTop = 94;
@@ -876,7 +814,7 @@ function downloadPNG() {
   }
 
   const link = document.createElement('a');
-  link.download = 'My_2nd_Sem_Schedule.png';
+  link.download = 'smon_2nd_sem_sched.png';
   link.href = canvas.toDataURL('image/png');
   link.click();
   showToast('Downloaded PNG timetable', 'success');
@@ -942,7 +880,7 @@ async function init() {
   try {
     state.data = await loadSiteData();
   } catch (err) {
-    $('viewer-subtitle').textContent = `Could not load the schedule data: ${err.message}`;
+    showToast(`Could not load the schedule data: ${err.message}`, 'error');
     return;
   }
   state.colorByCode = new Map((state.data.courses || []).map((course) => [course.code, course.color]));
@@ -952,7 +890,6 @@ async function init() {
   let savedConfig = null;
   try { savedConfig = JSON.parse(localStorage.getItem(PLANNER_STORAGE) || 'null'); } catch {}
   writePlannerConfig(savedConfig && Array.isArray(savedConfig.checkedCodes) ? savedConfig : defaultPlannerConfig());
-  renderDraftsAndChoices();
 
   const shared = await decodeShare(location.hash);
   if (shared) {
@@ -971,6 +908,8 @@ async function init() {
   $('planner-reset').addEventListener('click', resetPlanner);
   $('planner-prev').addEventListener('click', () => previewPlannerSolution(state.plannerIndex - 1));
   $('planner-next').addEventListener('click', () => previewPlannerSolution(state.plannerIndex + 1));
+  $('timetable-prev').addEventListener('click', () => previewPlannerSolution(state.plannerIndex - 1));
+  $('timetable-next').addEventListener('click', () => previewPlannerSolution(state.plannerIndex + 1));
   $('planner-apply').addEventListener('click', () => {
     previewPlannerSolution(state.plannerIndex);
     setPlannerOpen(false);
