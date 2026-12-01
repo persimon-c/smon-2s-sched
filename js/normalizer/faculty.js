@@ -1,0 +1,58 @@
+// Faculty extraction. Output is DISPLAY NAMES ONLY: no user ids, no timestamps, no role flags.
+
+const NONE_RE = /^(tba|tbd|n\/?a|none|-+)$/i;
+
+/**
+ * value may be: [] | ["{\"id\":..., \"faculty\":{\"user\":{...}}}"] (stringified JSON, as in SAS1) |
+ * [{...}] | "DELA CRUZ, JUAN" | { first_name, last_name } ...
+ * style: 'initial' -> "LAST, FIRST M."   'full' -> "LAST, FIRST MIDDLE"
+ */
+export function extractFacultyNames(value, { style = 'initial' } = {}) {
+  const out = [];
+  const visit = (item) => {
+    if (item == null) return;
+    if (Array.isArray(item)) { item.forEach(visit); return; }
+    if (typeof item === 'string') {
+      const t = item.trim();
+      if (!t) return;
+      if (t[0] === '{' || t[0] === '[') {
+        try { visit(JSON.parse(t)); return; } catch { /* not JSON: treat as plain text */ }
+      }
+      if (NONE_RE.test(t)) return;
+      out.push(t.replace(/\s+/g, ' '));
+      return;
+    }
+    if (typeof item === 'object') {
+      if (item.status && !/^active$/i.test(String(item.status))) return;
+      const n = nameFromObject(item, style, 0);
+      if (n) out.push(n);
+    }
+  };
+  visit(value);
+  return [...new Set(out)];
+}
+
+function nameFromObject(o, style, depth) {
+  if (!o || typeof o !== 'object' || depth > 5) return null;
+  if (o.first_name || o.last_name) return formatName(o, style);
+  if (typeof o.formatted_name === 'string' && o.formatted_name.trim()) return o.formatted_name.trim();
+  for (const k of ['name', 'full_name', 'fullName', 'faculty_name', 'instructor']) {
+    if (typeof o[k] === 'string' && o[k].trim()) return o[k].trim();
+  }
+  for (const v of Object.values(o)) {
+    if (v && typeof v === 'object') {
+      const n = nameFromObject(v, style, depth + 1);
+      if (n) return n;
+    }
+  }
+  return null;
+}
+
+function formatName(o, style) {
+  const last = String(o.last_name || '').trim();
+  const first = String(o.first_name || '').trim();
+  const mid = String(o.middle_name || '').trim();
+  const midPart = !mid ? '' : style === 'full' ? ` ${mid}` : ` ${mid[0].toUpperCase()}.`;
+  const given = `${first}${midPart}`.trim();
+  return last ? `${last}, ${given}` : given;
+}
