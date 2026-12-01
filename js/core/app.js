@@ -67,7 +67,9 @@
       sasProfFilter: "ALL",
       draggedSectionId: null,
       generatedSchedules: [],
-      generatedIndex: 0
+      generatedIndex: 0,
+      pinnedSchedules: [],
+      catalogIssues: []
     };
 
     const SECTION_MAP = new Map();
@@ -79,7 +81,7 @@
             ...sec,
             courseCode: course.code,
             courseTitle: course.title,
-            units: course.units,
+            units: sec.units ?? course.units,
             consent: course.consent,
             color: course.color
           });
@@ -302,12 +304,13 @@
       }
 
       try {
-        if (!NORMALIZER) NORMALIZER = await import(new URL("../normalizer/index.js", APP_SCRIPT_URL).href);
+        if (!NORMALIZER) NORMALIZER = await import(assetUrl("../normalizer/index.js"));
         const unitsByCode = {};
         COURSES_CATALOG.forEach(course => { if (course.units != null) unitsByCode[course.code] = course.units; });
         const { sections, report } = NORMALIZER.normalizeMany(payloads, { facultyStyle: "initial", unitsByCode });
-        pendingImport = { file: NORMALIZER.toCatalogFile(sections, { termId: report.termId ?? 1262, sources: payloads.map(p => p.name) }), sections, report };
-        reportEl.innerHTML = renderImportReport(report, readErrors);
+        const catalogIssues = GENERATOR ? GENERATOR.validateCatalog(NORMALIZER.toLegacyCatalog(sections)) : [];
+        pendingImport = { file: NORMALIZER.toCatalogFile(sections, { termId: report.termId ?? 1262, sources: payloads.map(p => p.name) }), sections, report, catalogIssues };
+        reportEl.innerHTML = renderImportReport(report, readErrors) + renderCatalogIssues(catalogIssues);
         applyBtn.disabled = !report.ok;
       } catch (err) {
         reportEl.innerHTML = `<div class="text-rose-600 dark:text-rose-400 font-semibold">Import failed: ${escapeHtml(err.message)}</div>`;
@@ -362,6 +365,19 @@
       `;
     }
 
+    function renderCatalogIssues(issues) {
+      if (!issues || !issues.length) return "";
+      const errors = issues.filter(i => i.level === "error");
+      const rows = issues.slice(0, 40).map(i => `
+        <li class="${i.level === "error" ? "text-rose-600 dark:text-rose-400" : "text-amber-600 dark:text-amber-400"}">${escapeHtml(i.message)}</li>`).join("");
+      return `
+        <div class="mt-2 rounded-xl border ${errors.length ? "border-rose-200 dark:border-rose-900" : "border-amber-200 dark:border-amber-900"} px-2 py-1.5">
+          <div class="font-semibold ${errors.length ? "text-rose-700 dark:text-rose-300" : "text-amber-700 dark:text-amber-300"}">Catalog check: ${errors.length} error(s), ${issues.length - errors.length} warning(s)</div>
+          <ul class="mt-1 list-disc list-inside space-y-0.5 max-h-32 overflow-y-auto">${rows}</ul>
+          ${issues.length > 40 ? `<div class="text-slate-400">...and ${issues.length - 40} more.</div>` : ""}
+        </div>`;
+    }
+
     function applyImport() {
       if (!pendingImport || !pendingImport.report.ok) return;
       applyImportedCatalog(pendingImport.file);
@@ -380,6 +396,10 @@
       const checkedCodes = new Set(prevCfg.checkedCodes || []);
       COURSES_CATALOG.forEach(course => { course.defaultChecked = checkedCodes.has(course.code); });
       indexCatalog();
+      state.catalogIssues = GENERATOR ? GENERATOR.validateCatalog(COURSES_CATALOG) : [];
+      if (state.catalogIssues.some(i => i.level === "error")) {
+        showToast(`Imported catalog has ${state.catalogIssues.filter(i => i.level === "error").length} validation error(s).`, "error");
+      }
       state.selectedSectionIds = new Set([...prevSelected].filter(id => SECTION_MAP.has(id)));
       state.activeCourseFilter = COURSES_CATALOG[0] ? COURSES_CATALOG[0].code : null;
       state.generatedSchedules = [];
@@ -413,6 +433,12 @@
      * 4. INITIALIZATION & GRID SKELETON
      *************************************************************************/
     const APP_SCRIPT_URL = document.currentScript ? document.currentScript.src : location.href;
+    const APP_ASSET_VERSION = new URL(APP_SCRIPT_URL, location.href).searchParams.get("v");
+    function assetUrl(relative) {
+      const url = new URL(relative, APP_SCRIPT_URL);
+      if (APP_ASSET_VERSION) url.searchParams.set("v", APP_ASSET_VERSION);
+      return url.href;
+    }
     let CATALOG_SECTIONS = [];
     let PRESETS = null;
     let GENERATOR = null;
@@ -423,8 +449,8 @@
         fetch("./presets/smon.json").then(r => { if (!r.ok) throw new Error(`presets ${r.status}`); return r.json(); })
       ]);
       const [normalizer, generator] = await Promise.all([
-        import(new URL("../normalizer/index.js", APP_SCRIPT_URL).href),
-        import(new URL("./generator.js", APP_SCRIPT_URL).href)
+        import(assetUrl("../normalizer/index.js")),
+        import(assetUrl("./generator.js"))
       ]);
       NORMALIZER = normalizer;
       const { toLegacyCatalog } = normalizer;
@@ -455,6 +481,12 @@
       if (presets.generator) DEFAULT_GENERATOR_CONFIG = JSON.parse(JSON.stringify(presets.generator));
       state.activeCourseFilter = COURSES_CATALOG[0] ? COURSES_CATALOG[0].code : "CMSC 128";
       indexCatalog();
+      state.catalogIssues = GENERATOR.validateCatalog(COURSES_CATALOG);
+      const catalogErrors = state.catalogIssues.filter(i => i.level === "error");
+      if (catalogErrors.length) {
+        console.warn("Catalog validation errors", catalogErrors);
+        showToast(`Catalog check found ${catalogErrors.length} error(s) — see the import report.`, "error");
+      }
     }
 
     async function init() {
@@ -485,10 +517,30 @@
 
       switchWorkbenchTab("palette");
 
+      let shareModule = null;
+      try {
+        shareModule = await import(assetUrl("../share.js"));
+      } catch (err) {
+        console.warn("Could not load share module", err);
+      }
+
+      let sharedConfig = null;
+      try {
+        sharedConfig = shareModule ? await shareModule.decodeConfig(location.hash) : null;
+      } catch (err) {
+        console.warn("Could not decode shared generator config", err);
+      }
+      if (sharedConfig) {
+        applyGeneratorConfig(sharedConfig);
+        persistActiveGeneratorConfig();
+        runScheduleGenerator(true, true);
+        showToast("Loaded shared preferences. Tweak or build your own.", "success");
+        return;
+      }
+
       let shared = null;
       try {
-        const { decodeShare } = await import(new URL("../share.js", APP_SCRIPT_URL).href);
-        shared = await decodeShare(location.hash);
+        shared = shareModule ? await shareModule.decodeShare(location.hash) : null;
       } catch (err) {
         console.warn("Could not decode shared schedule", err);
       }
@@ -1336,6 +1388,17 @@
       persistActiveGeneratorConfig();
     }
 
+    function numberFromInput(id) {
+      const el = document.getElementById(id);
+      if (!el || el.value === "") return null;
+      const n = Number(el.value);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function textFromInput(id) {
+      return (document.getElementById(id)?.value || "").trim();
+    }
+
     function readCurrentGeneratorConfig() {
       const checkedCodes = Array.from(document.querySelectorAll(".gen-course-cb:checked")).map(cb => cb.dataset.code);
       const dayFilters = {};
@@ -1357,7 +1420,24 @@
         earlyFriday: Boolean(document.getElementById("gen-early-friday")?.checked),
         sasPreferred: sasProf === "PREFERRED" || Boolean(document.getElementById("gen-sas-preferred")?.checked),
         respectCustom: Boolean(document.getElementById("gen-respect-custom")?.checked),
-        sortBy: document.getElementById("gen-sort-by")?.value || "min-max-day"
+        sortBy: document.getElementById("gen-sort-by")?.value || "min-max-day",
+        minUnits: numberFromInput("gen-min-units"),
+        maxUnits: numberFromInput("gen-max-units"),
+        earliestStart: numberFromInput("gen-earliest"),
+        latestEnd: numberFromInput("gen-latest"),
+        maxClassDays: numberFromInput("gen-max-days"),
+        freeDay: textFromInput("gen-free-day") || null,
+        maxDailySpanMins: numberFromInput("gen-max-span"),
+        lunchBlock: Boolean(document.getElementById("gen-lunch")?.checked),
+        excludeRooms: textFromInput("gen-exclude-rooms"),
+        preferRooms: textFromInput("gen-prefer-rooms"),
+        weights: {
+          gap: numberFromInput("gen-w-gap"),
+          maxDay: numberFromInput("gen-w-day"),
+          days: numberFromInput("gen-w-days"),
+          startEnd: numberFromInput("gen-w-span"),
+          room: numberFromInput("gen-w-room")
+        }
       };
     }
 
@@ -1386,6 +1466,27 @@
       if (document.getElementById("gen-sas-preferred")) document.getElementById("gen-sas-preferred").checked = sasProfVal === "PREFERRED";
       if (document.getElementById("gen-respect-custom")) document.getElementById("gen-respect-custom").checked = Boolean(cfg.respectCustom);
       if (document.getElementById("gen-sort-by") && cfg.sortBy) document.getElementById("gen-sort-by").value = cfg.sortBy;
+
+      const setValue = (id, value) => {
+        const el = document.getElementById(id);
+        if (el) el.value = value === null || value === undefined ? "" : String(value);
+      };
+      setValue("gen-min-units", cfg.minUnits);
+      setValue("gen-max-units", cfg.maxUnits);
+      setValue("gen-earliest", cfg.earliestStart);
+      setValue("gen-latest", cfg.latestEnd);
+      setValue("gen-max-days", cfg.maxClassDays);
+      setValue("gen-free-day", cfg.freeDay);
+      setValue("gen-max-span", cfg.maxDailySpanMins);
+      setValue("gen-exclude-rooms", cfg.excludeRooms);
+      setValue("gen-prefer-rooms", cfg.preferRooms);
+      if (document.getElementById("gen-lunch")) document.getElementById("gen-lunch").checked = Boolean(cfg.lunchBlock);
+      const weights = cfg.weights || {};
+      setValue("gen-w-gap", weights.gap);
+      setValue("gen-w-day", weights.maxDay);
+      setValue("gen-w-days", weights.days);
+      setValue("gen-w-span", weights.startEnd);
+      setValue("gen-w-room", weights.room);
     }
 
     function persistActiveGeneratorConfig() {
@@ -1399,6 +1500,25 @@
       persistActiveGeneratorConfig();
       runScheduleGenerator(true, true);
       showToast("Restored default Auto Generator choices", "success");
+    }
+
+    async function shareGeneratorConfig() {
+      persistActiveGeneratorConfig();
+      const config = readCurrentGeneratorConfig();
+      try {
+        const { encodeConfig } = await import(assetUrl("../share.js"));
+        const hash = await encodeConfig(config);
+        const url = `${location.origin}${location.pathname}#${hash}`;
+        history.replaceState(null, "", `#${hash}`);
+        try {
+          await navigator.clipboard.writeText(url);
+          showToast("Share link copied — it restores these choices.", "success");
+        } catch {
+          showToast("Share link is ready in the address bar.", "info");
+        }
+      } catch (err) {
+        showToast(`Could not build share link: ${err.message}`, "error");
+      }
     }
 
     function getSavedGenChoices() {
@@ -1432,6 +1552,11 @@
       if (cfg.no4to7pm) flags.push("No 4–7PM");
       if (cfg.earlyFriday) flags.push("Fri ≤ 4PM");
       if (cfg.respectCustom) flags.push("Respect Custom");
+      if (cfg.minUnits != null || cfg.maxUnits != null) flags.push(`Units ${cfg.minUnits ?? "0"}–${cfg.maxUnits ?? "∞"}`);
+      if (cfg.freeDay) flags.push(`${cfg.freeDay} free`);
+      if (cfg.maxClassDays != null) flags.push(`≤ ${cfg.maxClassDays} days`);
+      if (cfg.lunchBlock) flags.push("Lunch free");
+      if (cfg.excludeRooms) flags.push(`Avoid ${cfg.excludeRooms}`);
       return `${coursesStr || "No courses"} | ${flags.join(", ") || "No time filters"}`;
     }
 
@@ -1507,6 +1632,35 @@
       `).join("");
     }
 
+    function renderGeneratorDiagnostics(result) {
+      const el = document.getElementById("gen-diagnostics");
+      if (!el) return;
+      const diagnostics = result.diagnostics || [];
+      const rows = [];
+      diagnostics.forEach(d => {
+        if (d.afterGlobal >= d.total && !d.orphanLabs.length) return;
+        const steps = [`${d.total} bundle${d.total === 1 ? "" : "s"}`];
+        if (d.afterDay !== d.total) steps.push(`${d.afterDay} after day filter`);
+        if (d.afterLock !== d.afterDay) steps.push(`${d.afterLock} after lock`);
+        if (d.afterGlobal !== d.afterLock) steps.push(`${d.afterGlobal} after global filters`);
+        rows.push(`<div><strong>${escapeHtml(d.code)}</strong>: ${steps.join(" → ")}${d.orphanLabs.length ? ` · orphan lab(s): ${escapeHtml(d.orphanLabs.join(", "))}` : ""}</div>`);
+      });
+      (result.warnings || []).forEach(w => rows.push(`<div class="text-amber-600 dark:text-amber-400">${escapeHtml(w)}</div>`));
+      (result.errors || []).forEach(e => rows.push(`<div class="text-rose-600 dark:text-rose-400">${escapeHtml(e)}</div>`));
+      if (result.stats?.truncated) {
+        rows.push(`<div class="text-amber-600 dark:text-amber-400">Search stopped at ${result.stats.nodes.toLocaleString()} nodes; showing the best ${result.stats.kept.toLocaleString()} kept.</div>`);
+      } else if (result.stats?.capped) {
+        rows.push(`<div class="text-amber-600 dark:text-amber-400">More than ${result.stats.kept.toLocaleString()} valid schedules — showing only the best.</div>`);
+      }
+      if (!rows.length) {
+        el.classList.add("hidden");
+        el.innerHTML = "";
+        return;
+      }
+      el.innerHTML = rows.join("");
+      el.classList.remove("hidden");
+    }
+
     function runScheduleGenerator(silent = false, autoApplyFirst = true) {
       persistActiveGeneratorConfig();
       const config = readCurrentGeneratorConfig();
@@ -1518,12 +1672,16 @@
         ? state.customBlocks.map(cb => ({ days: cb.days, start: cb.start, end: cb.end }))
         : [];
 
-      const { solutions, errors } = GENERATOR.generateSchedules(COURSES_CATALOG, config);
+      const result = GENERATOR.generateSchedules(COURSES_CATALOG, config);
+      const { solutions, errors } = result;
+      renderGeneratorDiagnostics(result);
       if (errors.length > 0) {
+        clearGeneratedResults();
         if (!silent) showToast(errors[0], "error");
         return;
       }
       if (solutions.length === 0) {
+        clearGeneratedResults();
         if (!silent) showToast("0 conflict-free combinations found. Try relaxing filters or locks.", "error");
         return;
       }
@@ -1534,6 +1692,9 @@
       }));
       state.generatedSchedules = enrichedSolutions;
       state.generatedIndex = 0;
+      state.generatorTruncated = Boolean(result.stats?.truncated || result.stats?.capped);
+      state.pinnedSchedules = [];
+      renderPinnedCompare();
       document.getElementById("gen-empty-hint").classList.add("hidden");
       document.getElementById("gen-results-box").classList.remove("hidden");
 
@@ -1542,7 +1703,23 @@
       } else {
         renderGeneratedResultsUI(0);
       }
-      if (!silent) showToast(`Found ${enrichedSolutions.length.toLocaleString()} conflict-free schedules!`, "success");
+      if (!silent) {
+        const count = enrichedSolutions.length.toLocaleString();
+        if (result.stats?.truncated || result.stats?.capped) {
+          showToast(`Showing the best ${count} schedules from a larger space.`, "info");
+        } else {
+          showToast(`Found ${count} conflict-free schedules!`, "success");
+        }
+      }
+    }
+
+    function clearGeneratedResults() {
+      state.generatedSchedules = [];
+      state.generatedIndex = 0;
+      state.pinnedSchedules = [];
+      renderPinnedCompare();
+      document.getElementById("gen-results-box")?.classList.add("hidden");
+      document.getElementById("gen-empty-hint")?.classList.remove("hidden");
     }
 
     function stepGeneratedSchedule(delta) {
@@ -1558,11 +1735,15 @@
       state.generatedIndex = idx;
       const chosen = state.generatedSchedules[idx];
 
-      document.getElementById("gen-total-count").textContent = total.toLocaleString();
+      document.getElementById("gen-total-count").textContent = `${total.toLocaleString()}${state.generatorTruncated ? "+" : ""}`;
       document.getElementById("gen-current-index").textContent = `${idx + 1} / ${total}`;
 
       const m = chosen.metrics;
       document.getElementById("gen-preview-metrics").innerHTML = `
+        <div class="flex justify-between">
+          <span>Units: <strong>${m.totalUnits}</strong></span>
+          <span>Days: <strong>${m.daysUsed}</strong></span>
+        </div>
         <div class="flex justify-between">
           <span>Idle Gaps: <strong>${(m.gapMins / 60).toFixed(1)}h</strong></span>
           <span>Max Day: <strong>${(m.maxDayMins / 60).toFixed(1)}h</strong></span>
@@ -1570,6 +1751,10 @@
         <div class="flex justify-between text-[10px] text-slate-500">
           <span>Earliest: ${m.earliestStart < 1440 ? minsToCompact(m.earliestStart) : "—"}</span>
           <span>Latest: ${m.latestEnd > 0 ? minsToCompact(m.latestEnd) : "—"}</span>
+        </div>
+        <div class="flex justify-between text-[10px] text-slate-500">
+          <span>Longest gap: ${(m.longestGapMins / 60).toFixed(1)}h</span>
+          <span>Room misses: ${m.roomMisses || 0}</span>
         </div>
       `;
 
@@ -1600,6 +1785,87 @@
       state.selectedSectionIds = new Set(chosen.sections.map(s => s.id));
       refreshAll();
       renderGeneratedResultsUI(idx);
+    }
+
+    function scheduleLabel(sol) {
+      return sol.sections
+        .filter(s => s.type === "LAB" || !COURSES_CATALOG.find(c => c.code === s.courseCode).sections.some(x => x.type === "LAB"))
+        .map(s => `${s.courseCode.replace("CMSC ", "")}:${s.section}`)
+        .join(" · ");
+    }
+
+    function pinCurrentSchedule() {
+      const chosen = state.generatedSchedules[state.generatedIndex];
+      if (!chosen) return;
+      const key = chosen.sections.map(s => s.id).sort().join("|");
+      if (state.pinnedSchedules.some(p => p.key === key)) {
+        showToast("That schedule is already pinned.", "info");
+        return;
+      }
+      if (state.pinnedSchedules.length >= 4) {
+        showToast("Unpin one first — up to 4 schedules can be compared.", "error");
+        return;
+      }
+      state.pinnedSchedules.push({
+        key,
+        sectionIds: chosen.sections.map(s => s.id),
+        metrics: { ...chosen.metrics },
+        label: scheduleLabel(chosen)
+      });
+      renderPinnedCompare();
+      showToast("Pinned for comparison.", "success");
+    }
+
+    function clearPinnedSchedules() {
+      state.pinnedSchedules = [];
+      renderPinnedCompare();
+    }
+
+    function unpinPinnedSchedule(idx) {
+      state.pinnedSchedules.splice(idx, 1);
+      renderPinnedCompare();
+    }
+
+    function applyPinnedSchedule(idx) {
+      const pinned = state.pinnedSchedules[idx];
+      if (!pinned) return;
+      const ids = pinned.sectionIds.filter(id => SECTION_MAP.has(id));
+      state.selectedSectionIds = new Set(ids);
+      refreshAll();
+      showToast("Applied pinned schedule.", "success");
+    }
+
+    function renderPinnedCompare() {
+      const box = document.getElementById("gen-compare-box");
+      if (!box) return;
+      const pins = state.pinnedSchedules || [];
+      if (!pins.length) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+      const rows = pins.map((p, i) => {
+        const m = p.metrics;
+        return `
+          <tr class="border-t border-slate-100 dark:border-slate-800">
+            <td class="py-1 pr-1 font-bold">${i + 1}</td>
+            <td class="py-1 pr-1 text-right">${m.totalUnits}</td>
+            <td class="py-1 pr-1 text-right">${(m.gapMins / 60).toFixed(1)}h</td>
+            <td class="py-1 pr-1 text-right">${(m.maxDayMins / 60).toFixed(1)}h</td>
+            <td class="py-1 pr-1 text-right">${m.daysUsed}</td>
+            <td class="py-1 text-right whitespace-nowrap">
+              <button type="button" onclick="applyPinnedSchedule(${i})" class="px-1.5 py-0.5 rounded bg-upforest-600 text-white text-[9px] font-bold">Apply</button>
+              <button type="button" onclick="unpinPinnedSchedule(${i})" class="px-1 py-0.5 rounded text-rose-600 text-[9px] font-bold">✕</button>
+            </td>
+          </tr>`;
+      }).join("");
+      box.innerHTML = `
+        <div class="text-[10px] font-bold uppercase text-slate-400">Compare pinned</div>
+        <table class="w-full text-[10px] mt-1">
+          <thead><tr class="text-slate-400"><th class="text-left font-semibold py-0.5">#</th><th class="text-right font-semibold py-0.5">Units</th><th class="text-right font-semibold py-0.5">Gap</th><th class="text-right font-semibold py-0.5">Day</th><th class="text-right font-semibold py-0.5">Days</th><th></th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+      box.classList.remove("hidden");
     }
 
     /*************************************************************************
