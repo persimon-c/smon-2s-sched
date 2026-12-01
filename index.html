@@ -17,9 +17,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/tailwind.css?v=20261201i" />
-  <link rel="stylesheet" href="css/app.css?v=20261201i" />
-  <link rel="stylesheet" href="css/viewer.css?v=20261201i" />
+  <link rel="stylesheet" href="css/tailwind.css?v=20261201j" />
+  <link rel="stylesheet" href="css/app.css?v=20261201j" />
+  <link rel="stylesheet" href="css/viewer.css?v=20261201j" />
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
 
@@ -47,7 +47,6 @@
   <main class="mx-auto w-full max-w-[1100px] flex-1 px-3 py-5 sm:px-5 sm:py-8">
 
     <section class="mb-5">
-      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-upmaroon-700 dark:text-rose-400">2nd Semester · AY 2026–2027</p>
       <h1 class="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">smon's 2nd sem sched</h1>
       <p id="updated-at" class="mt-1 text-[11px] text-slate-500 dark:text-slate-400"></p>
 
@@ -91,7 +90,6 @@
           <h2 class="text-xs font-extrabold tracking-tight sm:text-sm">Weekly timetable</h2>
         </div>
         <div class="flex items-center gap-2">
-          <p class="text-[10px] font-medium text-slate-500 dark:text-slate-400 sm:text-[11px]">Mon–Sat · 7:00 AM – 7:30 PM</p>
           <div id="timetable-nav" class="hidden items-center gap-1">
             <button id="timetable-prev" type="button" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-700 transition hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-700" aria-label="Previous combination">←</button>
             <span id="timetable-index" class="min-w-[52px] text-center font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-300">0 / 0</span>
@@ -243,8 +241,17 @@
         </details>
 
         <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <label class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Ranking
+          <div>
+            <div class="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <label for="planner-sort">Ranking</label>
+              <span class="group relative inline-flex" role="note" tabindex="0" aria-label="Pareto best trade-offs explanation">
+                <svg class="h-3.5 w-3.5 cursor-help text-slate-400 transition group-hover:text-slate-600 group-focus:text-slate-600 dark:text-slate-500 dark:group-hover:text-slate-300 dark:group-focus:text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path stroke-linecap="round" d="M12 16v-4m0-4h.01" /></svg>
+                <span class="pointer-events-none absolute bottom-full left-0 z-30 mb-2 hidden w-64 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[10px] font-medium normal-case leading-relaxed tracking-normal text-slate-600 shadow-lg group-hover:block group-focus:block dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                  <span class="block font-bold text-slate-800 dark:text-slate-100">Pareto best trade-offs</span>
+                  Keeps only schedules where no other option is better on all three: idle gaps, longest day, and number of class days. These are the genuinely different best compromises.
+                </span>
+              </span>
+            </div>
             <select id="planner-sort" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium normal-case tracking-normal text-slate-800 outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
               <option value="min-max-day">Shortest longest day</option>
               <option value="min-gaps">Fewest idle gaps</option>
@@ -254,7 +261,7 @@
               <option value="custom">Custom weights</option>
               <option value="pareto">Pareto best trade-offs</option>
             </select>
-          </label>
+          </div>
           <label class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             SAS 1 professor
             <select id="planner-sas-prof" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium normal-case tracking-normal text-slate-800 outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"></select>
@@ -315,6 +322,6 @@
     <div id="sheet-body" class="space-y-2 px-4 py-3 text-sm"></div>
   </div>
 
-  <script type="module" src="js/viewer.js?v=20261201i"></script>
+  <script type="module" src="js/viewer.js?v=20261201j"></script>
 </body>
 </html>
