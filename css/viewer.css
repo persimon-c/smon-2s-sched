@@ -1,0 +1,190 @@
+:root {
+  --viewer-row-h: 24px;
+}
+
+.viewer-day-headers {
+  display: grid;
+  grid-template-columns: 64px repeat(6, minmax(0, 1fr));
+}
+
+.viewer-grid {
+  display: grid;
+  grid-template-columns: 64px repeat(6, minmax(0, 1fr));
+}
+
+.viewer-time {
+  position: relative;
+  border-right: 1px solid rgb(226 232 240);
+  background: rgb(248 250 252 / 0.7);
+}
+
+.viewer-day {
+  position: relative;
+  border-left: 1px solid rgb(226 232 240);
+  min-width: 0;
+}
+
+.viewer-slot {
+  border-top: 1px dashed rgb(241 245 249);
+}
+
+.viewer-slot.hour {
+  border-top: 1px solid rgb(226 232 240);
+}
+
+.viewer-time-label {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 2px 4px 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  line-height: 1;
+  color: rgb(100 116 139);
+  white-space: nowrap;
+}
+
+.viewer-time-label.hour {
+  color: rgb(51 65 85);
+  font-weight: 600;
+}
+
+.viewer-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.viewer-card {
+  position: absolute;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 3px 5px;
+  border: 1px solid;
+  border-radius: 9px;
+  overflow: hidden;
+  pointer-events: auto;
+  cursor: pointer;
+  text-align: left;
+  transition: filter 120ms ease, box-shadow 120ms ease;
+}
+
+.viewer-card:hover {
+  filter: brightness(0.98);
+  box-shadow: 0 2px 8px rgb(15 23 42 / 0.12);
+}
+
+.viewer-card:focus-visible {
+  outline: 2px solid rgb(123 17 19);
+  outline-offset: 1px;
+}
+
+.viewer-card-code {
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viewer-card-code span {
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 700;
+}
+
+.viewer-card-details {
+  font-size: 9.5px;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.82;
+}
+
+.viewer-card-conflict {
+  box-shadow: 0 0 0 2px rgb(239 68 68);
+}
+
+.viewer-card.compact .viewer-card-details {
+  display: none;
+}
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgb(15 23 42 / 0.55);
+}
+
+.detail-sheet {
+  position: fixed;
+  z-index: 61;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 82vh;
+  overflow-y: auto;
+  border-radius: 20px 20px 0 0;
+  background: #fff;
+  box-shadow: 0 -12px 40px rgb(15 23 42 / 0.25);
+}
+
+.dark .detail-sheet {
+  background: rgb(15 23 42);
+  color: rgb(248 250 252);
+}
+
+@media (min-width: 640px) {
+  .detail-sheet {
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    top: 50%;
+    width: min(440px, 92vw);
+    max-height: 80vh;
+    border-radius: 18px;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@media (max-width: 639px) {
+  :root {
+    --viewer-row-h: 28px;
+  }
+
+  .viewer-day-headers,
+  .viewer-grid {
+    grid-template-columns: 34px repeat(6, minmax(0, 1fr));
+  }
+
+  .viewer-time-label {
+    font-size: 8px;
+    padding: 2px 2px 0;
+  }
+
+  .viewer-card {
+    padding: 2px 3px;
+    border-radius: 7px;
+  }
+
+  .viewer-card-code {
+    font-size: 9.5px;
+    white-space: normal;
+    line-height: 1.05;
+  }
+
+  .viewer-card-code span {
+    display: block;
+  }
+
+  .viewer-card-details {
+    display: none;
+  }
+
+  .viewer-day-header {
+    font-size: 9px;
+  }
+}
