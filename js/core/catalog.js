@@ -4,8 +4,6 @@ const PATHS = {
   catalog: './data/catalog.1262.json',
   presets: './presets/smon.json',
   published: './data/published.json',
-  drafts: './data/drafts.json',
-  savedChoices: './data/saved-choices.json',
 };
 
 async function fetchJson(path, fallback = undefined) {
@@ -34,17 +32,15 @@ export function applyPresets(courses, presets) {
 }
 
 export async function loadSiteData() {
-  const [catalog, presets, published, drafts, savedChoices] = await Promise.all([
+  const [catalog, presets, published] = await Promise.all([
     fetchJson(PATHS.catalog),
     fetchJson(PATHS.presets),
-    fetchJson(PATHS.published, { schema: 1, title: 'My 2nd Sem Schedule', termId: 1262, sectionIds: [], customBlocks: [] }),
-    fetchJson(PATHS.drafts, { schema: 1, drafts: [] }),
-    fetchJson(PATHS.savedChoices, { schema: 1, choices: [] }),
+    fetchJson(PATHS.published, { schema: 1, title: "smon's 2nd sem sched", termId: 1262, sectionIds: [], customBlocks: [] }),
   ]);
   const sections = catalog.sections || [];
   const byId = new Map(sections.map((s) => [s.id, s]));
   const courses = applyPresets(toLegacyCatalog(sections), presets);
-  return { catalog, sections, byId, courses, presets, published, drafts, savedChoices };
+  return { catalog, sections, byId, courses, presets, published };
 }
 
 export function resolveSectionMap(data, embeddedSections = []) {
