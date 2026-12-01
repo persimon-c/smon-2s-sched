@@ -1,0 +1,5 @@
+# Raw AMIS exports contain faculty user UUIDs and internal timestamps. Never commit them.
+data/raw/
+node_modules/
+.DS_Store
+data/report.json
