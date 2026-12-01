@@ -1,43 +1,24 @@
-# Smon's 2nd Sem Schedule
- 
-note: this will not show my actual sched, this is only for viewing potential combinations, given some custom constraints  
-note 2: this is mostly for personal use :3, so it is limited to courses that im planning to take.
+<div align="center">
 
-A public, read-only schedule viewer and personal timetable builder for UPLB AY 2026–2027, second semester (term 1262). The viewer at `/` shows the published schedule and any schedule shared through a link. The builder at `/build.html` opens with Smon's presets and works entirely in the browser.
+# 🌸 smon's 2nd sem sched 🌸
 
-## Pages
+**かわいい schedule planner · UPLB AY 2026–2027 · term 1262**
 
-- `index.html` — published schedule viewer with week grid, course list, unit/hour stats, PNG and ICS export, and share links.
-- `build.html` — the AMIS schedule planner and conflict-free generator, preloaded with the term 1262 catalog and Smon's course presets.
-- `js/normalizer/` — shared AMIS JSON normalizer used by the builder, tools, and tests.
-- `data/catalog.1262.json` — sanitized catalog of all sections for the term.
-- `data/published.json` — the schedule currently published on the viewer.
-- `presets/smon.json` — course defaults, section locks, SAS 1 preferences, and generator defaults.
+[![Open the schedule](https://img.shields.io/badge/%E2%96%B6_OPEN_THE_SCHEDULE-7C5A9F?style=for-the-badge&logo=github&logoColor=white)](https://persimon-c.github.io/smon-2s-sched/)
+[![Build your own](https://img.shields.io/badge/%E2%9C%8E_BUILD_YOUR_OWN-B99AD9?style=for-the-badge&logo=github&logoColor=white)](https://persimon-c.github.io/smon-2s-sched/build.html)
 
-## Local development
+</div>
 
-```sh
-npm run serve
-```
+> 🌷 **note** — this isn't my actual schedule! it's a little playground for viewing possible combinations under some custom constraints.
+>
+> 🎀 **note 2** — mostly for personal use :3, so it only includes the courses i'm planning to take.
 
-Then open `http://localhost:8000/` for the viewer and `http://localhost:8000/build.html` for the builder. There is no build step; both pages are static.
+---
 
-## Tests
+### ✨ できること · what it does
 
-```sh
-npm test
-```
+- 👀 **view** — weekly timetable with unit + hour stats
+- 🛠️ **build** — drag courses and generate conflict-free schedules
+- 🔗 **share** — link it, download a PNG, or export an .ics for your calendar
 
-The normalizer suite covers AMIS field mapping, lab parent expansion, SAS 1 units, malformed rows, and a full round-trip against the legacy term 1262 catalog fixture.
-
-## Data privacy
-
-Raw AMIS exports contain faculty user identifiers and internal timestamps. They live only in `data/raw/`, which is git-ignored, and must never be committed. Only sanitized catalog and schedule data belong in this repository.
-
-## Deployment
-
-The site is designed for GitHub Pages from the repository root. All asset paths are relative so it works under a project subpath.
-
-## Status
-
-Phase 1 is offline and static: viewer, builder, share links, exports, and presets. Firebase Authentication and Firestore owner mode will be added later so the owner can publish updates without editing `data/published.json` by hand.
+<p align="center"><sub>made with 💜 · さくら · がんばって! 🌸</sub></p>
