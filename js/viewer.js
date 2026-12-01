@@ -9,16 +9,16 @@ const GRID_END = 19 * 60 + 30;
 const SLOT_MINS = 30;
 
 const COLOR_STYLES = {
-  blue: { bg: 'bg-blue-50 dark:bg-blue-950/75', border: 'border-blue-300 dark:border-blue-700', text: 'text-blue-950 dark:text-blue-100' },
-  emerald: { bg: 'bg-emerald-50 dark:bg-emerald-950/75', border: 'border-emerald-300 dark:border-emerald-700', text: 'text-emerald-950 dark:text-emerald-100' },
-  purple: { bg: 'bg-purple-50 dark:bg-purple-950/75', border: 'border-purple-300 dark:border-purple-700', text: 'text-purple-950 dark:text-purple-100' },
-  amber: { bg: 'bg-amber-50 dark:bg-amber-950/75', border: 'border-amber-300 dark:border-amber-700', text: 'text-amber-950 dark:text-amber-100' },
-  rose: { bg: 'bg-rose-50 dark:bg-rose-950/75', border: 'border-rose-300 dark:border-rose-700', text: 'text-rose-950 dark:text-rose-100' },
-  teal: { bg: 'bg-teal-50 dark:bg-teal-950/75', border: 'border-teal-300 dark:border-teal-700', text: 'text-teal-950 dark:text-teal-100' },
-  pink: { bg: 'bg-pink-50 dark:bg-pink-950/75', border: 'border-pink-300 dark:border-pink-700', text: 'text-pink-950 dark:text-pink-100' },
-  indigo: { bg: 'bg-indigo-50 dark:bg-indigo-950/75', border: 'border-indigo-300 dark:border-indigo-700', text: 'text-indigo-950 dark:text-indigo-100' },
-  cyan: { bg: 'bg-cyan-50 dark:bg-cyan-950/75', border: 'border-cyan-300 dark:border-cyan-700', text: 'text-cyan-950 dark:text-cyan-100' },
-  slate: { bg: 'bg-slate-100 dark:bg-slate-800/90', border: 'border-slate-300 dark:border-slate-600', text: 'text-slate-900 dark:text-slate-100' },
+  blue: { bg: 'bg-blue-50 dark:bg-blue-950/75', border: 'border-blue-300 dark:border-blue-700', text: 'text-blue-950 dark:text-blue-100', sub: 'text-blue-700 dark:text-blue-300' },
+  emerald: { bg: 'bg-emerald-50 dark:bg-emerald-950/75', border: 'border-emerald-300 dark:border-emerald-700', text: 'text-emerald-950 dark:text-emerald-100', sub: 'text-emerald-700 dark:text-emerald-300' },
+  purple: { bg: 'bg-purple-50 dark:bg-purple-950/75', border: 'border-purple-300 dark:border-purple-700', text: 'text-purple-950 dark:text-purple-100', sub: 'text-purple-700 dark:text-purple-300' },
+  amber: { bg: 'bg-amber-50 dark:bg-amber-950/75', border: 'border-amber-300 dark:border-amber-700', text: 'text-amber-950 dark:text-amber-100', sub: 'text-amber-700 dark:text-amber-300' },
+  rose: { bg: 'bg-rose-50 dark:bg-rose-950/75', border: 'border-rose-300 dark:border-rose-700', text: 'text-rose-950 dark:text-rose-100', sub: 'text-rose-700 dark:text-rose-300' },
+  teal: { bg: 'bg-teal-50 dark:bg-teal-950/75', border: 'border-teal-300 dark:border-teal-700', text: 'text-teal-950 dark:text-teal-100', sub: 'text-teal-700 dark:text-teal-300' },
+  pink: { bg: 'bg-pink-50 dark:bg-pink-950/75', border: 'border-pink-300 dark:border-pink-700', text: 'text-pink-950 dark:text-pink-100', sub: 'text-pink-700 dark:text-pink-300' },
+  indigo: { bg: 'bg-indigo-50 dark:bg-indigo-950/75', border: 'border-indigo-300 dark:border-indigo-700', text: 'text-indigo-950 dark:text-indigo-100', sub: 'text-indigo-700 dark:text-indigo-300' },
+  cyan: { bg: 'bg-cyan-50 dark:bg-cyan-950/75', border: 'border-cyan-300 dark:border-cyan-700', text: 'text-cyan-950 dark:text-cyan-100', sub: 'text-cyan-700 dark:text-cyan-300' },
+  slate: { bg: 'bg-slate-100 dark:bg-slate-800/90', border: 'border-slate-300 dark:border-slate-600', text: 'text-slate-900 dark:text-slate-100', sub: 'text-slate-600 dark:text-slate-300' },
 };
 
 const PALETTE = {
@@ -43,8 +43,10 @@ const THEME_STORAGE = 'smon1262:theme';
 
 const $ = (id) => document.getElementById(id);
 
+const ROW_HEIGHT = 24;
+
 function getRowHeight() {
-  return window.matchMedia('(max-width: 639px)').matches ? 28 : 24;
+  return ROW_HEIGHT;
 }
 
 function minsToTime(mins) {
@@ -60,12 +62,6 @@ function minsToCompact(mins) {
   const m = mins % 60;
   const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
   return `${h12}:${String(m).padStart(2, '0')}`;
-}
-
-function minsToHourShort(mins) {
-  const h24 = Math.floor(mins / 60);
-  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
-  return `${h12}${h24 >= 12 ? 'p' : 'a'}`;
 }
 
 function formatDays(days) {
@@ -425,12 +421,12 @@ function renderDayHeaders() {
   const container = $('viewer-day-headers');
   container.innerHTML = '';
   const time = document.createElement('div');
-  time.className = 'py-2 px-1 text-center font-mono text-[9px] text-slate-400';
+  time.className = 'py-2 px-2 text-center font-mono text-[10px] text-slate-400';
   time.textContent = 'TIME';
   container.appendChild(time);
   for (const day of DAYS) {
     const cell = document.createElement('div');
-    cell.className = 'viewer-day-header border-l border-slate-200 py-2 text-center dark:border-slate-800';
+    cell.className = 'border-l border-slate-200 py-2 px-2 text-center dark:border-slate-800';
     cell.textContent = DAY_NAMES[day].toUpperCase();
     container.appendChild(cell);
   }
@@ -440,7 +436,6 @@ function renderGrid() {
   const grid = $('viewer-grid');
   grid.innerHTML = '';
   const rowHeight = getRowHeight();
-  const isMobile = window.matchMedia('(max-width: 639px)').matches;
   const rowCount = (GRID_END - GRID_START) / SLOT_MINS;
   const totalHeight = rowCount * rowHeight;
   const { conflictingUids } = detectConflicts(state.items);
@@ -451,9 +446,11 @@ function renderGrid() {
   for (let i = 0; i < rowCount; i++) {
     const mins = GRID_START + i * SLOT_MINS;
     const cell = document.createElement('div');
-    cell.className = `viewer-time-label${mins % 60 === 0 ? ' hour' : ''}`;
+    cell.className = mins % 60 === 0
+      ? 'flex items-start justify-end border-t border-slate-200 px-1.5 pt-1 font-mono text-[10px] font-semibold leading-none text-slate-600 dark:border-slate-800 dark:text-slate-300'
+      : 'flex items-start justify-end border-t border-dashed border-slate-100 px-1.5 pt-1 font-mono text-[10px] leading-none text-transparent dark:border-slate-800/50';
     cell.style.height = `${rowHeight}px`;
-    cell.textContent = mins % 60 === 0 ? (isMobile ? minsToHourShort(mins) : minsToTime(mins)) : '';
+    cell.textContent = mins % 60 === 0 ? minsToTime(mins) : '';
     timeColumn.appendChild(cell);
   }
   grid.appendChild(timeColumn);
@@ -491,23 +488,25 @@ function renderGrid() {
         .filter((other) => other.event.start < event.end && event.start < other.event.end)
         .reduce((max, other) => Math.max(max, other.columnIndex + 1), 1));
       const top = ((event.start - GRID_START) / SLOT_MINS) * rowHeight;
-      const height = Math.max(((event.end - event.start) / SLOT_MINS) * rowHeight - 2, 18);
+      const height = Math.max(((event.end - event.start) / SLOT_MINS) * rowHeight - 2, 20);
       const widthPercent = 100 / concurrent;
       const leftPercent = columnIndex * widthPercent;
       const style = COLOR_STYLES[event.color] || COLOR_STYLES.slate;
 
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = `viewer-card ${style.bg} ${style.border} ${style.text}${height < 40 ? ' compact' : ''}${conflictingUids.has(event.uid) ? ' viewer-card-conflict' : ''}`;
+      card.className = `viewer-card ${style.bg} ${style.border} ${style.text}${height < 42 ? ' compact' : ''}${conflictingUids.has(event.uid) ? ' viewer-card-conflict' : ''}`;
       card.style.top = `${top + 1}px`;
       card.style.height = `${height}px`;
       card.style.left = `calc(${leftPercent}% + 2px)`;
       card.style.width = `calc(${widthPercent}% - 4px)`;
       card.setAttribute('aria-label', `${event.code} ${event.section}, ${formatDays(event.days)} ${minsToTime(event.start)} to ${minsToTime(event.end)}, ${event.room}`);
       card.innerHTML = `
-        <span class="viewer-card-code">${escapeHtml(event.code)} <span>${escapeHtml(event.section)}</span></span>
-        <span class="viewer-card-details">${minsToCompact(event.start)}–${minsToCompact(event.end)} · ${escapeHtml(event.room)}</span>
-        ${height >= 64 ? `<span class="viewer-card-details">${escapeHtml(event.faculty)}</span>` : ''}
+        <span class="viewer-card-head">
+          <span class="viewer-card-code">${escapeHtml(event.code)} <span>${escapeHtml(event.section)}</span></span>
+          <span class="viewer-card-details ${style.sub}">${minsToCompact(event.start)}–${minsToCompact(event.end)} · ${escapeHtml(event.room)}</span>
+        </span>
+        ${height >= 64 ? `<span class="viewer-card-faculty">${escapeHtml(event.type)} · ${escapeHtml(event.faculty)}</span>` : ''}
       `;
       card.addEventListener('click', () => openSheet(event));
       overlay.appendChild(card);
