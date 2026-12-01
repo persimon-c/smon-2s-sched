@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/tailwind.css?v=20261201d" />
-  <link rel="stylesheet" href="css/app.css?v=20261201d" />
+  <link rel="stylesheet" href="css/tailwind.css?v=20261201h" />
+  <link rel="stylesheet" href="css/app.css?v=20261201h" />
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
 
@@ -254,6 +254,10 @@
               <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
               <span>Saved Choices (<span id="gen-draft-count">0</span>)</span>
             </button>
+            <button type="button" onclick="shareGeneratorConfig()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition" title="Copy a link that restores these choices">
+              <svg class="w-3.5 h-3.5 text-sky-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 010 5.656l-3 3a4 4 0 01-5.656-5.656l1.5-1.5m9.656-1.5l1.5-1.5a4 4 0 00-5.656-5.656l-3 3a4 4 0 000 5.656"/></svg>
+              <span>Share</span>
+            </button>
             <button type="button" onclick="resetGeneratorToDefault()" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition" title="Restore default courses, locks, and filters">
               Reset Default
             </button>
@@ -299,6 +303,82 @@
               <span>Respect custom timetable blocks</span>
             </label>
 
+            <details class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-900/40 px-2.5 py-2">
+              <summary class="text-[11px] font-bold text-slate-700 dark:text-slate-300 cursor-pointer select-none">More constraints (units, time, rooms)</summary>
+              <div class="mt-2 space-y-2">
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">Min units
+                    <input type="number" id="gen-min-units" min="0" step="0.5" placeholder="Any" onchange="persistActiveGeneratorConfig()" class="mt-0.5 w-full text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 outline-none" />
+                  </label>
+                  <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">Max units
+                    <input type="number" id="gen-max-units" min="0" step="0.5" placeholder="Any" onchange="persistActiveGeneratorConfig()" class="mt-0.5 w-full text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 outline-none" />
+                  </label>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">Earliest start
+                    <select id="gen-earliest" onchange="persistActiveGeneratorConfig()" class="mt-0.5 w-full text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 outline-none">
+                      <option value="">Any</option>
+                      <option value="480">8:00 AM</option>
+                      <option value="510">8:30 AM</option>
+                      <option value="540">9:00 AM</option>
+                      <option value="570">9:30 AM</option>
+                      <option value="600">10:00 AM</option>
+                    </select>
+                  </label>
+                  <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">Latest end
+                    <select id="gen-latest" onchange="persistActiveGeneratorConfig()" class="mt-0.5 w-full text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 outline-none">
+                      <option value="">Any</option>
+                      <option value="960">4:00 PM</option>
+                      <option value="990">4:30 PM</option>
+                      <option value="1020">5:00 PM</option>
+                      <option value="1050">5:30 PM</option>
+                      <option value="1080">6:00 PM</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">Max class days
+                    <select id="gen-max-days" onchange="persistActiveGeneratorConfig()" class="mt-0.5 w-full text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 outline-none">
+                      <option value="">Any</option>
+                      <option value="3">3 days</option>
+                      <option value="4">4 days</option>
+                      <option value="5">5 days</option>
+                    </select>
+                  </label>
+                  <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">Free day
+                    <select id="gen-free-day" onchange="persistActiveGeneratorConfig()" class="mt-0.5 w-full text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 outline-none">
+                      <option value="">None</option>
+                      <option value="M">Monday</option>
+                      <option value="T">Tuesday</option>
+                      <option value="W">Wednesday</option>
+                      <option value="Th">Thursday</option>
+                      <option value="F">Friday</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">Max day span
+                    <select id="gen-max-span" onchange="persistActiveGeneratorConfig()" class="mt-0.5 w-full text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 outline-none">
+                      <option value="">Any</option>
+                      <option value="360">6 hours</option>
+                      <option value="480">8 hours</option>
+                      <option value="600">10 hours</option>
+                    </select>
+                  </label>
+                  <label class="flex items-center gap-1.5 text-[10px] font-semibold text-slate-500 dark:text-slate-400 self-end pb-1 cursor-pointer">
+                    <input type="checkbox" id="gen-lunch" onchange="persistActiveGeneratorConfig()" class="rounded text-upmaroon-700 focus:ring-upmaroon-600" />
+                    <span>Keep 12–1PM lunch free</span>
+                  </label>
+                </div>
+                <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">Avoid rooms/buildings (comma-separated)
+                  <input type="text" id="gen-exclude-rooms" placeholder="e.g. IB, PHYS, TBA" onchange="persistActiveGeneratorConfig()" class="mt-0.5 w-full text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 outline-none" />
+                </label>
+                <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">Prefer rooms/buildings (soft)
+                  <input type="text" id="gen-prefer-rooms" placeholder="e.g. ICS, MMM" onchange="persistActiveGeneratorConfig()" class="mt-0.5 w-full text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 outline-none" />
+                </label>
+              </div>
+            </details>
+
             <div>
               <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Rank Results By:</label>
               <select id="gen-sort-by" onchange="persistActiveGeneratorConfig()" class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-medium outline-none">
@@ -307,8 +387,33 @@
                 <option value="min-max-day" selected>Shortest Longest Day</option>
                 <option value="late-start">Latest Morning Start</option>
                 <option value="early-end">Earliest Dismissal Time</option>
+                <option value="custom">Custom weights (set below)</option>
+                <option value="pareto">Pareto best trade-offs</option>
               </select>
             </div>
+
+            <details class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-900/40 px-2.5 py-2">
+              <summary class="text-[11px] font-bold text-slate-700 dark:text-slate-300 cursor-pointer select-none">Custom score weights</summary>
+              <div class="mt-2 grid grid-cols-2 gap-2">
+                <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">Gap hours
+                  <input type="number" id="gen-w-gap" min="0" step="0.1" placeholder="1" onchange="persistActiveGeneratorConfig()" class="mt-0.5 w-full text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 outline-none" />
+                </label>
+                <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">Longest day
+                  <input type="number" id="gen-w-day" min="0" step="0.1" placeholder="1" onchange="persistActiveGeneratorConfig()" class="mt-0.5 w-full text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 outline-none" />
+                </label>
+                <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">Class days
+                  <input type="number" id="gen-w-days" min="0" step="0.1" placeholder="0.5" onchange="persistActiveGeneratorConfig()" class="mt-0.5 w-full text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 outline-none" />
+                </label>
+                <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">Early/late
+                  <input type="number" id="gen-w-span" min="0" step="0.1" placeholder="0.3" onchange="persistActiveGeneratorConfig()" class="mt-0.5 w-full text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 outline-none" />
+                </label>
+                <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">Room misses
+                  <input type="number" id="gen-w-room" min="0" step="0.1" placeholder="0.5" onchange="persistActiveGeneratorConfig()" class="mt-0.5 w-full text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 outline-none" />
+                </label>
+              </div>
+            </details>
+
+            <div id="gen-diagnostics" class="hidden text-[10px] text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 p-2 space-y-1"></div>
 
             <button onclick="runScheduleGenerator()" class="w-full py-2 px-3 rounded-xl bg-upmaroon-700 hover:bg-upmaroon-800 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
@@ -339,6 +444,12 @@
               <div id="gen-preview-metrics" class="text-[11px] text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 p-2 rounded-lg border border-slate-200 dark:border-slate-700 space-y-0.5"></div>
 
               <div id="gen-list-container" class="max-h-28 overflow-y-auto space-y-1 pr-1"></div>
+
+              <div class="flex items-center justify-between gap-1 pt-1 border-t border-slate-200 dark:border-slate-700">
+                <button type="button" onclick="pinCurrentSchedule()" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-sky-600 hover:bg-sky-700 text-white transition">Pin current</button>
+                <button type="button" onclick="clearPinnedSchedules()" class="px-2 py-1 rounded-lg text-[10px] font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Clear pins</button>
+              </div>
+              <div id="gen-compare-box" class="hidden"></div>
             </div>
           </div>
         </div>
@@ -553,6 +664,6 @@
     </div>
   </div>
 
-  <script src="js/core/app.js?v=20261201d" defer></script>
+  <script src="js/core/app.js?v=20261201h" defer></script>
 </body>
 </html>
