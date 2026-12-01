@@ -120,8 +120,59 @@
   box-shadow: 0 0 0 2px rgb(239 68 68);
 }
 
+.viewer-card-flag {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: rgb(220 38 38);
+  color: #fff;
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 1;
+}
+
 .viewer-card.compact .viewer-card-details {
   display: none;
+}
+
+@media (max-width: 639px) {
+  .viewer-day-headers,
+  .viewer-grid {
+    grid-template-columns: 34px repeat(6, minmax(0, 1fr));
+  }
+
+  .viewer-day-header {
+    padding: 6px 1px;
+    font-size: 9px;
+    letter-spacing: -0.01em;
+  }
+
+  .viewer-time-cell.viewer-time-cell {
+    padding: 3px 2px 0;
+    font-size: 8px;
+  }
+
+  .viewer-card {
+    padding: 2px 3px;
+    border-radius: 7px;
+  }
+
+  .viewer-card-code {
+    font-size: 9.5px;
+    line-height: 1.05;
+    white-space: normal;
+  }
+
+  .viewer-card-details,
+  .viewer-card-faculty {
+    display: none;
+  }
 }
 
 .sheet-backdrop {
