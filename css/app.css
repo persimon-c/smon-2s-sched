@@ -1,0 +1,36 @@
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.75); }
+
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.9), 0 4px 12px rgba(239, 68, 68, 0.3); }
+      50% { box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.45), 0 4px 16px rgba(239, 68, 68, 0.15); }
+    }
+    .conflict-card {
+      animation: pulseBorder 1.8s infinite;
+      border-color: #ef4444 !important;
+    }
+
+    @keyframes ghostPulse {
+      0%, 100% { opacity: 0.92; }
+      50% { opacity: 0.72; }
+    }
+    .ghost-preview {
+      animation: ghostPulse 1.2s infinite ease-in-out;
+    }
+
+    .draggable-card {
+      cursor: grab;
+      user-select: none;
+    }
+    .draggable-card:active {
+      cursor: grabbing;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; color: black !important; }
+      #print-area { width: 100% !important; max-width: 100% !important; overflow: visible !important; }
+    }
+  
