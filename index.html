@@ -17,9 +17,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/tailwind.css?v=20261201b" />
-  <link rel="stylesheet" href="css/app.css?v=20261201b" />
-  <link rel="stylesheet" href="css/viewer.css?v=20261201b" />
+  <link rel="stylesheet" href="css/tailwind.css?v=20261201c" />
+  <link rel="stylesheet" href="css/app.css?v=20261201c" />
+  <link rel="stylesheet" href="css/viewer.css?v=20261201c" />
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
 
@@ -100,8 +100,13 @@
         </div>
       </div>
 
+      <div id="conflict-note" role="status" class="hidden items-start gap-2 border-b border-rose-200 bg-rose-50 px-4 py-2 text-[11px] font-medium text-rose-800 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-200">
+        <svg class="mt-0.5 h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" /></svg>
+        <span id="conflict-note-text"></span>
+      </div>
+
       <div class="overflow-x-auto">
-        <div class="min-w-[820px] select-none">
+        <div class="select-none sm:min-w-[820px]">
           <div class="viewer-day-headers border-b border-slate-200 bg-slate-100/90 text-xs font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-800/90 dark:text-slate-200" id="viewer-day-headers"></div>
           <div id="viewer-grid" class="viewer-grid"></div>
         </div>
@@ -210,6 +215,6 @@
     <div id="sheet-body" class="space-y-2 px-4 py-3 text-sm"></div>
   </div>
 
-  <script type="module" src="js/viewer.js?v=20261201b"></script>
+  <script type="module" src="js/viewer.js?v=20261201c"></script>
 </body>
 </html>
