@@ -160,13 +160,18 @@
     const APP_SCRIPT_URL = document.currentScript ? document.currentScript.src : location.href;
     let CATALOG_SECTIONS = [];
     let PRESETS = null;
+    let GENERATOR = null;
 
     async function loadCatalog() {
       const [catalogFile, presets] = await Promise.all([
         fetch("./data/catalog.1262.json").then(r => { if (!r.ok) throw new Error(`catalog ${r.status}`); return r.json(); }),
         fetch("./presets/smon.json").then(r => { if (!r.ok) throw new Error(`presets ${r.status}`); return r.json(); })
       ]);
-      const { toLegacyCatalog } = await import(new URL("../normalizer/index.js", APP_SCRIPT_URL).href);
+      const [{ toLegacyCatalog }, generator] = await Promise.all([
+        import(new URL("../normalizer/index.js", APP_SCRIPT_URL).href),
+        import(new URL("./generator.js", APP_SCRIPT_URL).href)
+      ]);
+      GENERATOR = generator;
       CATALOG_SECTIONS = catalogFile.sections || [];
       PRESETS = presets;
       COURSES_CATALOG = toLegacyCatalog(CATALOG_SECTIONS);
@@ -187,7 +192,7 @@
 
     async function init() {
       try { await loadCatalog(); } catch (err) { showToast(`Could not load catalog: ${err.message}`, "error"); return; }
-      const savedTheme = localStorage.getItem("uplb_theme");
+      const savedTheme = localStorage.getItem("smon1262:theme") || localStorage.getItem("uplb_theme");
       if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
         document.documentElement.classList.add("dark");
       }
@@ -229,6 +234,13 @@
         } else {
           showToast("Loaded the shared schedule. Tweak it or save your own copy.", "success");
         }
+        return;
+      }
+
+      const startFresh = new URLSearchParams(location.search).get("new") === "1";
+      if (startFresh) {
+        applyGeneratorConfig(DEFAULT_GENERATOR_CONFIG);
+        runScheduleGenerator(true, true);
         return;
       }
 
@@ -1227,127 +1239,32 @@
       `).join("");
     }
 
-    function blocksOverlap(listA, listB) {
-      for (const a of listA) {
-        for (const b of listB) {
-          if (a.start < b.end && b.start < a.end && a.days.some(d => b.days.includes(d))) {
-            return true;
-          }
-        }
-      }
-      return false;
-    }
-
     function runScheduleGenerator(silent = false, autoApplyFirst = true) {
       persistActiveGeneratorConfig();
-      const checkedCodes = Array.from(document.querySelectorAll(".gen-course-cb:checked")).map(cb => cb.dataset.code);
-      if (checkedCodes.length === 0) {
+      const config = readCurrentGeneratorConfig();
+      if (!config.checkedCodes.length) {
         if (!silent) showToast("Select at least one course to generate schedules.", "error");
         return;
       }
-
-      const no7am = document.getElementById("gen-no-7am").checked;
-      const no4to7pm = document.getElementById("gen-no-4to7pm").checked;
-      const earlyFriday = document.getElementById("gen-early-friday").checked;
-      const sasProfChoice = document.getElementById("gen-sas-prof")?.value || (document.getElementById("gen-sas-preferred").checked ? "PREFERRED" : "ALL");
-      const respectCustom = document.getElementById("gen-respect-custom").checked;
-      const sortBy = document.getElementById("gen-sort-by").value;
-
-      const fixedBlocks = respectCustom
+      config.fixedBlocks = config.respectCustom
         ? state.customBlocks.map(cb => ({ days: cb.days, start: cb.start, end: cb.end }))
         : [];
 
-      const courseOptionPools = [];
-      for (const code of checkedCodes) {
-        const course = COURSES_CATALOG.find(c => c.code === code);
-        const dayFilterVal = document.querySelector(`.gen-course-day[data-code="${code}"]`)?.value || "ANY";
-        const lockVal = document.querySelector(`.gen-course-lock[data-code="${code}"]`)?.value || "ANY";
-        const lecs = course.sections.filter(s => s.type === "LEC").map(s => SECTION_MAP.get(s.id));
-        const labs = course.sections.filter(s => s.type === "LAB").map(s => SECTION_MAP.get(s.id));
-
-        let bundles = [];
-        if (labs.length === 0) {
-          bundles = lecs.map(l => [l]);
-        } else {
-          labs.forEach(lb => {
-            const parentLec = lecs.find(l => l.section === lb.parent);
-            if (parentLec) bundles.push([parentLec, lb]);
-          });
-        }
-
-        if (dayFilterVal && dayFilterVal !== "ANY") {
-          bundles = bundles.filter(b => b.every(s => matchesDayFilter(s.days, dayFilterVal)));
-        }
-
-        if (lockVal.startsWith("SEC:")) {
-          const targetId = lockVal.slice(4);
-          bundles = bundles.filter(b => b.some(s => s.id === targetId));
-        } else if (lockVal.startsWith("LEC:")) {
-          const targetLec = lockVal.slice(4);
-          bundles = bundles.filter(b => b[0].section === targetLec);
-        } else if (lockVal.startsWith("PAIR:")) {
-          const [, targetLabId] = lockVal.slice(5).split("|");
-          bundles = bundles.filter(b => b[1] && b[1].id === targetLabId);
-        }
-
-        bundles = bundles.filter(b => {
-          if (no7am && b.some(s => s.start < 8 * 60)) return false;
-          if (no4to7pm && b.some(s => s.start < 19 * 60 && s.end > 16 * 60)) return false;
-          if (earlyFriday && b.some(s => s.days.includes("F") && s.end > 16 * 60)) return false;
-          if (code === "SAS 1") {
-            if (sasProfChoice === "PREFERRED" && b.some(s => !s.preferred)) return false;
-            if (sasProfChoice !== "ALL" && sasProfChoice !== "PREFERRED" && b.some(s => s.faculty !== sasProfChoice)) return false;
-          }
-          if (fixedBlocks.length > 0 && blocksOverlap(b, fixedBlocks)) return false;
-          return true;
-        });
-
-        if (bundles.length === 0) {
-          if (!silent) showToast(`No valid sections match constraints for ${code}.`, "error");
-          return;
-        }
-        courseOptionPools.push(bundles);
+      const { solutions, errors } = GENERATOR.generateSchedules(COURSES_CATALOG, config);
+      if (errors.length > 0) {
+        if (!silent) showToast(errors[0], "error");
+        return;
       }
-
-      const validSolutions = [];
-      const MAX_SOLUTIONS = 2500;
-
-      function backtrack(idx, chosenSections) {
-        if (validSolutions.length >= MAX_SOLUTIONS) return;
-        if (idx === courseOptionPools.length) {
-          validSolutions.push({
-            sections: chosenSections,
-            metrics: evaluateGeneratedSchedule(chosenSections)
-          });
-          return;
-        }
-        for (const bundle of courseOptionPools[idx]) {
-          if (!blocksOverlap(bundle, chosenSections)) {
-            backtrack(idx + 1, chosenSections.concat(bundle));
-          }
-        }
-      }
-
-      backtrack(0, []);
-
-      if (validSolutions.length === 0) {
+      if (solutions.length === 0) {
         if (!silent) showToast("0 conflict-free combinations found. Try relaxing filters or locks.", "error");
         return;
       }
 
-      validSolutions.sort((a, b) => {
-        const ma = a.metrics;
-        const mb = b.metrics;
-        if (sortBy === "min-gaps") return ma.gapMins - mb.gapMins || ma.maxDayMins - mb.maxDayMins;
-        if (sortBy === "min-max-day") return ma.maxDayMins - mb.maxDayMins || ma.gapMins - mb.gapMins;
-        if (sortBy === "late-start") return mb.earliestStart - ma.earliestStart || ma.gapMins - mb.gapMins;
-        if (sortBy === "early-end") return ma.latestEnd - mb.latestEnd || ma.gapMins - mb.gapMins;
-        const scoreA = ma.gapMins * 1.2 + ma.maxDayMins;
-        const scoreB = mb.gapMins * 1.2 + mb.maxDayMins;
-        return scoreA - scoreB;
-      });
-
-      state.generatedSchedules = validSolutions;
+      const enrichedSolutions = solutions.map(sol => ({
+        ...sol,
+        sections: sol.sections.map(section => SECTION_MAP.get(section.id) || section)
+      }));
+      state.generatedSchedules = enrichedSolutions;
       state.generatedIndex = 0;
       document.getElementById("gen-empty-hint").classList.add("hidden");
       document.getElementById("gen-results-box").classList.remove("hidden");
@@ -1357,34 +1274,7 @@
       } else {
         renderGeneratedResultsUI(0);
       }
-      if (!silent) showToast(`Found ${validSolutions.length.toLocaleString()} conflict-free schedules!`, "success");
-    }
-
-    function evaluateGeneratedSchedule(sections) {
-      let gapMins = 0;
-      let maxDayMins = 0;
-      let earliestStart = 24 * 60;
-      let latestEnd = 0;
-
-      DAYS.forEach(day => {
-        const dayBlocks = sections.filter(s => s.days.includes(day)).sort((a, b) => a.start - b.start);
-        if (dayBlocks.length === 0) return;
-
-        let daySum = 0;
-        dayBlocks.forEach(b => {
-          daySum += b.end - b.start;
-          if (b.start < earliestStart) earliestStart = b.start;
-          if (b.end > latestEnd) latestEnd = b.end;
-        });
-        if (daySum > maxDayMins) maxDayMins = daySum;
-
-        for (let i = 1; i < dayBlocks.length; i++) {
-          const g = dayBlocks[i].start - dayBlocks[i - 1].end;
-          if (g > 0) gapMins += g;
-        }
-      });
-
-      return { gapMins, maxDayMins, earliestStart, latestEnd };
+      if (!silent) showToast(`Found ${enrichedSolutions.length.toLocaleString()} conflict-free schedules!`, "success");
     }
 
     function stepGeneratedSchedule(delta) {
