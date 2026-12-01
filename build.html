@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/tailwind.css?v=20261201c" />
-  <link rel="stylesheet" href="css/app.css?v=20261201c" />
+  <link rel="stylesheet" href="css/tailwind.css?v=20261201d" />
+  <link rel="stylesheet" href="css/app.css?v=20261201d" />
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
 
@@ -58,24 +58,38 @@
       </div>
 
       <!-- Quick Actions -->
-      <div class="flex flex-wrap items-center gap-1.5">
+      <div class="relative flex flex-wrap items-center gap-1.5">
         <button onclick="openCustomModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-upforest-600 hover:bg-upforest-700 text-white shadow-2xs transition">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
           <span>Custom Block</span>
         </button>
 
-        <button onclick="openDraftsModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">
-          <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
-          <span>Drafts (<span id="draft-count">0</span>)</span>
+        <button id="header-more-btn" type="button" onclick="toggleHeaderMenu(event)" aria-expanded="false" aria-controls="header-secondary" aria-label="More actions" class="sm:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 12.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 18.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Z"/></svg>
+          <span>More</span>
         </button>
 
-        <button onclick="exportSchedulePNG()" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition" title="Download timetable as PNG">
-          PNG
-        </button>
+        <div id="header-secondary" class="hidden absolute right-0 top-[calc(100%+6px)] z-40 w-48 space-y-1 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg dark:border-slate-700 dark:bg-slate-900 sm:static sm:z-auto sm:flex sm:w-auto sm:flex-row sm:items-center sm:gap-1.5 sm:space-y-0 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none">
+          <button onclick="closeHeaderMenu(); openImportModal()" class="inline-flex w-full items-center justify-start gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition sm:w-auto">
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0 4 4m-4-4L8 8M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            <span>Import JSON</span>
+          </button>
 
-        <button onclick="clearAllSchedule()" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-xl text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 border border-transparent hover:border-rose-200 dark:hover:border-rose-900 transition" title="Clear current schedule">
-          Clear
-        </button>
+          <button onclick="closeHeaderMenu(); openDraftsModal()" class="inline-flex w-full items-center justify-start gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition sm:w-auto">
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+            <span>Drafts (<span id="draft-count">0</span>)</span>
+          </button>
+
+          <button onclick="closeHeaderMenu(); exportSchedulePNG()" class="inline-flex w-full items-center justify-start gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition sm:w-auto" title="Download timetable as PNG">
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 0 1 2.828 0L16 16m-2-2 1.586-1.586a2 2 0 0 1 2.828 0L20 14M4 20h16M4 4h16v12H4z"/></svg>
+            <span>PNG</span>
+          </button>
+
+          <button onclick="closeHeaderMenu(); clearAllSchedule()" class="inline-flex w-full items-center justify-start gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/50 border border-transparent transition sm:w-auto" title="Clear current schedule">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 7h12M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m-9 0 .8 12.2a1 1 0 0 0 1 .8h6.4a1 1 0 0 0 1-.8L15 7"/></svg>
+            <span>Clear</span>
+          </button>
+        </div>
 
         <button onclick="toggleDarkMode()" id="theme-toggle" class="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition" aria-label="Toggle Dark Mode">
           <svg id="sun-icon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
@@ -510,6 +524,35 @@
     </div>
   </div>
 
-  <script src="js/core/app.js?v=20261201c" defer></script>
+  <!-- Modal: Import AMIS JSON -->
+  <div id="import-modal" role="dialog" aria-modal="true" aria-labelledby="import-modal-title" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-2xl w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 id="import-modal-title" class="text-base font-bold">Import AMIS JSON</h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Select one or more raw AMIS class JSON files. They are parsed in your browser and never uploaded.</p>
+        </div>
+        <button onclick="closeImportModal()" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white">✕</button>
+      </div>
+
+      <label class="block border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl px-4 py-5 text-center cursor-pointer hover:border-upmaroon-500 dark:hover:border-upmaroon-400 transition">
+        <input id="import-files" type="file" accept=".json,application/json" multiple onchange="handleImportFiles(event)" class="sr-only" />
+        <span class="block text-xs font-bold text-slate-700 dark:text-slate-200">Choose JSON files</span>
+        <span class="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">One file per course — multiple selection supported</span>
+      </label>
+
+      <div id="import-report" class="text-[11px] text-slate-500 dark:text-slate-400">No files selected yet.</div>
+
+      <div class="flex flex-wrap items-center gap-2 pt-1">
+        <button id="import-reset" type="button" onclick="resetImportedCatalog()" class="hidden px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Use built-in catalog</button>
+        <div class="ml-auto flex gap-2">
+          <button type="button" onclick="closeImportModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Cancel</button>
+          <button id="import-apply" type="button" disabled onclick="applyImport()" class="px-4 py-2 rounded-xl text-xs font-bold bg-upmaroon-700 hover:bg-upmaroon-800 text-white shadow-xs transition disabled:opacity-40 disabled:cursor-not-allowed">Apply catalog</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/app.js?v=20261201d" defer></script>
 </body>
 </html>
