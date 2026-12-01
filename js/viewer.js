@@ -9,22 +9,22 @@ const GRID_END = 19 * 60 + 30;
 const SLOT_MINS = 30;
 
 const COLOR_STYLES = {
-  blue: { bg: 'bg-blue-50 dark:bg-blue-950/75', border: 'border-blue-300 dark:border-blue-700', text: 'text-blue-950 dark:text-blue-100', sub: 'text-blue-700 dark:text-blue-300' },
-  emerald: { bg: 'bg-emerald-50 dark:bg-emerald-950/75', border: 'border-emerald-300 dark:border-emerald-700', text: 'text-emerald-950 dark:text-emerald-100', sub: 'text-emerald-700 dark:text-emerald-300' },
-  purple: { bg: 'bg-purple-50 dark:bg-purple-950/75', border: 'border-purple-300 dark:border-purple-700', text: 'text-purple-950 dark:text-purple-100', sub: 'text-purple-700 dark:text-purple-300' },
-  amber: { bg: 'bg-amber-50 dark:bg-amber-950/75', border: 'border-amber-300 dark:border-amber-700', text: 'text-amber-950 dark:text-amber-100', sub: 'text-amber-700 dark:text-amber-300' },
-  rose: { bg: 'bg-rose-50 dark:bg-rose-950/75', border: 'border-rose-300 dark:border-rose-700', text: 'text-rose-950 dark:text-rose-100', sub: 'text-rose-700 dark:text-rose-300' },
-  teal: { bg: 'bg-teal-50 dark:bg-teal-950/75', border: 'border-teal-300 dark:border-teal-700', text: 'text-teal-950 dark:text-teal-100', sub: 'text-teal-700 dark:text-teal-300' },
-  pink: { bg: 'bg-pink-50 dark:bg-pink-950/75', border: 'border-pink-300 dark:border-pink-700', text: 'text-pink-950 dark:text-pink-100', sub: 'text-pink-700 dark:text-pink-300' },
-  indigo: { bg: 'bg-indigo-50 dark:bg-indigo-950/75', border: 'border-indigo-300 dark:border-indigo-700', text: 'text-indigo-950 dark:text-indigo-100', sub: 'text-indigo-700 dark:text-indigo-300' },
-  cyan: { bg: 'bg-cyan-50 dark:bg-cyan-950/75', border: 'border-cyan-300 dark:border-cyan-700', text: 'text-cyan-950 dark:text-cyan-100', sub: 'text-cyan-700 dark:text-cyan-300' },
-  slate: { bg: 'bg-slate-100 dark:bg-slate-800/90', border: 'border-slate-300 dark:border-slate-600', text: 'text-slate-900 dark:text-slate-100', sub: 'text-slate-600 dark:text-slate-300' },
+  blue: { bg: 'bg-sky-50/95 dark:bg-sky-950/65', border: 'border-sky-200 border-l-sky-400 dark:border-sky-800 dark:border-l-sky-500', text: 'text-planner-ink dark:text-sky-100', sub: 'text-sky-800/80 dark:text-sky-300' },
+  emerald: { bg: 'bg-emerald-50/90 dark:bg-emerald-950/60', border: 'border-emerald-200 border-l-emerald-400 dark:border-emerald-800 dark:border-l-emerald-500', text: 'text-planner-ink dark:text-emerald-100', sub: 'text-emerald-800/80 dark:text-emerald-300' },
+  purple: { bg: 'bg-planner-lavender dark:bg-purple-950/70', border: 'border-planner-pastel border-l-planner-deep dark:border-purple-700 dark:border-l-planner-lilac', text: 'text-planner-ink dark:text-purple-100', sub: 'text-planner-deep dark:text-purple-300' },
+  amber: { bg: 'bg-amber-50/90 dark:bg-amber-950/60', border: 'border-amber-200 border-l-amber-400 dark:border-amber-800 dark:border-l-amber-500', text: 'text-planner-ink dark:text-amber-100', sub: 'text-amber-800/80 dark:text-amber-300' },
+  rose: { bg: 'bg-fuchsia-50/90 dark:bg-fuchsia-950/60', border: 'border-fuchsia-200 border-l-fuchsia-400 dark:border-fuchsia-800 dark:border-l-fuchsia-500', text: 'text-planner-ink dark:text-fuchsia-100', sub: 'text-fuchsia-800/80 dark:text-fuchsia-300' },
+  teal: { bg: 'bg-teal-50/90 dark:bg-teal-950/60', border: 'border-teal-200 border-l-teal-400 dark:border-teal-800 dark:border-l-teal-500', text: 'text-planner-ink dark:text-teal-100', sub: 'text-teal-800/80 dark:text-teal-300' },
+  pink: { bg: 'bg-pink-50/90 dark:bg-pink-950/60', border: 'border-pink-200 border-l-pink-400 dark:border-pink-800 dark:border-l-pink-500', text: 'text-planner-ink dark:text-pink-100', sub: 'text-pink-800/80 dark:text-pink-300' },
+  indigo: { bg: 'bg-indigo-50/95 dark:bg-indigo-950/65', border: 'border-indigo-200 border-l-indigo-400 dark:border-indigo-800 dark:border-l-indigo-500', text: 'text-planner-ink dark:text-indigo-100', sub: 'text-indigo-800/80 dark:text-indigo-300' },
+  cyan: { bg: 'bg-cyan-50/90 dark:bg-cyan-950/60', border: 'border-cyan-200 border-l-cyan-400 dark:border-cyan-800 dark:border-l-cyan-500', text: 'text-planner-ink dark:text-cyan-100', sub: 'text-cyan-800/80 dark:text-cyan-300' },
+  slate: { bg: 'bg-planner-lavender/70 dark:bg-planner-plum-surface/90', border: 'border-planner-dusty border-l-planner-muted dark:border-planner-lilac/40 dark:border-l-planner-lilac', text: 'text-planner-ink dark:text-planner-paper', sub: 'text-planner-deep/80 dark:text-planner-dusty' },
 };
 
 const PALETTE = {
-  blue: '#2563eb', emerald: '#059669', purple: '#7c3aed', amber: '#d97706',
-  rose: '#e11d48', teal: '#0d9488', pink: '#db2777', indigo: '#4f46e5',
-  cyan: '#0891b2', slate: '#475569',
+  blue: '#5b8def', emerald: '#439a78', purple: '#704C96', amber: '#c98528',
+  rose: '#b25bb5', teal: '#2e938a', pink: '#d16496', indigo: '#6a67ce',
+  cyan: '#3a97b3', slate: '#7C5A9F',
 };
 
 const state = {
@@ -252,17 +252,17 @@ function plannerCourseRow(course) {
   }
 
   return `
-    <div class="rounded-xl border border-slate-200 p-2.5 dark:border-slate-700">
+    <div class="rounded-xl border border-planner-pastel bg-planner-paper/45 p-2.5 dark:border-planner-lilac/35 dark:bg-planner-plum-surface/50">
       <label class="flex items-center justify-between gap-2">
-        <span class="flex min-w-0 items-center gap-1.5 text-xs font-bold">
-          <input type="checkbox" class="planner-course-cb rounded text-upmaroon-700 focus:ring-upmaroon-600" data-code="${escapeHtml(course.code)}" />
+        <span class="flex min-w-0 items-center gap-1.5 text-xs font-bold text-planner-ink dark:text-planner-paper">
+          <input type="checkbox" class="planner-course-cb rounded border-planner-lilac text-planner-deep focus:ring-planner-muted" data-code="${escapeHtml(course.code)}" />
           <span class="truncate">${escapeHtml(course.code)}</span>
         </span>
-        <span class="shrink-0 text-[10px] font-semibold text-slate-400">${course.units || 0}u</span>
+        <span class="shrink-0 text-[10px] font-semibold text-planner-muted dark:text-planner-dusty">${course.units || 0}u</span>
       </label>
       <div class="mt-1.5 grid grid-cols-2 gap-1.5">
-        <select class="planner-lock w-full min-w-0 rounded-lg border border-slate-200 bg-white px-1.5 py-1 text-[10px] font-semibold text-slate-700 outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200" data-code="${escapeHtml(course.code)}" aria-label="Lock section for ${escapeHtml(course.code)}">${lockOptions}</select>
-        <select class="planner-day w-full min-w-0 rounded-lg border border-slate-200 bg-white px-1.5 py-1 text-[10px] font-semibold text-slate-700 outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200" data-code="${escapeHtml(course.code)}" aria-label="Day filter for ${escapeHtml(course.code)}">
+        <select class="planner-lock w-full min-w-0 rounded-lg border border-planner-pastel bg-white px-1.5 py-1 text-[10px] font-semibold text-planner-ink outline-none focus:border-planner-deep dark:border-planner-lilac/40 dark:bg-planner-plum dark:text-planner-paper" data-code="${escapeHtml(course.code)}" aria-label="Lock section for ${escapeHtml(course.code)}">${lockOptions}</select>
+        <select class="planner-day w-full min-w-0 rounded-lg border border-planner-pastel bg-white px-1.5 py-1 text-[10px] font-semibold text-planner-ink outline-none focus:border-planner-deep dark:border-planner-lilac/40 dark:bg-planner-plum dark:text-planner-paper" data-code="${escapeHtml(course.code)}" aria-label="Day filter for ${escapeHtml(course.code)}">
           <option value="ANY">Any days</option>
           <option value="TTH">TTh only</option>
           <option value="WF">WF only</option>
@@ -556,12 +556,12 @@ function renderDayHeaders() {
   const container = $('viewer-day-headers');
   container.innerHTML = '';
   const time = document.createElement('div');
-  time.className = 'viewer-day-header py-2 px-2 text-center font-mono text-[10px] text-slate-400';
+  time.className = 'viewer-day-header py-2 px-2 text-center font-mono text-[10px] text-planner-muted dark:text-planner-dusty';
   time.textContent = 'TIME';
   container.appendChild(time);
   for (const day of DAYS) {
     const cell = document.createElement('div');
-    cell.className = 'viewer-day-header border-l border-slate-200 py-2 px-2 text-center dark:border-slate-800';
+    cell.className = 'viewer-day-header border-l border-planner-pastel py-2 px-2 text-center dark:border-planner-lilac/30';
     cell.textContent = DAY_NAMES[day].toUpperCase();
     container.appendChild(cell);
   }
@@ -584,8 +584,8 @@ function renderGrid() {
     const mins = GRID_START + i * SLOT_MINS;
     const cell = document.createElement('div');
     cell.className = `viewer-time-cell ${mins % 60 === 0
-      ? 'flex items-start justify-end border-t border-slate-200 px-1.5 pt-1 font-mono text-[10px] font-semibold leading-none text-slate-600 dark:border-slate-800 dark:text-slate-300'
-      : 'flex items-start justify-end border-t border-dashed border-slate-100 px-1.5 pt-1 font-mono text-[10px] leading-none text-transparent dark:border-slate-800/50'}`;
+      ? 'flex items-start justify-end border-t border-planner-pastel px-1.5 pt-1 font-mono text-[10px] font-semibold leading-none text-planner-deep dark:border-planner-lilac/30 dark:text-planner-pastel'
+      : 'flex items-start justify-end border-t border-dashed border-planner-pastel/45 px-1.5 pt-1 font-mono text-[10px] leading-none text-transparent dark:border-planner-lilac/15'}`;
     cell.style.height = `${rowHeight}px`;
     cell.textContent = mins % 60 === 0 ? (compactLabels ? minsToHourShort(mins) : minsToTime(mins)) : '';
     timeColumn.appendChild(cell);
@@ -668,8 +668,8 @@ function renderCourseList() {
 
   if (!grouped.size) {
     const empty = document.createElement('div');
-    empty.className = 'rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400';
-    empty.textContent = 'No courses on this schedule yet.';
+    empty.className = 'rounded-2xl border border-dashed border-planner-lilac bg-white px-4 py-8 text-center text-sm text-planner-muted dark:border-planner-lilac/40 dark:bg-planner-plum dark:text-planner-dusty sm:col-span-2';
+    empty.textContent = 'No courses on this schedule yet ( ´ ▽ ` )ﾉ';
     container.appendChild(empty);
     return;
   }
@@ -688,17 +688,17 @@ function renderCourseList() {
     }
 
     const article = document.createElement('article');
-    article.className = 'rounded-2xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900';
+    article.className = 'rounded-2xl border border-planner-pastel bg-white p-3 dark:border-planner-lilac/35 dark:bg-planner-plum';
     const sectionRows = [...sectionMap.entries()].map(([section, meetings]) => {
       const first = meetings[0];
       return `
         <li class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-          <span class="font-mono text-[11px] font-bold">${escapeHtml(section)}</span>
-          <span class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(first.type)}</span>
+          <span class="font-mono text-[11px] font-bold text-planner-ink dark:text-planner-paper">${escapeHtml(section)}</span>
+          <span class="text-[11px] text-planner-muted dark:text-planner-dusty">${escapeHtml(first.type)}</span>
           ${meetings.map((meeting) => `
-            <span class="text-[11px] text-slate-600 dark:text-slate-300">${escapeHtml(formatDays(meeting.days))} · ${minsToCompact(meeting.start)}–${minsToCompact(meeting.end)}</span>
-            <span class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(meeting.room)}</span>
-            <span class="w-full text-[10px] text-slate-500 dark:text-slate-400">${escapeHtml(meeting.faculty)}</span>
+            <span class="text-[11px] text-planner-ink/80 dark:text-planner-paper/90">${escapeHtml(formatDays(meeting.days))} · ${minsToCompact(meeting.start)}–${minsToCompact(meeting.end)}</span>
+            <span class="text-[11px] text-planner-muted dark:text-planner-dusty">${escapeHtml(meeting.room)}</span>
+            <span class="w-full text-[10px] text-planner-ink/65 dark:text-planner-dusty">${escapeHtml(meeting.faculty)}</span>
           `).join('')}
         </li>
       `;
@@ -709,10 +709,10 @@ function renderCourseList() {
         <span class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style="background:${PALETTE[color] || PALETTE.slate}"></span>
         <div class="min-w-0 flex-1">
           <div class="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 class="text-sm font-extrabold">${escapeHtml(code)}</h3>
-            <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">${course?.units ?? items[0]?.units ?? 0} units</span>
+            <h3 class="text-sm font-extrabold text-planner-ink dark:text-planner-paper">${escapeHtml(code)}</h3>
+            <span class="text-[11px] font-semibold text-planner-muted dark:text-planner-dusty">${course?.units ?? items[0]?.units ?? 0} units</span>
           </div>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(course?.title || items[0]?.title || '')}</p>
+          <p class="text-[11px] text-planner-ink/65 dark:text-planner-dusty">${escapeHtml(course?.title || items[0]?.title || '')}</p>
           <ul class="mt-2 space-y-1.5">${sectionRows}</ul>
         </div>
       </div>
@@ -798,10 +798,10 @@ function showToast(message, type = 'info') {
   if (!container) return;
   const toast = document.createElement('div');
   const tone = type === 'success'
-    ? 'bg-upforest-600 text-white'
+    ? 'bg-emerald-600 text-white'
     : type === 'error'
       ? 'bg-rose-600 text-white'
-      : 'bg-slate-900 text-white dark:bg-slate-800 dark:border dark:border-slate-700';
+      : 'bg-planner-ink text-white dark:bg-planner-plum-elevated dark:border dark:border-planner-lilac/40';
   toast.className = `${tone} px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg transition-all duration-200`;
   toast.textContent = message;
   container.appendChild(toast);
@@ -967,14 +967,14 @@ function openSheet(item) {
   $('sheet-subtitle').textContent = item.title || '';
   $('sheet-body').innerHTML = `
     <dl class="grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
-      <div><dt class="font-semibold text-slate-500 dark:text-slate-400">Type</dt><dd class="mt-0.5 font-medium">${escapeHtml(item.type)}</dd></div>
-      <div><dt class="font-semibold text-slate-500 dark:text-slate-400">Units</dt><dd class="mt-0.5 font-medium">${item.units}</dd></div>
-      <div><dt class="font-semibold text-slate-500 dark:text-slate-400">Days</dt><dd class="mt-0.5 font-medium">${escapeHtml(formatDays(item.days))}</dd></div>
-      <div><dt class="font-semibold text-slate-500 dark:text-slate-400">Time</dt><dd class="mt-0.5 font-medium">${minsToTime(item.start)} – ${minsToTime(item.end)}</dd></div>
-      <div><dt class="font-semibold text-slate-500 dark:text-slate-400">Room</dt><dd class="mt-0.5 font-medium">${escapeHtml(item.room)}</dd></div>
-      <div class="col-span-2"><dt class="font-semibold text-slate-500 dark:text-slate-400">Faculty</dt><dd class="mt-0.5 font-medium">${escapeHtml(item.faculty)}</dd></div>
+      <div><dt class="font-semibold text-planner-muted dark:text-planner-dusty">Type</dt><dd class="mt-0.5 font-medium">${escapeHtml(item.type)}</dd></div>
+      <div><dt class="font-semibold text-planner-muted dark:text-planner-dusty">Units</dt><dd class="mt-0.5 font-medium">${item.units}</dd></div>
+      <div><dt class="font-semibold text-planner-muted dark:text-planner-dusty">Days</dt><dd class="mt-0.5 font-medium">${escapeHtml(formatDays(item.days))}</dd></div>
+      <div><dt class="font-semibold text-planner-muted dark:text-planner-dusty">Time</dt><dd class="mt-0.5 font-medium">${minsToTime(item.start)} – ${minsToTime(item.end)}</dd></div>
+      <div><dt class="font-semibold text-planner-muted dark:text-planner-dusty">Room</dt><dd class="mt-0.5 font-medium">${escapeHtml(item.room)}</dd></div>
+      <div class="col-span-2"><dt class="font-semibold text-planner-muted dark:text-planner-dusty">Faculty</dt><dd class="mt-0.5 font-medium">${escapeHtml(item.faculty)}</dd></div>
     </dl>
-    ${item.topic ? `<p class="rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">${escapeHtml(item.topic)}</p>` : ''}
+    ${item.topic ? `<p class="rounded-xl bg-planner-lavender/60 px-3 py-2 text-xs text-planner-ink dark:bg-planner-plum-surface dark:text-planner-paper">${escapeHtml(item.topic)}</p>` : ''}
   `;
   $('sheet-backdrop').classList.remove('hidden');
   $('detail-sheet').classList.remove('hidden');

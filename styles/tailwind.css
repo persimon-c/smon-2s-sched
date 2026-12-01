@@ -1,3 +1,88 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  --planner-paper: #F7F3FC;
+  --planner-surface: #FFFFFF;
+  --planner-lavender: #EDE4F8;
+  --planner-pastel: #D8C4EF;
+  --planner-lilac: #B99AD9;
+  --planner-dusty: #C9B8D9;
+  --planner-muted: #7C5A9F;
+  --planner-deep: #704C96;
+  --planner-ink: #49345F;
+  --planner-ink-soft: #6C5682;
+  --planner-grid-hour: rgba(185, 154, 217, 0.42);
+  --planner-grid-half: rgba(201, 184, 217, 0.28);
+  --planner-washi: rgba(216, 196, 239, 0.65);
+}
+
+.dark {
+  --planner-paper: #231B2E;
+  --planner-surface: #30263D;
+  --planner-lavender: #3A2E4B;
+  --planner-pastel: #4E3E66;
+  --planner-lilac: #6D568C;
+  --planner-dusty: #866EA6;
+  --planner-muted: #B99AD9;
+  --planner-deep: #9270B8;
+  --planner-ink: #F2EAF9;
+  --planner-ink-soft: #C9B8D9;
+  --planner-grid-hour: rgba(185, 154, 217, 0.24);
+  --planner-grid-half: rgba(185, 154, 217, 0.12);
+  --planner-washi: rgba(146, 112, 184, 0.42);
+}
+
+@layer components {
+  .planner-grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(185, 154, 217, 0.14) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(185, 154, 217, 0.14) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
+  .dark .planner-grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(185, 154, 217, 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(185, 154, 217, 0.08) 1px, transparent 1px);
+  }
+
+  .washi-tape {
+    position: relative;
+  }
+
+  .washi-tape::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: 16px;
+    width: 52px;
+    height: 12px;
+    background: var(--planner-washi);
+    border-left: 1px dashed rgba(112, 76, 150, 0.28);
+    border-right: 1px dashed rgba(112, 76, 150, 0.28);
+    transform: rotate(-2deg);
+    pointer-events: none;
+    border-radius: 2px;
+  }
+
+  .paper-tab {
+    border-top-left-radius: 0.75rem;
+    border-top-right-radius: 0.75rem;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .planner-stamp {
+    box-shadow: 0 1px 0 0 rgba(73, 52, 95, 0.15), inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

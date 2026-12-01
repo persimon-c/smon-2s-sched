@@ -5,16 +5,16 @@
     let COURSES_CATALOG = [];
 
     const COLOR_STYLES = {
-      blue:    { bg: "bg-blue-50 dark:bg-blue-950/75", border: "border-blue-300 dark:border-blue-700", accent: "bg-blue-600", text: "text-blue-950 dark:text-blue-100", sub: "text-blue-700 dark:text-blue-300" },
-      emerald: { bg: "bg-emerald-50 dark:bg-emerald-950/75", border: "border-emerald-300 dark:border-emerald-700", accent: "bg-emerald-600", text: "text-emerald-950 dark:text-emerald-100", sub: "text-emerald-700 dark:text-emerald-300" },
-      purple:  { bg: "bg-purple-50 dark:bg-purple-950/75", border: "border-purple-300 dark:border-purple-700", accent: "bg-purple-600", text: "text-purple-950 dark:text-purple-100", sub: "text-purple-700 dark:text-purple-300" },
-      amber:   { bg: "bg-amber-50 dark:bg-amber-950/75", border: "border-amber-300 dark:border-amber-700", accent: "bg-amber-600", text: "text-amber-950 dark:text-amber-100", sub: "text-amber-700 dark:text-amber-300" },
-      rose:    { bg: "bg-rose-50 dark:bg-rose-950/75", border: "border-rose-300 dark:border-rose-700", accent: "bg-rose-600", text: "text-rose-950 dark:text-rose-100", sub: "text-rose-700 dark:text-rose-300" },
-      teal:    { bg: "bg-teal-50 dark:bg-teal-950/75", border: "border-teal-300 dark:border-teal-700", accent: "bg-teal-600", text: "text-teal-950 dark:text-teal-100", sub: "text-teal-700 dark:text-teal-300" },
-      pink:    { bg: "bg-pink-50 dark:bg-pink-950/75", border: "border-pink-300 dark:border-pink-700", accent: "bg-pink-600", text: "text-pink-950 dark:text-pink-100", sub: "text-pink-700 dark:text-pink-300" },
-      indigo:  { bg: "bg-indigo-50 dark:bg-indigo-950/75", border: "border-indigo-300 dark:border-indigo-700", accent: "bg-indigo-600", text: "text-indigo-950 dark:text-indigo-100", sub: "text-indigo-700 dark:text-indigo-300" },
-      cyan:    { bg: "bg-cyan-50 dark:bg-cyan-950/75", border: "border-cyan-300 dark:border-cyan-700", accent: "bg-cyan-600", text: "text-cyan-950 dark:text-cyan-100", sub: "text-cyan-700 dark:text-cyan-300" },
-      slate:   { bg: "bg-slate-100 dark:bg-slate-800/90", border: "border-slate-300 dark:border-slate-600", accent: "bg-slate-600", text: "text-slate-900 dark:text-slate-100", sub: "text-slate-600 dark:text-slate-300" }
+      blue:    { bg: "bg-sky-50/95 dark:bg-sky-950/65", border: "border-sky-200 border-l-sky-400 dark:border-sky-800 dark:border-l-sky-500", accent: "bg-sky-500", text: "text-planner-ink dark:text-sky-100", sub: "text-sky-800/80 dark:text-sky-300" },
+      emerald: { bg: "bg-emerald-50/90 dark:bg-emerald-950/60", border: "border-emerald-200 border-l-emerald-400 dark:border-emerald-800 dark:border-l-emerald-500", accent: "bg-emerald-500", text: "text-planner-ink dark:text-emerald-100", sub: "text-emerald-800/80 dark:text-emerald-300" },
+      purple:  { bg: "bg-planner-lavender dark:bg-purple-950/70", border: "border-planner-pastel border-l-planner-deep dark:border-purple-700 dark:border-l-planner-lilac", accent: "bg-planner-deep", text: "text-planner-ink dark:text-purple-100", sub: "text-planner-deep dark:text-purple-300" },
+      amber:   { bg: "bg-amber-50/90 dark:bg-amber-950/60", border: "border-amber-200 border-l-amber-400 dark:border-amber-800 dark:border-l-amber-500", accent: "bg-amber-500", text: "text-planner-ink dark:text-amber-100", sub: "text-amber-800/80 dark:text-amber-300" },
+      rose:    { bg: "bg-fuchsia-50/90 dark:bg-fuchsia-950/60", border: "border-fuchsia-200 border-l-fuchsia-400 dark:border-fuchsia-800 dark:border-l-fuchsia-500", accent: "bg-fuchsia-500", text: "text-planner-ink dark:text-fuchsia-100", sub: "text-fuchsia-800/80 dark:text-fuchsia-300" },
+      teal:    { bg: "bg-teal-50/90 dark:bg-teal-950/60", border: "border-teal-200 border-l-teal-400 dark:border-teal-800 dark:border-l-teal-500", accent: "bg-teal-500", text: "text-planner-ink dark:text-teal-100", sub: "text-teal-800/80 dark:text-teal-300" },
+      pink:    { bg: "bg-pink-50/90 dark:bg-pink-950/60", border: "border-pink-200 border-l-pink-400 dark:border-pink-800 dark:border-l-pink-500", accent: "bg-pink-500", text: "text-planner-ink dark:text-pink-100", sub: "text-pink-800/80 dark:text-pink-300" },
+      indigo:  { bg: "bg-indigo-50/95 dark:bg-indigo-950/65", border: "border-indigo-200 border-l-indigo-400 dark:border-indigo-800 dark:border-l-indigo-500", accent: "bg-indigo-500", text: "text-planner-ink dark:text-indigo-100", sub: "text-indigo-800/80 dark:text-indigo-300" },
+      cyan:    { bg: "bg-cyan-50/90 dark:bg-cyan-950/60", border: "border-cyan-200 border-l-cyan-400 dark:border-cyan-800 dark:border-l-cyan-500", accent: "bg-cyan-500", text: "text-planner-ink dark:text-cyan-100", sub: "text-cyan-800/80 dark:text-cyan-300" },
+      slate:   { bg: "bg-planner-lavender/70 dark:bg-planner-plum-surface/90", border: "border-planner-dusty border-l-planner-muted dark:border-planner-lilac/40 dark:border-l-planner-lilac", accent: "bg-planner-muted", text: "text-planner-ink dark:text-planner-paper", sub: "text-planner-deep/80 dark:text-planner-dusty" }
     };
 
     const DAYS = ["M", "T", "W", "Th", "F", "S"];
@@ -145,10 +145,10 @@
       if (!container) return;
       const el = document.createElement("div");
       const bg = type === "success"
-        ? "bg-upforest-600 text-white"
+        ? "bg-emerald-600 text-white"
         : type === "error"
           ? "bg-rose-600 text-white"
-          : "bg-slate-900 dark:bg-slate-800 text-white border border-slate-700";
+          : "bg-planner-ink dark:bg-planner-plum-elevated text-white border border-planner-lilac/40";
       el.className = `${bg} px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg transition-all duration-200 transform translate-y-2 opacity-0`;
       el.textContent = msg;
       container.appendChild(el);
@@ -287,7 +287,7 @@
         return;
       }
 
-      reportEl.innerHTML = `<span class="text-slate-500 dark:text-slate-400">Parsing ${files.length} file${files.length === 1 ? "" : "s"} locally…</span>`;
+      reportEl.innerHTML = `<span class="text-planner-muted dark:text-planner-dusty">Parsing ${files.length} file${files.length === 1 ? "" : "s"} locally…</span>`;
 
       const payloads = [];
       const readErrors = [];
@@ -322,17 +322,17 @@
       const levelBadge = {
         error: "bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300",
         warn: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
-        info: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+        info: "bg-planner-lavender text-planner-ink/80 dark:bg-planner-plum-elevated dark:text-planner-dusty"
       };
       const counts = { error: 0, warn: 0, info: 0 };
       report.issues.forEach(i => { counts[i.level] = (counts[i.level] || 0) + 1; });
       const issueRows = report.issues.slice(0, 60).map(i => `
-        <li class="flex items-start gap-1.5 py-1 border-t border-slate-100 dark:border-slate-800 first:border-0">
+        <li class="flex items-start gap-1.5 py-1 border-t border-planner-lavender dark:border-planner-plum-elevated first:border-0">
           <span class="shrink-0 px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase ${levelBadge[i.level] || levelBadge.info}">${i.level}</span>
-          <span class="min-w-0 break-words">${escapeHtml(i.file ? `${i.file}: ` : "")}${escapeHtml(i.message)}${i.row ? ` <span class="font-mono text-slate-400">(${escapeHtml(i.row)})</span>` : ""}</span>
+          <span class="min-w-0 break-words">${escapeHtml(i.file ? `${i.file}: ` : "")}${escapeHtml(i.message)}${i.row ? ` <span class="font-mono text-planner-muted dark:text-planner-dusty">(${escapeHtml(i.row)})</span>` : ""}</span>
         </li>`).join("");
       const fileRows = report.files.map(f => `
-        <tr class="border-t border-slate-100 dark:border-slate-800">
+        <tr class="border-t border-planner-lavender dark:border-planner-plum-elevated">
           <td class="py-1 pr-2 font-medium break-all">${escapeHtml(f.name)}</td>
           <td class="py-1 pr-2 font-mono">${escapeHtml(f.adapter || "—")}</td>
           <td class="py-1 pr-2 text-right">${f.rows}</td>
@@ -346,22 +346,22 @@
         </div>
         ${readErrors.length ? `<ul class="mt-2 list-disc list-inside text-rose-600 dark:text-rose-400">${readErrors.map(e => `<li>${escapeHtml(e)}</li>`).join("")}</ul>` : ""}
         <div class="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-          <div class="rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1"><div class="text-slate-500 dark:text-slate-400">Courses</div><div class="font-bold text-slate-800 dark:text-slate-100">${t.courses}</div></div>
-          <div class="rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1"><div class="text-slate-500 dark:text-slate-400">Sections</div><div class="font-bold text-slate-800 dark:text-slate-100">${t.sections}</div></div>
-          <div class="rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1"><div class="text-slate-500 dark:text-slate-400">Rows read</div><div class="font-bold text-slate-800 dark:text-slate-100">${t.rowsRead}</div></div>
-          <div class="rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1"><div class="text-slate-500 dark:text-slate-400">Problems</div><div class="font-bold text-slate-800 dark:text-slate-100">${counts.error} err · ${counts.warn} warn</div></div>
+          <div class="rounded-lg border border-planner-lilac/50 dark:border-planner-plum-elevated px-2 py-1"><div class="text-planner-muted dark:text-planner-dusty">Courses</div><div class="font-bold text-planner-ink dark:text-planner-paper">${t.courses}</div></div>
+          <div class="rounded-lg border border-planner-lilac/50 dark:border-planner-plum-elevated px-2 py-1"><div class="text-planner-muted dark:text-planner-dusty">Sections</div><div class="font-bold text-planner-ink dark:text-planner-paper">${t.sections}</div></div>
+          <div class="rounded-lg border border-planner-lilac/50 dark:border-planner-plum-elevated px-2 py-1"><div class="text-planner-muted dark:text-planner-dusty">Rows read</div><div class="font-bold text-planner-ink dark:text-planner-paper">${t.rowsRead}</div></div>
+          <div class="rounded-lg border border-planner-lilac/50 dark:border-planner-plum-elevated px-2 py-1"><div class="text-planner-muted dark:text-planner-dusty">Problems</div><div class="font-bold text-planner-ink dark:text-planner-paper">${counts.error} err · ${counts.warn} warn</div></div>
         </div>
-        <div class="mt-2 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+        <div class="mt-2 rounded-xl border border-planner-lilac/50 dark:border-planner-plum-elevated overflow-hidden">
           <table class="w-full text-[10px]">
-            <thead class="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400">
+            <thead class="bg-planner-lavender/50 dark:bg-planner-plum-elevated text-planner-muted dark:text-planner-dusty">
               <tr><th class="text-left px-2 py-1 font-semibold">File</th><th class="text-left px-2 py-1 font-semibold">Shape</th><th class="text-right px-2 py-1 font-semibold">Rows</th><th class="text-right px-2 py-1 font-semibold">Sections</th><th class="text-right px-2 py-1 font-semibold">Match</th></tr>
             </thead>
             <tbody>${fileRows}</tbody>
           </table>
         </div>
-        ${report.issues.length ? `<ul class="mt-2 max-h-40 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700 px-2 py-1">${issueRows}</ul>` : ""}
-        ${report.issues.length > 60 ? `<div class="mt-1 text-slate-400">…and ${report.issues.length - 60} more issue(s).</div>` : ""}
-        <div class="mt-2 text-slate-500 dark:text-slate-400">${t.excludedInactive} inactive and ${t.hiddenInAmis} hidden AMIS row(s) noted; ${t.labsWithoutLecture} lab(s) without a linked lecture.</div>
+        ${report.issues.length ? `<ul class="mt-2 max-h-40 overflow-y-auto rounded-xl border border-planner-lilac/50 dark:border-planner-plum-elevated px-2 py-1">${issueRows}</ul>` : ""}
+        ${report.issues.length > 60 ? `<div class="mt-1 text-planner-muted dark:text-planner-dusty">…and ${report.issues.length - 60} more issue(s).</div>` : ""}
+        <div class="mt-2 text-planner-muted dark:text-planner-dusty">${t.excludedInactive} inactive and ${t.hiddenInAmis} hidden AMIS row(s) noted; ${t.labsWithoutLecture} lab(s) without a linked lecture.</div>
       `;
     }
 
@@ -374,7 +374,7 @@
         <div class="mt-2 rounded-xl border ${errors.length ? "border-rose-200 dark:border-rose-900" : "border-amber-200 dark:border-amber-900"} px-2 py-1.5">
           <div class="font-semibold ${errors.length ? "text-rose-700 dark:text-rose-300" : "text-amber-700 dark:text-amber-300"}">Catalog check: ${errors.length} error(s), ${issues.length - errors.length} warning(s)</div>
           <ul class="mt-1 list-disc list-inside space-y-0.5 max-h-32 overflow-y-auto">${rows}</ul>
-          ${issues.length > 40 ? `<div class="text-slate-400">...and ${issues.length - 40} more.</div>` : ""}
+          ${issues.length > 40 ? `<div class="text-planner-muted dark:text-planner-dusty">...and ${issues.length - 40} more.</div>` : ""}
         </div>`;
     }
 
@@ -589,7 +589,7 @@
 
       const timeCol = document.createElement("div");
       timeCol.style.height = `${totalHeightPx}px`;
-      timeCol.className = "relative border-r border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/70";
+      timeCol.className = "relative border-r border-planner-pastel dark:border-planner-lilac/30 bg-planner-lavender/45 dark:bg-planner-plum-surface/55";
 
       for (let i = 0; i < numRows; i++) {
         const m = GRID_START + i * SLOT_MINS;
@@ -597,8 +597,8 @@
         cell.style.height = `${ROW_HEIGHT_PX}px`;
         cell.className = `px-1.5 flex items-start justify-end text-[10px] font-mono leading-none pt-1 ${
           m % 60 === 0
-            ? "border-t border-slate-200 dark:border-slate-800 font-semibold text-slate-600 dark:text-slate-300"
-            : "border-t border-dashed border-slate-100 dark:border-slate-800/50 text-transparent"
+            ? "border-t border-planner-pastel dark:border-planner-lilac/30 font-semibold text-planner-deep dark:text-planner-pastel"
+            : "border-t border-dashed border-planner-pastel/45 dark:border-planner-lilac/15 text-transparent"
         }`;
         if (m % 60 === 0) cell.textContent = minsToTime(m);
         timeCol.appendChild(cell);
@@ -608,17 +608,17 @@
       DAYS.forEach(day => {
         const dayCol = document.createElement("div");
         dayCol.style.height = `${totalHeightPx}px`;
-        dayCol.className = "relative border-l border-slate-200 dark:border-slate-800";
+        dayCol.className = "relative border-l border-planner-pastel dark:border-planner-lilac/30";
 
         for (let i = 0; i < numRows; i++) {
           const m = GRID_START + i * SLOT_MINS;
           const slot = document.createElement("div");
           slot.style.height = `${ROW_HEIGHT_PX}px`;
           slot.title = `Click to add custom block on ${DAY_NAMES[day]} at ${minsToTime(m)}`;
-          slot.className = `cursor-pointer hover:bg-upmaroon-50/60 dark:hover:bg-slate-800/50 transition-colors ${
+          slot.className = `cursor-pointer hover:bg-planner-lavender/70 dark:hover:bg-planner-plum-elevated/50 transition-colors ${
             m % 60 === 0
-              ? "border-t border-slate-200 dark:border-slate-800"
-              : "border-t border-dashed border-slate-100 dark:border-slate-800/50"
+              ? "border-t border-planner-pastel dark:border-planner-lilac/30"
+              : "border-t border-dashed border-planner-pastel/45 dark:border-planner-lilac/15"
           }`;
           slot.addEventListener("click", () => openCustomModal(day, m));
           dayCol.appendChild(slot);
@@ -690,11 +690,11 @@
         const style = course ? COLOR_STYLES[course.color] : null;
         const dotHtml = style ? `<span class="w-2 h-2 rounded-full ${style.accent}"></span>` : "";
         const badgeHtml = selectedCount > 0
-          ? `<span class="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${isActive ? "bg-white/25 text-white" : "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200"}">${selectedCount}</span>`
+          ? `<span class="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${isActive ? "bg-white/25 text-white" : "bg-planner-pastel/80 dark:bg-planner-plum-elevated text-planner-deep dark:text-planner-pastel"}">${selectedCount}</span>`
           : "";
 
         return `
-          <button type="button" onclick="setSubjectFilter('${code}')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition ${isActive ? "bg-upmaroon-700 text-white border-upmaroon-700 shadow-2xs" : "bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700"}">
+          <button type="button" onclick="setSubjectFilter('${code}')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition ${isActive ? "bg-planner-deep text-white border-planner-deep dark:bg-planner-muted dark:text-planner-plum-deep dark:border-planner-muted shadow-2xs" : "bg-planner-paper dark:bg-planner-plum-surface text-planner-ink dark:text-planner-paper border-planner-pastel dark:border-planner-lilac/40 hover:bg-planner-lavender dark:hover:bg-planner-plum-elevated"}">
             ${dotHtml}
             <span>${code === "ALL" ? "All Subjects" : code}</span>
             ${badgeHtml}
@@ -711,15 +711,15 @@
       const no4to7Btn = document.getElementById("palette-no-4to7-btn");
       if (no4to7Btn) {
         no4to7Btn.className = state.paletteNo4to7Only
-          ? "px-2.5 py-1.5 rounded-xl text-[11px] font-bold border bg-upmaroon-700 text-white border-upmaroon-700 shadow-2xs transition flex items-center gap-1"
-          : "px-2.5 py-1.5 rounded-xl text-[11px] font-bold border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center gap-1";
+          ? "px-2.5 py-1.5 rounded-xl text-[11px] font-bold border bg-planner-deep text-white border-planner-deep dark:bg-planner-muted dark:text-planner-plum-deep dark:border-planner-muted shadow-2xs transition flex items-center gap-1"
+          : "px-2.5 py-1.5 rounded-xl text-[11px] font-bold border bg-planner-paper dark:bg-planner-plum-surface text-planner-ink dark:text-planner-paper border-planner-pastel dark:border-planner-lilac/40 hover:bg-planner-lavender dark:hover:bg-planner-plum-elevated transition flex items-center gap-1";
       }
 
       const earlyFriBtn = document.getElementById("palette-early-fri-btn");
       if (earlyFriBtn) {
         earlyFriBtn.className = state.paletteEarlyFridayOnly
-          ? "px-2.5 py-1.5 rounded-xl text-[11px] font-bold border bg-upmaroon-700 text-white border-upmaroon-700 shadow-2xs transition flex items-center gap-1"
-          : "px-2.5 py-1.5 rounded-xl text-[11px] font-bold border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center gap-1";
+          ? "px-2.5 py-1.5 rounded-xl text-[11px] font-bold border bg-planner-deep text-white border-planner-deep dark:bg-planner-muted dark:text-planner-plum-deep dark:border-planner-muted shadow-2xs transition flex items-center gap-1"
+          : "px-2.5 py-1.5 rounded-xl text-[11px] font-bold border bg-planner-paper dark:bg-planner-plum-surface text-planner-ink dark:text-planner-paper border-planner-pastel dark:border-planner-lilac/40 hover:bg-planner-lavender dark:hover:bg-planner-plum-elevated transition flex items-center gap-1";
       }
 
       const sasWrap = document.getElementById("sas-pref-pill-wrap");
@@ -757,7 +757,7 @@
       });
 
       if (sections.length === 0) {
-        grid.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-slate-400">No matching sections found. Try clearing your filter.</div>`;
+        grid.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-planner-muted dark:text-planner-dusty">No matching sections found. Try clearing your filter ( ´ ▽ \` )ﾉ</div>`;
         return;
       }
 
@@ -773,25 +773,25 @@
                ondragend="handleCardDragEnd(event)"
                onclick="toggleSectionSelection('${sec.id}')"
                title="Drag onto timetable above or click to toggle"
-               class="draggable-card rounded-xl border p-2.5 transition-all flex flex-col justify-between gap-1.5 ${isSelected ? `${style.bg} ${style.border} ring-2 ring-upmaroon-600/60 ${style.text}` : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-upmaroon-300 dark:hover:border-slate-600 shadow-2xs"}">
+               class="draggable-card rounded-xl border p-2.5 transition-all flex flex-col justify-between gap-1.5 ${isSelected ? `${style.bg} ${style.border} ring-2 ring-planner-deep/60 dark:ring-planner-lilac/60 ${style.text}` : "bg-white dark:bg-planner-plum border-planner-pastel dark:border-planner-lilac/35 hover:border-planner-muted dark:hover:border-planner-lilac shadow-2xs"}">
             <div class="flex items-center justify-between gap-1">
               <div class="flex items-center gap-1.5 min-w-0">
-                <span class="text-slate-400 text-[11px] leading-none" aria-hidden="true">⋮⋮</span>
+                <span class="text-planner-muted text-[11px] leading-none" aria-hidden="true">⋮⋮</span>
                 <span class="w-2 h-2 rounded-full ${style.accent} shrink-0"></span>
                 <span class="text-xs font-extrabold truncate">${sec.courseCode}</span>
-                <span class="font-mono text-xs font-bold px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200">${sec.section}</span>
+                <span class="font-mono text-xs font-bold px-1.5 py-0.2 rounded bg-planner-lavender/70 dark:bg-planner-plum-surface text-planner-ink dark:text-planner-paper">${sec.section}</span>
               </div>
-              <span class="text-[9px] font-bold px-1.5 py-0.5 rounded uppercase ${sec.type === "LAB" ? "bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300" : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400"}">${sec.type}</span>
+              <span class="text-[9px] font-bold px-1.5 py-0.5 rounded uppercase ${sec.type === "LAB" ? "bg-planner-pastel/70 text-planner-ink dark:bg-planner-plum-elevated dark:text-planner-pastel" : "bg-planner-lavender/70 text-planner-deep dark:bg-planner-plum-surface dark:text-planner-dusty"}">${sec.type}</span>
             </div>
 
-            <div class="text-[11px] font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-between">
+            <div class="text-[11px] font-semibold text-planner-ink dark:text-planner-paper flex items-center justify-between">
               <span>${timeStr}</span>
-              <span class="text-[10px] font-normal text-slate-500 dark:text-slate-400">${sec.room}</span>
+              <span class="text-[10px] font-normal text-planner-muted dark:text-planner-dusty">${sec.room}</span>
             </div>
 
-            <div class="flex items-center justify-between gap-1 pt-1 border-t border-slate-100 dark:border-slate-800/80 text-[10px] text-slate-500 dark:text-slate-400">
+            <div class="flex items-center justify-between gap-1 pt-1 border-t border-planner-pastel/60 dark:border-planner-lilac/25 text-[10px] text-planner-ink/70 dark:text-planner-dusty">
               <span class="truncate">${subLine}</span>
-              <button type="button" onclick="event.stopPropagation(); toggleSectionSelection('${sec.id}')" class="shrink-0 px-2 py-0.5 rounded-lg font-bold transition ${isSelected ? "bg-upmaroon-700 text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-upmaroon-50 dark:hover:bg-slate-700"}">
+              <button type="button" onclick="event.stopPropagation(); toggleSectionSelection('${sec.id}')" class="shrink-0 px-2 py-0.5 rounded-lg font-bold transition ${isSelected ? "bg-planner-deep text-white dark:bg-planner-muted dark:text-planner-plum-deep" : "bg-planner-lavender/70 dark:bg-planner-plum-surface text-planner-ink dark:text-planner-paper hover:bg-planner-pastel/80 dark:hover:bg-planner-plum-elevated"}">
                 ${isSelected ? "✓ Added" : "+ Select"}
               </button>
             </div>
@@ -823,7 +823,7 @@
       e.currentTarget.classList.add("opacity-50", "scale-95");
 
       const ttCard = document.getElementById("timetable-card");
-      ttCard.classList.add("border-upforest-600", "dark:border-emerald-500", "ring-2", "ring-upforest-600/20");
+      ttCard.classList.add("border-emerald-600", "dark:border-emerald-500", "ring-2", "ring-emerald-600/20");
       document.getElementById("drop-status-pill").classList.remove("hidden");
 
       renderGhostPreviewOnTimetable(secId);
@@ -892,7 +892,7 @@
           ghost.className = `ghost-preview pointer-events-none absolute z-30 rounded-xl border-2 border-dashed px-2 py-1 flex flex-col justify-center shadow-md ${
             hasConflict
               ? "bg-rose-500/25 border-rose-600 text-rose-950 dark:text-rose-100"
-              : "bg-emerald-500/25 border-upforest-600 dark:border-emerald-400 text-emerald-950 dark:text-emerald-100"
+              : "bg-emerald-500/25 border-emerald-600 dark:border-emerald-400 text-emerald-950 dark:text-emerald-100"
           }`;
 
           ghost.innerHTML = `
@@ -910,7 +910,7 @@
       state.draggedSectionId = null;
       document.querySelectorAll(".ghost-preview").forEach(el => el.remove());
       const ttCard = document.getElementById("timetable-card");
-      ttCard.classList.remove("border-upforest-600", "dark:border-emerald-500", "ring-2", "ring-upforest-600/20");
+      ttCard.classList.remove("border-emerald-600", "dark:border-emerald-500", "ring-2", "ring-emerald-600/20");
       document.getElementById("drop-status-pill").classList.add("hidden");
     }
 
@@ -1117,7 +1117,7 @@
           card.style.height = `${heightPx}px`;
           card.style.left = `calc(${leftPct}% + 2px)`;
           card.style.width = `calc(${widthPct}% - 4px)`;
-          card.className = `pointer-events-auto absolute rounded-xl border px-2 py-1 flex flex-col justify-between overflow-hidden shadow-2xs transition-all group ${
+          card.className = `pointer-events-auto absolute rounded-[10px] border border-l-[3.5px] px-2 py-1 flex flex-col justify-between overflow-hidden shadow-2xs transition-all group ${
             style.bg
           } ${style.border} ${style.text} ${isConflict ? "conflict-card z-20" : "z-10"}`;
 
@@ -1174,7 +1174,7 @@
 
       const tbody = document.getElementById("summary-table-body");
       if (items.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-5 text-center text-slate-400">No classes or custom blocks selected yet. Drag cards onto the top timetable or use the Auto Generator!</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-5 text-center text-planner-muted dark:text-planner-dusty">No classes or custom blocks selected yet. Drag cards onto the top timetable or use the Auto Generator!</td></tr>`;
         return;
       }
 
@@ -1192,16 +1192,16 @@
         }
 
         return `
-          <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+          <tr class="hover:bg-planner-lavender/50 dark:hover:bg-planner-plum-elevated/60 transition">
             <td class="py-2 px-3 font-bold flex items-center gap-2">
               <span class="w-2 h-2 rounded-full ${style.accent}"></span>
               <span>${it.code}</span>
             </td>
             <td class="py-2 px-3 font-mono font-semibold">${it.section}</td>
-            <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${it.type}</span></td>
+            <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-planner-lavender dark:bg-planner-plum-elevated text-planner-ink/80 dark:text-planner-dusty">${it.type}</span></td>
             <td class="py-2 px-3 font-medium">${it.days.join("")} ${minsToCompact(it.start)}–${minsToCompact(it.end)}</td>
-            <td class="py-2 px-3 text-slate-600 dark:text-slate-300">${it.room}</td>
-            <td class="py-2 px-3 text-slate-500 dark:text-slate-400 max-w-[220px] truncate">${it.faculty}</td>
+            <td class="py-2 px-3 text-planner-ink/80 dark:text-planner-dusty">${it.room}</td>
+            <td class="py-2 px-3 text-planner-muted dark:text-planner-dusty max-w-[220px] truncate">${it.faculty}</td>
             <td class="py-2 px-3 font-semibold">${unitDisplay}</td>
             <td class="no-print py-2 px-3 text-right">
               <button onclick="removeItemByUid('${it.uid}', ${it.isCustom})" class="text-rose-600 hover:underline font-semibold text-[11px]">Remove</button>
@@ -1294,8 +1294,8 @@
      *************************************************************************/
     function switchWorkbenchTab(tab) {
       const tabs = ["palette", "generator", "summary"];
-      const activeClasses = ["bg-upmaroon-700", "text-white", "shadow-2xs"];
-      const inactiveClasses = ["bg-white", "dark:bg-slate-900", "text-slate-700", "dark:text-slate-300", "border", "border-slate-200", "dark:border-slate-700"];
+      const activeClasses = ["bg-planner-deep", "text-white", "dark:bg-planner-muted", "dark:text-planner-plum-deep", "shadow-2xs"];
+      const inactiveClasses = ["bg-white", "dark:bg-planner-plum", "text-planner-ink", "dark:text-planner-paper", "border", "border-b-0", "border-planner-pastel", "dark:border-planner-lilac/40"];
 
       tabs.forEach(t => {
         const btn = document.getElementById(`wb-tab-${t}`);
@@ -1318,7 +1318,7 @@
 
       COURSES_CATALOG.forEach(course => {
         const row = document.createElement("div");
-        row.className = "bg-white dark:bg-slate-900 p-2 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col gap-1.5";
+        row.className = "bg-white dark:bg-planner-plum p-2 rounded-xl border border-planner-pastel dark:border-planner-lilac/35 flex flex-col gap-1.5";
 
         const lecs = course.sections.filter(s => s.type === "LEC");
         const labs = course.sections.filter(s => s.type === "LAB");
@@ -1341,10 +1341,10 @@
         row.innerHTML = `
           <div class="flex items-center justify-between gap-1">
             <label class="flex items-center gap-1.5 text-xs font-bold cursor-pointer select-none min-w-0">
-              <input type="checkbox" onchange="persistActiveGeneratorConfig()" class="gen-course-cb rounded text-upmaroon-700 focus:ring-upmaroon-600" data-code="${course.code}" ${course.defaultChecked ? "checked" : ""} />
+              <input type="checkbox" onchange="persistActiveGeneratorConfig()" class="gen-course-cb rounded border-planner-lilac text-planner-deep focus:ring-planner-muted" data-code="${course.code}" ${course.defaultChecked ? "checked" : ""} />
               <span class="truncate">${course.code}</span>
             </label>
-            <select onchange="persistActiveGeneratorConfig()" class="gen-course-day text-[10px] font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-1.5 py-0.5 outline-none" data-code="${course.code}" title="Filter meeting days for ${course.code}">
+            <select onchange="persistActiveGeneratorConfig()" class="gen-course-day text-[10px] font-semibold rounded-lg border border-planner-pastel dark:border-planner-lilac/40 bg-planner-paper dark:bg-planner-plum-surface px-1.5 py-0.5 outline-none" data-code="${course.code}" title="Filter meeting days for ${course.code}">
               <option value="ANY">Any Days</option>
               <option value="TTH">TTh Only</option>
               <option value="WF">WF Only</option>
@@ -1353,7 +1353,7 @@
             </select>
           </div>
           <div class="flex items-center gap-1">
-            <select onchange="persistActiveGeneratorConfig()" class="gen-course-lock flex-1 text-[11px] rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-1.5 py-1 outline-none min-w-0" data-code="${course.code}">
+            <select onchange="persistActiveGeneratorConfig()" class="gen-course-lock flex-1 text-[11px] rounded-lg border border-planner-pastel dark:border-planner-lilac/40 bg-planner-paper dark:bg-planner-plum-surface px-1.5 py-1 outline-none min-w-0" data-code="${course.code}">
               ${optionsHtml}
             </select>
             ${isSas ? `
@@ -1564,7 +1564,7 @@
       const cfg = readCurrentGeneratorConfig();
       const summaryBox = document.getElementById("gen-current-summary-box");
       if (summaryBox) {
-        summaryBox.innerHTML = `<strong class="text-slate-800 dark:text-slate-100">Current Setup:</strong> ${describeGenConfig(cfg)}`;
+        summaryBox.innerHTML = `<strong class="text-planner-ink dark:text-planner-paper">Current Setup:</strong> ${describeGenConfig(cfg)}`;
       }
       renderGenDraftsList();
       document.getElementById("gen-drafts-modal").classList.remove("hidden");
@@ -1614,18 +1614,18 @@
       const listEl = document.getElementById("gen-drafts-list");
       const items = getSavedGenChoices();
       if (items.length === 0) {
-        listEl.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">No saved generator choices yet. Configure your courses &amp; filters above and click <strong>Save Choices</strong>.</div>`;
+        listEl.innerHTML = `<div class="p-4 text-center text-xs text-planner-muted dark:text-planner-dusty">No saved generator choices yet. Configure your courses &amp; filters above and click <strong>Save Choices</strong>.</div>`;
         return;
       }
       listEl.innerHTML = items.map(d => `
         <div class="p-2.5 flex items-center justify-between gap-2 text-xs">
           <div class="min-w-0">
             <div class="font-bold truncate">${d.name}</div>
-            <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${describeGenConfig(d.config)}</div>
-            <div class="text-[9px] text-slate-400">${d.savedAt}</div>
+            <div class="text-[10px] text-planner-muted dark:text-planner-dusty truncate">${describeGenConfig(d.config)}</div>
+            <div class="text-[9px] text-planner-muted dark:text-planner-dusty">${d.savedAt}</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="loadGenChoice(${d.id})" class="px-2.5 py-1 rounded-lg bg-upforest-600 text-white font-semibold text-[11px]">Apply</button>
+            <button onclick="loadGenChoice(${d.id})" class="px-2.5 py-1 rounded-lg bg-planner-deep hover:bg-planner-ink dark:bg-planner-muted dark:text-planner-plum-deep text-white font-semibold text-[11px] transition">Apply</button>
             <button onclick="deleteGenChoice(${d.id})" class="px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 font-semibold text-[11px]">Del</button>
           </div>
         </div>
@@ -1748,11 +1748,11 @@
           <span>Idle Gaps: <strong>${(m.gapMins / 60).toFixed(1)}h</strong></span>
           <span>Max Day: <strong>${(m.maxDayMins / 60).toFixed(1)}h</strong></span>
         </div>
-        <div class="flex justify-between text-[10px] text-slate-500">
+        <div class="flex justify-between text-[10px] text-planner-muted dark:text-planner-dusty">
           <span>Earliest: ${m.earliestStart < 1440 ? minsToCompact(m.earliestStart) : "—"}</span>
           <span>Latest: ${m.latestEnd > 0 ? minsToCompact(m.latestEnd) : "—"}</span>
         </div>
-        <div class="flex justify-between text-[10px] text-slate-500">
+        <div class="flex justify-between text-[10px] text-planner-muted dark:text-planner-dusty">
           <span>Longest gap: ${(m.longestGapMins / 60).toFixed(1)}h</span>
           <span>Room misses: ${m.roomMisses || 0}</span>
         </div>
@@ -1768,8 +1768,8 @@
         return `
           <button type="button" onclick="applyGeneratedSchedule(${i})" class="w-full text-left px-2 py-1 rounded-lg text-[10px] font-mono truncate transition ${
             i === idx
-              ? "bg-upmaroon-700 text-white font-bold"
-              : "bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+              ? "bg-planner-deep text-white dark:bg-planner-muted dark:text-planner-plum-deep font-bold"
+              : "bg-white dark:bg-planner-plum hover:bg-planner-lavender dark:hover:bg-planner-plum-elevated text-planner-ink dark:text-planner-paper border border-planner-pastel dark:border-planner-lilac/40"
           }">
             #${i + 1} (${(sol.metrics.gapMins / 60).toFixed(1)}h gap) — ${label}
           </button>
@@ -1847,22 +1847,22 @@
       const rows = pins.map((p, i) => {
         const m = p.metrics;
         return `
-          <tr class="border-t border-slate-100 dark:border-slate-800">
+          <tr class="border-t border-planner-lavender dark:border-planner-plum-elevated">
             <td class="py-1 pr-1 font-bold">${i + 1}</td>
             <td class="py-1 pr-1 text-right">${m.totalUnits}</td>
             <td class="py-1 pr-1 text-right">${(m.gapMins / 60).toFixed(1)}h</td>
             <td class="py-1 pr-1 text-right">${(m.maxDayMins / 60).toFixed(1)}h</td>
             <td class="py-1 pr-1 text-right">${m.daysUsed}</td>
             <td class="py-1 text-right whitespace-nowrap">
-              <button type="button" onclick="applyPinnedSchedule(${i})" class="px-1.5 py-0.5 rounded bg-upforest-600 text-white text-[9px] font-bold">Apply</button>
+              <button type="button" onclick="applyPinnedSchedule(${i})" class="px-1.5 py-0.5 rounded bg-planner-deep hover:bg-planner-ink dark:bg-planner-muted dark:text-planner-plum-deep text-white text-[9px] font-bold transition">Apply</button>
               <button type="button" onclick="unpinPinnedSchedule(${i})" class="px-1 py-0.5 rounded text-rose-600 text-[9px] font-bold">✕</button>
             </td>
           </tr>`;
       }).join("");
       box.innerHTML = `
-        <div class="text-[10px] font-bold uppercase text-slate-400">Compare pinned</div>
+        <div class="text-[10px] font-bold uppercase text-planner-muted dark:text-planner-dusty">Compare pinned</div>
         <table class="w-full text-[10px] mt-1">
-          <thead><tr class="text-slate-400"><th class="text-left font-semibold py-0.5">#</th><th class="text-right font-semibold py-0.5">Units</th><th class="text-right font-semibold py-0.5">Gap</th><th class="text-right font-semibold py-0.5">Day</th><th class="text-right font-semibold py-0.5">Days</th><th></th></tr></thead>
+          <thead><tr class="text-planner-muted dark:text-planner-dusty"><th class="text-left font-semibold py-0.5">#</th><th class="text-right font-semibold py-0.5">Units</th><th class="text-right font-semibold py-0.5">Gap</th><th class="text-right font-semibold py-0.5">Day</th><th class="text-right font-semibold py-0.5">Days</th><th></th></tr></thead>
           <tbody>${rows}</tbody>
         </table>`;
       box.classList.remove("hidden");
@@ -1932,17 +1932,17 @@
       const list = document.getElementById("drafts-list");
       const drafts = getSavedDrafts();
       if (drafts.length === 0) {
-        list.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">No saved drafts yet.</div>`;
+        list.innerHTML = `<div class="p-4 text-center text-xs text-planner-muted dark:text-planner-dusty">No saved drafts yet.</div>`;
         return;
       }
       list.innerHTML = drafts.map(d => `
         <div class="p-2.5 flex items-center justify-between gap-2 text-xs">
           <div class="min-w-0">
             <div class="font-bold truncate">${d.name}</div>
-            <div class="text-[10px] text-slate-400">${d.savedAt} · ${(d.sectionIds || []).length} classes</div>
+            <div class="text-[10px] text-planner-muted dark:text-planner-dusty">${d.savedAt} · ${(d.sectionIds || []).length} classes</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="loadDraft(${d.id})" class="px-2.5 py-1 rounded-lg bg-upforest-600 text-white font-semibold text-[11px]">Load</button>
+            <button onclick="loadDraft(${d.id})" class="px-2.5 py-1 rounded-lg bg-planner-deep hover:bg-planner-ink dark:bg-planner-muted dark:text-planner-plum-deep text-white font-semibold text-[11px] transition">Load</button>
             <button onclick="deleteDraft(${d.id})" class="px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 font-semibold text-[11px]">Del</button>
           </div>
         </div>
@@ -2130,9 +2130,9 @@
       });
 
       const palette = {
-        blue: "#2563eb", emerald: "#059669", purple: "#7c3aed", amber: "#d97706",
-        rose: "#e11d48", teal: "#0d9488", pink: "#db2777", indigo: "#4f46e5",
-        cyan: "#0891b2", slate: "#475569"
+        blue: "#5b8def", emerald: "#439a78", purple: "#704C96", amber: "#c98528",
+        rose: "#b25bb5", teal: "#2e938a", pink: "#d16496", indigo: "#6a67ce",
+        cyan: "#3a97b3", slate: "#7C5A9F"
       };
 
       items.forEach(it => {
