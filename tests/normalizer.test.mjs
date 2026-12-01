@@ -137,6 +137,17 @@ test('ROUND TRIP: normalized output equals the hardcoded COURSES_CATALOG', () =>
   assert.deepEqual(diffs, []);
 });
 
+test('toLegacyCatalog exposes per-section courseCode and units', () => {
+  const { sections } = normalizeMany(THREE(), OPTS);
+  const out = toLegacyCatalog(sections);
+  for (const course of out) {
+    for (const sec of course.sections) {
+      assert.equal(sec.courseCode, course.code);
+      assert.equal(sec.units, course.units);
+    }
+  }
+});
+
 test('presets/smon.json holds the personal choices removed from the catalog', () => {
   const p = load('../presets/smon.json');
   const refIds = new Set(legacyRef.flatMap((c) => c.sections.filter((s) => s.preferred).map((s) => s.id)));
