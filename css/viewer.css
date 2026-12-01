@@ -10,39 +10,39 @@
 
 .viewer-time {
   position: relative;
-  border-right: 1px solid rgb(226 232 240);
-  background: rgb(248 250 252 / 0.7);
+  border-right: 1px solid var(--planner-grid-hour);
+  background: rgba(237, 228, 248, 0.45);
 }
 
 .dark .viewer-time {
-  border-right-color: rgb(30 41 59);
-  background: rgb(15 23 42 / 0.7);
+  border-right-color: var(--planner-grid-hour);
+  background: rgba(58, 46, 75, 0.55);
 }
 
 .viewer-day {
   position: relative;
-  border-left: 1px solid rgb(226 232 240);
+  border-left: 1px solid var(--planner-grid-hour);
   min-width: 0;
 }
 
 .dark .viewer-day {
-  border-left-color: rgb(30 41 59);
+  border-left-color: var(--planner-grid-hour);
 }
 
 .viewer-slot {
-  border-top: 1px dashed rgb(241 245 249);
+  border-top: 1px dashed var(--planner-grid-half);
 }
 
 .viewer-slot.hour {
-  border-top: 1px solid rgb(226 232 240);
+  border-top: 1px solid var(--planner-grid-hour);
 }
 
 .dark .viewer-slot {
-  border-top-color: rgb(30 41 59 / 0.5);
+  border-top-color: var(--planner-grid-half);
 }
 
 .dark .viewer-slot.hour {
-  border-top-color: rgb(30 41 59);
+  border-top-color: var(--planner-grid-hour);
 }
 
 .viewer-overlay {
@@ -59,23 +59,28 @@
   justify-content: space-between;
   padding: 4px 8px;
   border: 1px solid;
-  border-radius: 12px;
+  border-left-width: 3.5px;
+  border-radius: 10px;
   overflow: hidden;
-  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  box-shadow: 0 1px 2px 0 rgb(73 52 95 / 0.06);
   pointer-events: auto;
   cursor: pointer;
   text-align: left;
-  transition: filter 120ms ease, box-shadow 120ms ease;
+  transition: filter 120ms ease, box-shadow 120ms ease, transform 120ms ease;
 }
 
 .viewer-card:hover {
-  filter: brightness(0.98);
-  box-shadow: 0 2px 8px rgb(15 23 42 / 0.12);
+  filter: brightness(0.985);
+  box-shadow: 0 3px 10px rgb(73 52 95 / 0.14);
 }
 
 .viewer-card:focus-visible {
-  outline: 2px solid rgb(123 17 19);
+  outline: 2px solid #704C96;
   outline-offset: 1px;
+}
+
+.dark .viewer-card:focus-visible {
+  outline-color: #B99AD9;
 }
 
 .viewer-card-head {
@@ -108,29 +113,30 @@
 }
 
 .viewer-card-faculty {
-  font-size: 8px;
-  line-height: 1.1;
+  font-size: 8.5px;
+  line-height: 1.15;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  opacity: 0.7;
+  opacity: 0.78;
 }
 
 .viewer-card-conflict {
-  box-shadow: 0 0 0 2px rgb(239 68 68);
+  border-color: rgb(225 29 72) !important;
+  box-shadow: 0 0 0 2px rgb(225 29 72 / 0.7);
 }
 
 .viewer-card-flag {
   position: absolute;
-  top: 1px;
-  right: 1px;
+  top: 2px;
+  right: 2px;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 11px;
-  height: 11px;
+  width: 12px;
+  height: 12px;
   border-radius: 999px;
-  background: rgb(220 38 38);
+  background: rgb(225 29 72);
   color: #fff;
   font-size: 8px;
   font-weight: 800;
@@ -144,34 +150,12 @@
 @media (max-width: 639px) {
   .viewer-day-headers,
   .viewer-grid {
-    grid-template-columns: 34px repeat(6, minmax(0, 1fr));
-  }
-
-  .viewer-day-header {
-    padding: 6px 1px;
-    font-size: 9px;
-    letter-spacing: -0.01em;
+    grid-template-columns: 52px repeat(6, minmax(0, 1fr));
   }
 
   .viewer-time-cell.viewer-time-cell {
-    padding: 3px 2px 0;
-    font-size: 8px;
-  }
-
-  .viewer-card {
-    padding: 2px 3px;
-    border-radius: 7px;
-  }
-
-  .viewer-card-code {
-    font-size: 9.5px;
-    line-height: 1.05;
-    white-space: normal;
-  }
-
-  .viewer-card-details,
-  .viewer-card-faculty {
-    display: none;
+    padding: 3px 4px 0;
+    font-size: 9px;
   }
 }
 
@@ -179,7 +163,8 @@
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgb(15 23 42 / 0.55);
+  background: rgb(48 38 61 / 0.52);
+  backdrop-filter: blur(2px);
 }
 
 .detail-sheet {
@@ -191,13 +176,16 @@
   max-height: 82vh;
   overflow-y: auto;
   border-radius: 20px 20px 0 0;
-  background: #fff;
-  box-shadow: 0 -12px 40px rgb(15 23 42 / 0.25);
+  border: 1px solid var(--planner-pastel);
+  background: var(--planner-surface);
+  color: var(--planner-ink);
+  box-shadow: 0 -12px 40px rgb(48 38 61 / 0.22);
 }
 
 .dark .detail-sheet {
-  background: rgb(15 23 42);
-  color: rgb(248 250 252);
+  background: #30263D;
+  border-color: #6D568C;
+  color: #F2EAF9;
 }
 
 @media (min-width: 640px) {
