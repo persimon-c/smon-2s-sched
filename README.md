@@ -9,16 +9,16 @@
 
 </div>
 
-> 🌷 **note** — this isn't my actual schedule! it's a little playground for viewing possible combinations under some custom constraints.
+> 🌷 this isn't my actual schedule! it's a little playground for viewing possible combinations under some custom constraints.
 >
-> 🎀 **note 2** — mostly for personal use :3, so it only includes the courses i'm planning to take.
+> 🎀 mostly for personal use :3, so it only includes the courses i'm planning to take. you can import ur own AMIS json, butttt may or may not work :3
 
 ---
 
 ### ✨ できること · what it does
 
-- 👀 **view** — weekly timetable with unit + hour stats
-- 🛠️ **build** — drag courses and generate conflict-free schedules
-- 🔗 **share** — link it, download a PNG, or export an .ics for your calendar
+- 👀 **view**: weekly timetable with unit + hour stats
+- 🛠️ **build**: drag courses and generate conflict-free schedules
+- 🔗 **share**: link it, download a PNG, or export an .ics for your calendar
 
 <p align="center"><sub>made with 💜 · さくら · がんばって! 🌸</sub></p>
