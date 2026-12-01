@@ -1,20 +1,20 @@
 {
   "schema": 1,
-  "title": "My 2nd Sem Schedule",
+  "title": "smon's 2nd sem sched",
   "termId": 1262,
-  "updatedAt": "2026-11-30T19:45:00+08:00",
+  "updatedAt": "2026-12-01T09:19:45+08:00",
   "sourceDraftId": null,
   "sectionIds": [
     "CMSC128-T",
-    "CMSC128-T-3L",
+    "CMSC128-T-2L",
     "CMSC137-B",
-    "CMSC137-B-1L",
+    "CMSC137-B-3L",
     "CMSC142-ST",
     "CMSC142-ST-4L",
     "CMSC180-CD",
     "CMSC180-CD-3L",
-    "SAS1-E1",
-    "JAP10-U"
+    "SAS1-V2",
+    "JAP10-E"
   ],
   "customBlocks": []
 }
