@@ -50,6 +50,7 @@
     const STORAGE_KEY_GEN_CONFIG = "uplb_gen_active_config_v1";
     const STORAGE_KEY_GEN_DRAFTS = "uplb_saved_gen_choices_v1";
     const STORAGE_KEY_IMPORTED_CATALOG = "smon1262:imported-catalog";
+    const STORAGE_KEY_HELP_DISMISSED = "smon1262:builder-help-dismissed";
 
     let NORMALIZER = null;
     let IMPORTED_CATALOG = null;
@@ -161,7 +162,7 @@
       }, 2800);
     }
 
-    const MODAL_IDS = ["custom-modal", "drafts-modal", "gen-drafts-modal", "import-modal"];
+    const MODAL_IDS = ["custom-modal", "drafts-modal", "gen-drafts-modal", "import-modal", "help-modal"];
     const modalRestoreFocus = new Map();
 
     function modalFocusable(modal) {
@@ -174,6 +175,7 @@
       else if (id === "drafts-modal") closeDraftsModal();
       else if (id === "gen-drafts-modal") closeGenDraftsModal();
       else if (id === "import-modal") closeImportModal();
+      else if (id === "help-modal") closeHelpModal();
     }
 
     function initModalA11y() {
@@ -272,6 +274,36 @@
 
     function closeImportModal() {
       document.getElementById("import-modal").classList.add("hidden");
+    }
+
+    /*************************************************************************
+     * 3c. BUILDER INSTRUCTIONS MODAL
+     *************************************************************************/
+    function openHelpModal() {
+      const modal = document.getElementById("help-modal");
+      if (!modal) return;
+      const skip = document.getElementById("help-dont-show");
+      if (skip) {
+        try { skip.checked = localStorage.getItem(STORAGE_KEY_HELP_DISMISSED) === "1"; } catch {}
+      }
+      modal.classList.remove("hidden");
+    }
+
+    function closeHelpModal() {
+      const modal = document.getElementById("help-modal");
+      if (!modal) return;
+      const skip = document.getElementById("help-dont-show");
+      try {
+        if (skip && skip.checked) localStorage.setItem(STORAGE_KEY_HELP_DISMISSED, "1");
+        else localStorage.removeItem(STORAGE_KEY_HELP_DISMISSED);
+      } catch {}
+      modal.classList.add("hidden");
+    }
+
+    function openHelpOnFirstVisit() {
+      let dismissed = false;
+      try { dismissed = localStorage.getItem(STORAGE_KEY_HELP_DISMISSED) === "1"; } catch {}
+      if (!dismissed) openHelpModal();
     }
 
     async function handleImportFiles(event) {
@@ -498,6 +530,7 @@
 
       buildGridSkeleton();
       initModalA11y();
+      openHelpOnFirstVisit();
       populateTimeSelects();
       populateSasProfSelect(document.getElementById("palette-sas-prof"), "All SAS 1 Profs");
       renderSubjectFilterPills();

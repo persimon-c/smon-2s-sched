@@ -91,6 +91,10 @@
           </button>
         </div>
 
+        <button onclick="openHelpModal()" id="help-btn" type="button" class="p-1.5 rounded-xl border border-planner-pastel bg-white dark:bg-planner-plum-surface dark:border-planner-lilac/40 hover:bg-planner-lavender/70 dark:hover:bg-planner-plum-elevated text-planner-deep dark:text-planner-pastel transition" aria-label="Builder instructions" title="How to build your schedule">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 9a2.25 2.25 0 1 1 3.5 1.87c-.72.48-1.25.98-1.25 1.88m.04 3h.01"/></svg>
+        </button>
+
         <button onclick="toggleDarkMode()" id="theme-toggle" class="p-1.5 rounded-xl border border-planner-pastel bg-white dark:bg-planner-plum-surface dark:border-planner-lilac/40 hover:bg-planner-lavender/70 dark:hover:bg-planner-plum-elevated text-planner-deep dark:text-planner-pastel transition" aria-label="Toggle Dark Mode">
           <svg id="sun-icon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
           <svg id="moon-icon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
@@ -506,6 +510,66 @@
       </div>
     </section>
   </main>
+
+  <!-- Modal: Builder Instructions -->
+  <div id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-modal-title" class="fixed inset-0 z-50 hidden bg-planner-plum-deep/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-planner-plum rounded-2xl border border-planner-pastel dark:border-planner-lilac/40 max-w-lg w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 id="help-modal-title" class="text-base font-bold text-planner-ink dark:text-planner-paper">How to build your schedule</h3>
+          <p class="text-[11px] text-planner-ink/65 dark:text-planner-dusty">A quick tour of the builder — reopen it anytime with the ? button in the header.</p>
+        </div>
+        <button type="button" onclick="closeHelpModal()" class="p-1 rounded-lg text-planner-muted hover:text-planner-ink dark:hover:text-white" aria-label="Close instructions">✕</button>
+      </div>
+
+      <ol class="space-y-3 text-xs text-planner-ink dark:text-planner-paper">
+        <li class="flex items-start gap-2.5">
+          <span class="mt-0.5 w-6 h-6 shrink-0 rounded-full bg-planner-lavender text-planner-deep dark:bg-planner-plum-surface dark:text-planner-pastel text-[10px] font-extrabold flex items-center justify-center">1</span>
+          <div>
+            <p class="font-bold">Load your courses</p>
+            <p class="text-[11px] text-planner-ink/65 dark:text-planner-dusty">Open <b>Import JSON</b> to add AMIS class files, or keep using the built-in Term 1262 catalog.</p>
+          </div>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="mt-0.5 w-6 h-6 shrink-0 rounded-full bg-planner-lavender text-planner-deep dark:bg-planner-plum-surface dark:text-planner-pastel text-[10px] font-extrabold flex items-center justify-center">2</span>
+          <div>
+            <p class="font-bold">Pick sections manually</p>
+            <p class="text-[11px] text-planner-ink/65 dark:text-planner-dusty">On the <b>Course Palette</b> tab, filter by course and drag a class card onto the weekly timetable. Click an empty slot to add a custom block.</p>
+          </div>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="mt-0.5 w-6 h-6 shrink-0 rounded-full bg-planner-lavender text-planner-deep dark:bg-planner-plum-surface dark:text-planner-pastel text-[10px] font-extrabold flex items-center justify-center">3</span>
+          <div>
+            <p class="font-bold">Or let it generate</p>
+            <p class="text-[11px] text-planner-ink/65 dark:text-planner-dusty">In <b>Auto Generator</b>, tick your target courses, set section locks and filters, then press <b>Generate Schedules</b>.</p>
+          </div>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="mt-0.5 w-6 h-6 shrink-0 rounded-full bg-planner-lavender text-planner-deep dark:bg-planner-plum-surface dark:text-planner-pastel text-[10px] font-extrabold flex items-center justify-center">4</span>
+          <div>
+            <p class="font-bold">Review and refine</p>
+            <p class="text-[11px] text-planner-ink/65 dark:text-planner-dusty">Conflicts appear in the red banner. Check units, hours, and enlisted classes in <b>Enlisted Summary &amp; Export</b>.</p>
+          </div>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="mt-0.5 w-6 h-6 shrink-0 rounded-full bg-planner-lavender text-planner-deep dark:bg-planner-plum-surface dark:text-planner-pastel text-[10px] font-extrabold flex items-center justify-center">5</span>
+          <div>
+            <p class="font-bold">Save and share</p>
+            <p class="text-[11px] text-planner-ink/65 dark:text-planner-dusty">Save a draft, copy a share link, print, or export .ICS / .CSV / .JSON / .PNG. Everything stays in your browser.</p>
+          </div>
+        </li>
+      </ol>
+
+      <label class="flex items-center gap-2 text-[11px] text-planner-ink/65 dark:text-planner-dusty cursor-pointer select-none">
+        <input id="help-dont-show" type="checkbox" class="rounded border-planner-lilac text-planner-deep focus:ring-planner-muted" />
+        <span>Don't show this on startup</span>
+      </label>
+
+      <div class="flex justify-end">
+        <button type="button" onclick="closeHelpModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-planner-deep hover:bg-planner-ink dark:bg-planner-muted dark:text-planner-plum-deep text-white shadow-xs transition">Got it</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal: Add Custom Block / Personal Event -->
   <div id="custom-modal" role="dialog" aria-modal="true" aria-labelledby="custom-modal-title" class="fixed inset-0 z-50 hidden bg-planner-plum-deep/60 backdrop-blur-xs flex items-center justify-center p-4">
