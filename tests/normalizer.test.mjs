@@ -4,8 +4,9 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import {
-  normalizeMany, normalizeAmis, toLegacyCatalog, toCatalogFile, diffCatalogs,
+  normalizeMany, normalizeAmis, toLegacyCatalog, toCatalogFile, diffCatalogs, catalogStatus,
   parseDays, parseTime, parseTimeRange, parseMeetings, extractFacultyNames, scanForLeaks,
+  normalizeFacultyName, facultyMatchKey,
 } from '../js/normalizer/index.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -67,6 +68,13 @@ test('extractFacultyNames: stringified AMIS blob, plain strings, TBA, dedupe, no
   assert.deepEqual(scanForLeaks(extractFacultyNames([blob])), []);
 });
 
+test('normalizeFacultyName / facultyMatchKey: canonical display and initials-safe keys', () => {
+  assert.equal(normalizeFacultyName('  dela   cruz ,  juan  '), 'DELA CRUZ, JUAN');
+  assert.equal(facultyMatchKey('ALAGAD, KRISTINE R.'), 'ALAGAD|KRISTINE');
+  assert.equal(facultyMatchKey('ALAGAD, KRISTINE RELOVA'), 'ALAGAD|KRISTINE');
+  assert.equal(facultyMatchKey('TBA'), '');
+});
+
 // ---------- shape detection on the three real exports ----------
 test('detects all three AMIS shapes', () => {
   const { report } = normalizeMany(THREE(), OPTS);
@@ -99,6 +107,32 @@ test('SAS1 has no units in the export: warns, then fills from unitsByCode', () =
   const filled = normalizeMany(THREE(), OPTS);
   assert.ok(!filled.report.issues.some((i) => i.code === 'MISSING_UNITS'));
   assert.equal(filled.sections.find((s) => s.code === 'SAS 1').units, 3);
+});
+
+test('catalogStatus: reports stale capacity, meetings, and faculty coverage', () => {
+  const { sections, report } = normalizeMany(THREE(), OPTS);
+  assert.equal(report.catalogStatus.capacity.known, sections.length);
+  assert.equal(report.catalogStatus.capacity.positive, 0);
+  assert.equal(report.catalogStatus.capacity.stale, true);
+  assert.equal(report.catalogStatus.meetings.total, report.totals.meetings);
+  assert.ok(report.catalogStatus.faculty.sections > 0);
+  assert.equal(catalogStatus(sections).capacity.trustworthy, false);
+});
+
+test('toLegacyCatalog exposes capacity, consent, canonical faculty, and meetings', () => {
+  const { sections } = normalizeMany(THREE(), OPTS);
+  const out = toLegacyCatalog(sections);
+  const cmsc = out.find((course) => course.code === 'CMSC 128').sections[0];
+  assert.equal(cmsc.consent, 'N');
+  assert.equal(cmsc.slotsActive, 0);
+  assert.equal(cmsc.slotsMax, 100);
+  assert.deepEqual(cmsc.meetings, [{ days: ['W', 'F'], start: 420, end: 480 }]);
+  assert.deepEqual(cmsc.extraMeetings, undefined);
+
+  const sas = out.find((course) => course.code === 'SAS 1').sections[0];
+  assert.ok(sas.facultyList.length > 0);
+  assert.equal(sas.faculty, sas.facultyList.join(' / '));
+  assert.ok(sas.meetings.every((meeting) => meeting.days.length > 0));
 });
 
 // ---------- round trip against the planner's hardcoded catalog ----------
@@ -220,6 +254,18 @@ test('manual mapping overrides detection', () => {
   assert.equal(report.files[0].adapter, 'manual');
   assert.equal(sections[0].id, 'PHYS1-Z');
   assert.deepEqual(sections[0].meetings, [{ days: ['W', 'F'], start: 900, end: 990 }]);
+});
+
+test('duplicate meeting blocks are removed and reported', () => {
+  const json = { out: [{
+    code: 'DUP 1', section: 'A', type: 'LEC',
+    dates: ['M 07:00 AM-08:00 AM', 'M 07:00 AM-08:00 AM'], room: 'R1', max: 30,
+  }] };
+  const { sections, report } = normalizeAmis(json);
+  assert.equal(sections[0].meetings.length, 1);
+  assert.equal(report.totals.duplicateMeetingSections, 1);
+  assert.equal(report.catalogStatus.meetings.duplicate, 1);
+  assert.ok(report.issues.some((issue) => issue.code === 'DUPLICATE_MEETING'));
 });
 
 test('TBA schedule is kept, warned, and left off the grid', () => {

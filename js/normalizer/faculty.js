@@ -2,6 +2,26 @@
 
 const NONE_RE = /^(tba|tbd|n\/?a|none|-+)$/i;
 
+/** Canonical display text: uppercase, single spaces, no space before commas. */
+export function normalizeFacultyName(value) {
+  const text = String(value ?? '').replace(/\s+/g, ' ').trim();
+  if (!text) return '';
+  return text.toUpperCase().replace(/\s*,\s*/g, ', ');
+}
+
+/**
+ * Match key that survives "LAST, FIRST M." vs "LAST, FIRST MIDDLE" differences.
+ * "ALAGAD, KRISTINE R." and "ALAGAD, KRISTINE RELOVA" -> "ALAGAD|KRISTINE".
+ */
+export function facultyMatchKey(value) {
+  const display = normalizeFacultyName(value);
+  if (!display || NONE_RE.test(display)) return '';
+  const name = display.replace(/\./g, '');
+  const [last, rest = ''] = name.split(',');
+  const first = rest.trim().split(/\s+/)[0] || '';
+  return `${last.trim()}|${first}`;
+}
+
 /**
  * value may be: [] | ["{\"id\":..., \"faculty\":{\"user\":{...}}}"] (stringified JSON, as in SAS1) |
  * [{...}] | "DELA CRUZ, JUAN" | { first_name, last_name } ...
@@ -19,7 +39,8 @@ export function extractFacultyNames(value, { style = 'initial' } = {}) {
         try { visit(JSON.parse(t)); return; } catch { /* not JSON: treat as plain text */ }
       }
       if (NONE_RE.test(t)) return;
-      out.push(t.replace(/\s+/g, ' '));
+      const name = normalizeFacultyName(t);
+      if (name) out.push(name);
       return;
     }
     if (typeof item === 'object') {
@@ -35,9 +56,9 @@ export function extractFacultyNames(value, { style = 'initial' } = {}) {
 function nameFromObject(o, style, depth) {
   if (!o || typeof o !== 'object' || depth > 5) return null;
   if (o.first_name || o.last_name) return formatName(o, style);
-  if (typeof o.formatted_name === 'string' && o.formatted_name.trim()) return o.formatted_name.trim();
+  if (typeof o.formatted_name === 'string' && o.formatted_name.trim()) return normalizeFacultyName(o.formatted_name);
   for (const k of ['name', 'full_name', 'fullName', 'faculty_name', 'instructor']) {
-    if (typeof o[k] === 'string' && o[k].trim()) return o[k].trim();
+    if (typeof o[k] === 'string' && o[k].trim()) return normalizeFacultyName(o[k]);
   }
   for (const v of Object.values(o)) {
     if (v && typeof v === 'object') {
@@ -54,5 +75,5 @@ function formatName(o, style) {
   const mid = String(o.middle_name || '').trim();
   const midPart = !mid ? '' : style === 'full' ? ` ${mid}` : ` ${mid[0].toUpperCase()}.`;
   const given = `${first}${midPart}`.trim();
-  return last ? `${last}, ${given}` : given;
+  return normalizeFacultyName(last ? `${last}, ${given}` : given);
 }

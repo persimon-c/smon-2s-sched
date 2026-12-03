@@ -1,9 +1,11 @@
+import { facultyMatchKey } from '../normalizer/faculty.js';
+
 export const DAYS = ['M', 'T', 'W', 'Th', 'F', 'S'];
 
 const DAY_ALIASES = new Set(DAYS);
 const LUNCH_START = 12 * 60;
 const LUNCH_END = 13 * 60;
-const DEFAULT_WEIGHTS = { gap: 1, maxDay: 1, days: 0.5, startEnd: 0.3, room: 0.5 };
+const DEFAULT_WEIGHTS = { gap: 1, maxDay: 1, days: 0.5, startEnd: 0.3, room: 0.5, faculty: 0.5 };
 
 export function matchesDayFilter(days, filterVal) {
   if (!filterVal || filterVal === 'ALL' || filterVal === 'ANY') return true;
@@ -14,11 +16,28 @@ export function matchesDayFilter(days, filterVal) {
   return true;
 }
 
+function sectionMeetings(section) {
+  if (Array.isArray(section?.meetings) && section.meetings.length) return section.meetings;
+  const meetings = [{ days: section?.days || [], start: section?.start, end: section?.end }];
+  if (Array.isArray(section?.extraMeetings)) meetings.push(...section.extraMeetings);
+  return meetings;
+}
+
+export function sectionMatchesDayFilter(section, filterVal) {
+  if (!filterVal || filterVal === 'ALL' || filterVal === 'ANY') return true;
+  return sectionMeetings(section).every((meeting) => matchesDayFilter(meeting.days || [], filterVal));
+}
+
 export function blocksOverlap(listA, listB) {
   for (const a of listA) {
-    for (const b of listB) {
-      if (a.start < b.end && b.start < a.end && a.days.some((day) => b.days.includes(day))) {
-        return true;
+    for (const meetingA of sectionMeetings(a)) {
+      for (const b of listB) {
+        for (const meetingB of sectionMeetings(b)) {
+          if (meetingA.start < meetingB.end && meetingB.start < meetingA.end
+            && meetingA.days.some((day) => meetingB.days.includes(day))) {
+            return true;
+          }
+        }
       }
     }
   }
@@ -36,10 +55,88 @@ function asTokenList(value) {
   return raw.map((token) => String(token).trim().toLowerCase()).filter(Boolean);
 }
 
+function asNameList(value) {
+  if (Array.isArray(value)) return value.map((name) => String(name).trim()).filter(Boolean);
+  const single = String(value ?? '').trim();
+  return single ? [single] : [];
+}
+
 function roomMatches(room, tokens) {
   if (!tokens.length) return false;
   const haystack = String(room || '').toLowerCase();
   return tokens.some((token) => haystack.includes(token));
+}
+
+function readSlots(section) {
+  let max = asNumber(section?.slotsMax);
+  let active = asNumber(section?.slotsActive);
+  if (max === null || active === null) {
+    const match = String(section?.slots ?? '').match(/^\s*(-?\d+)\s*\/\s*(-?\d+)\s*$/);
+    if (match) {
+      active = asNumber(match[1]);
+      max = asNumber(match[2]);
+    }
+  }
+  return { max, active };
+}
+
+export function isFullSection(section) {
+  const { max, active } = readSlots(section);
+  return max !== null && max > 0 && active !== null && active >= max;
+}
+
+function isConsentRestricted(section, course) {
+  const consent = String(section?.consent ?? course?.consent ?? 'N').trim().toUpperCase();
+  return consent === 'D' || consent === 'I';
+}
+
+function capacitySummary(sections) {
+  let known = 0;
+  let missing = 0;
+  let zero = 0;
+  let positive = 0;
+  let full = 0;
+  for (const section of sections || []) {
+    const { max, active } = readSlots(section);
+    if (max === null || active === null) { missing += 1; continue; }
+    known += 1;
+    if (active > 0) positive += 1;
+    else zero += 1;
+    if (max > 0 && active >= max) full += 1;
+  }
+  return { known, missing, zero, positive, full, stale: known > 0 && positive === 0 };
+}
+
+function sectionFacultyNames(section) {
+  if (Array.isArray(section?.facultyList) && section.facultyList.length) return section.facultyList;
+  if (Array.isArray(section?.faculty)) return section.faculty;
+  const text = String(section?.faculty ?? '').trim();
+  if (!text || /^tba$/i.test(text)) return [];
+  return text.split(' / ').map((name) => name.trim()).filter(Boolean);
+}
+
+function facultyMatches(section, tokens) {
+  const names = sectionFacultyNames(section);
+  if (!names.length) return false;
+  const keys = new Set(names.map((name) => facultyMatchKey(name)).filter(Boolean));
+  return asNameList(tokens).some((token) => keys.has(facultyMatchKey(token)));
+}
+
+function facultyPrefMisses(sections, config) {
+  const byCode = new Map();
+  for (const section of sections) {
+    const code = section.courseCode || section.code;
+    if (!byCode.has(code)) byCode.set(code, []);
+    byCode.get(code).push(section);
+  }
+  let misses = 0;
+  for (const [code, courseSections] of byCode) {
+    const prefer = asNameList(config?.facultyRules?.[code]?.prefer);
+    if (!prefer.length) continue;
+    const withFaculty = courseSections.filter((section) => sectionFacultyNames(section).length);
+    if (withFaculty.length && !withFaculty.some((section) => facultyMatches(section, prefer))) misses += 1;
+  }
+  return misses;
 }
 
 function sectionUnits(section) {
@@ -70,9 +167,14 @@ export function evaluateSchedule(sections, config = {}) {
   let daysUsed = 0;
   const busyDays = new Set();
   const totalUnits = totalCourseUnits(sections);
+  const blocks = sections.flatMap((section) => sectionMeetings(section).map((meeting) => ({
+    days: meeting.days || [],
+    start: meeting.start,
+    end: meeting.end,
+  })));
 
   for (const day of DAYS) {
-    const dayBlocks = sections.filter((section) => section.days.includes(day)).sort((a, b) => a.start - b.start);
+    const dayBlocks = blocks.filter((block) => block.days.includes(day)).sort((a, b) => a.start - b.start);
     if (dayBlocks.length === 0) continue;
     daysUsed += 1;
     busyDays.add(day);
@@ -112,6 +214,7 @@ export function evaluateSchedule(sections, config = {}) {
     busyDays: [...busyDays],
     totalUnits,
     roomMisses,
+    facultyPrefMisses: facultyPrefMisses(sections, config),
   };
 }
 
@@ -152,23 +255,32 @@ function overlapsLunch(section) {
 }
 
 function applyGlobalFilters(bundle, code, config) {
-  if (config.no7am && bundle.some((section) => section.start < 8 * 60)) return false;
-  if (config.no4to7pm && bundle.some((section) => section.start < 19 * 60 && section.end > 16 * 60)) return false;
-  if (config.earlyFriday && bundle.some((section) => section.days.includes('F') && section.end > 16 * 60)) return false;
+  const meetings = bundle.flatMap((section) => sectionMeetings(section));
+  if (config.no7am && meetings.some((meeting) => meeting.start < 8 * 60)) return false;
+  if (config.no4to7pm && meetings.some((meeting) => meeting.start < 19 * 60 && meeting.end > 16 * 60)) return false;
+  if (config.earlyFriday && meetings.some((meeting) => meeting.days.includes('F') && meeting.end > 16 * 60)) return false;
 
   const earliestStart = asNumber(config.earliestStart);
-  if (earliestStart !== null && bundle.some((section) => section.start < earliestStart)) return false;
+  if (earliestStart !== null && meetings.some((meeting) => meeting.start < earliestStart)) return false;
   const latestEnd = asNumber(config.latestEnd);
-  if (latestEnd !== null && bundle.some((section) => section.end > latestEnd)) return false;
-  if (config.lunchBlock && bundle.some(overlapsLunch)) return false;
+  if (latestEnd !== null && meetings.some((meeting) => meeting.end > latestEnd)) return false;
+  if (config.lunchBlock && meetings.some(overlapsLunch)) return false;
 
   const excludedRooms = asTokenList(config.excludeRooms);
   if (excludedRooms.length && bundle.some((section) => roomMatches(section.room, excludedRooms))) return false;
 
+  const rules = config.facultyRules?.[code];
+  if (rules) {
+    const exclude = asNameList(rules.exclude);
+    if (exclude.length && bundle.some((section) => facultyMatches(section, exclude))) return false;
+    const preferOnly = asNameList(rules.prefer);
+    if (rules.preferOnly && preferOnly.length && bundle.some((section) => !facultyMatches(section, preferOnly))) return false;
+  }
+
   if (code === 'SAS 1') {
     if (config.sasProf === 'PREFERRED' && bundle.some((section) => !section.preferred)) return false;
     if (config.sasProf && config.sasProf !== 'ALL' && config.sasProf !== 'PREFERRED'
-      && bundle.some((section) => section.faculty !== config.sasProf)) return false;
+      && bundle.some((section) => !facultyMatches(section, [config.sasProf]))) return false;
   }
   if (config.fixedBlocks && config.fixedBlocks.length && blocksOverlap(bundle, config.fixedBlocks)) return false;
   return true;
@@ -217,9 +329,12 @@ export function buildCoursePools(courses, config) {
 
     const afterDay = dayFilter === 'ANY'
       ? rawBundles
-      : rawBundles.filter((bundle) => bundle.every((section) => matchesDayFilter(section.days, dayFilter)));
+      : rawBundles.filter((bundle) => bundle.every((section) => sectionMatchesDayFilter(section, dayFilter)));
     const afterLock = applyLock(afterDay, lock);
-    const bundles = afterLock.filter((bundle) => applyGlobalFilters(bundle, code, config));
+    const afterCapacity = afterLock.filter((bundle) => !bundle.some(isFullSection));
+    const afterConsent = afterCapacity.filter((bundle) => config.allowConsent
+      || !bundle.some((section) => isConsentRestricted(section, course)));
+    const bundles = afterConsent.filter((bundle) => applyGlobalFilters(bundle, code, config));
 
     if (orphanLabs.length) {
       warnings.push(`${code}: ${orphanLabs.length} lab section(s) have no matching lecture parent.`);
@@ -229,7 +344,9 @@ export function buildCoursePools(courses, config) {
       if (rawBundles.length === 0) detail.push('no lecture/lab bundles');
       if (rawBundles.length && afterDay.length === 0) detail.push(`day filter ${dayFilter}`);
       if (afterDay.length && afterLock.length === 0) detail.push(`section lock ${lock}`);
-      if (afterLock.length && bundles.length === 0) detail.push('global time/room filters');
+      if (afterLock.length && afterCapacity.length < afterLock.length) detail.push('full sections');
+      if (afterCapacity.length && afterConsent.length < afterCapacity.length) detail.push('consent-required sections');
+      if (afterConsent.length && bundles.length === 0) detail.push('global time/room/faculty filters');
       errors.push(`No valid sections match the constraints for ${code}${detail.length ? ` (${detail.join(', ')})` : ''}.`);
     }
 
@@ -238,6 +355,8 @@ export function buildCoursePools(courses, config) {
       total: rawBundles.length,
       afterDay: afterDay.length,
       afterLock: afterLock.length,
+      afterCapacity: afterCapacity.length,
+      afterConsent: afterConsent.length,
       afterGlobal: bundles.length,
       dayFilter,
       lock,
@@ -246,7 +365,16 @@ export function buildCoursePools(courses, config) {
     pools.push(bundles);
   }
 
-  return { pools, errors, warnings, diagnostics };
+  const checkedSections = checkedCodes
+    .map((code) => courses.find((entry) => entry.code === code))
+    .filter(Boolean)
+    .flatMap((course) => course.sections || []);
+  const capacity = capacitySummary(checkedSections);
+  if (capacity.stale) {
+    warnings.push('Capacity counts are unavailable for the selected courses (active = 0 everywhere); full sections cannot be detected until fresh AMIS data is imported.');
+  }
+
+  return { pools, errors, warnings, diagnostics, capacity };
 }
 
 function resolvedWeights(config = {}) {
@@ -257,6 +385,7 @@ function resolvedWeights(config = {}) {
     days: asNumber(weights.days) ?? DEFAULT_WEIGHTS.days,
     startEnd: asNumber(weights.startEnd) ?? DEFAULT_WEIGHTS.startEnd,
     room: asNumber(weights.room) ?? DEFAULT_WEIGHTS.room,
+    faculty: asNumber(weights.faculty) ?? DEFAULT_WEIGHTS.faculty,
   };
 }
 
@@ -268,7 +397,8 @@ export function scoreSolution(metrics, config = {}) {
     + (metrics.maxDayMins / 60) * weights.maxDay
     + metrics.daysUsed * weights.days
     + (startPenalty + endPenalty) * weights.startEnd
-    + (metrics.roomMisses || 0) * weights.room;
+    + (metrics.roomMisses || 0) * weights.room
+    + (metrics.facultyPrefMisses || 0) * weights.faculty;
 }
 
 function stableKey(solution) {
@@ -285,7 +415,10 @@ export function compareSolutions(a, b, sortBy = 'min-max-day', config = {}) {
   else if (sortBy === 'early-end') result = ma.latestEnd - mb.latestEnd || ma.gapMins - mb.gapMins;
   else if (sortBy === 'balanced') result = (ma.gapMins * 1.2 + ma.maxDayMins) - (mb.gapMins * 1.2 + mb.maxDayMins);
   else result = scoreSolution(ma, config) - scoreSolution(mb, config);
+  const facultyResult = (ma.facultyPrefMisses || 0) - (mb.facultyPrefMisses || 0);
+  if (sortBy !== 'custom' && facultyResult !== 0) return facultyResult;
   if (result !== 0) return result;
+  if (facultyResult !== 0) return facultyResult;
   return stableKey(a).localeCompare(stableKey(b));
 }
 
@@ -309,6 +442,33 @@ export function paretoFrontier(solutions) {
 export function sortSolutions(solutions, sortBy = 'min-max-day', config = {}) {
   const pool = sortBy === 'pareto' ? paretoFrontier(solutions) : solutions;
   return [...pool].sort((a, b) => compareSolutions(a, b, sortBy, config));
+}
+
+export function lecSignature(solution) {
+  const sections = solution?.sections || [];
+  const lectures = sections.filter((section) => section.type === 'LEC');
+  const chosen = lectures.length ? lectures : sections;
+  return chosen.map((section) => section.id).sort().join('|');
+}
+
+/**
+ * Walk the already-sorted list and keep at most `maxPerSignature` variants per
+ * LEC set. Nothing is mutated; this only decides what the result browser shows.
+ */
+export function selectDiverseSolutions(solutions, limit, maxPerSignature = 3) {
+  const cap = Math.max(1, Math.floor(asNumber(maxPerSignature) ?? 3));
+  const max = Math.max(0, Math.floor(asNumber(limit) ?? solutions.length));
+  const counts = new Map();
+  const selected = [];
+  for (const solution of solutions) {
+    if (selected.length >= max) break;
+    const signature = lecSignature(solution);
+    const count = counts.get(signature) || 0;
+    if (count >= cap) continue;
+    counts.set(signature, count + 1);
+    selected.push(solution);
+  }
+  return selected;
 }
 
 function createTopK(max, compare) {
@@ -368,18 +528,23 @@ function createTopK(max, compare) {
 
 export function generateSchedules(courses, config, { maxSolutions = 2500, maxNodes = 400000 } = {}) {
   if (!config.checkedCodes || config.checkedCodes.length === 0) {
-    return { solutions: [], errors: ['Select at least one course to generate schedules.'], warnings: [], diagnostics: [], stats: { nodes: 0, truncated: false } };
+    return { solutions: [], errors: ['Select at least one course to generate schedules.'], warnings: [], diagnostics: [], capacity: null, stats: { nodes: 0, truncated: false } };
   }
 
-  const { pools, errors, warnings, diagnostics } = buildCoursePools(courses, config);
+  const { pools, errors, warnings, diagnostics, capacity } = buildCoursePools(courses, config);
   if (errors.length) {
-    return { solutions: [], errors, warnings, diagnostics, stats: { nodes: 0, truncated: false } };
+    return { solutions: [], errors, warnings, diagnostics, capacity, stats: { nodes: 0, truncated: false } };
   }
 
-  const collector = createTopK(maxSolutions, (a, b) => compareSolutions(a, b, config.sortBy, config));
+  const diverseEnabled = config.diverseResults !== false;
+  const maxPerSignature = Math.max(1, Math.floor(asNumber(config.maxPerLecSignature) ?? 3));
+  const candidateLimit = diverseEnabled ? Math.max(1, maxSolutions) * 4 : Math.max(1, maxSolutions);
+  const collector = createTopK(candidateLimit, (a, b) => compareSolutions(a, b, config.sortBy, config));
+  const seenKeys = new Set();
   let nodes = 0;
   let truncated = false;
   let capped = false;
+  let deduped = 0;
 
   const needsPartialChecks = Boolean(
     asNumber(config.maxUnits) !== null
@@ -404,7 +569,11 @@ export function generateSchedules(courses, config, { maxSolutions = 2500, maxNod
     if (index === pools.length) {
       const metrics = evaluateSchedule(chosenSections, config);
       if (scheduleViolation(metrics, config, true)) return;
-      if (collector.push({ sections: chosenSections, metrics })) capped = true;
+      const solution = { sections: chosenSections, metrics };
+      const key = stableKey(solution);
+      if (seenKeys.has(key)) { deduped += 1; return; }
+      seenKeys.add(key);
+      if (collector.push(solution)) capped = true;
       return;
     }
 
@@ -416,13 +585,26 @@ export function generateSchedules(courses, config, { maxSolutions = 2500, maxNod
   }
 
   backtrack(0, []);
-  const solutions = sortSolutions(collector.values(), config.sortBy, config);
+  const candidates = sortSolutions(collector.values(), config.sortBy, config);
+  const solutions = diverseEnabled
+    ? selectDiverseSolutions(candidates, Math.max(1, maxSolutions), maxPerSignature)
+    : candidates;
+  const diversityLimited = diverseEnabled && solutions.length < candidates.length;
   return {
     solutions,
     errors: [],
     warnings,
     diagnostics,
-    stats: { nodes, truncated, capped, kept: solutions.length },
+    capacity,
+    stats: {
+      nodes,
+      truncated,
+      capped: capped || diversityLimited,
+      kept: solutions.length,
+      candidates: candidates.length,
+      deduped,
+      diversity: { enabled: diverseEnabled, maxPerSignature, limited: diversityLimited },
+    },
   };
 }
 
@@ -464,6 +646,15 @@ export function validateCatalog(courses) {
       } else if (section.days.some((day) => !DAY_ALIASES.has(day))) {
         issues.push({ level: 'error', code: course.code, message: `${label} has an unknown day code.` });
       }
+      const seenMeetings = new Set();
+      for (const meeting of sectionMeetings(section)) {
+        const key = `${(meeting.days || []).join(',')}|${meeting.start}|${meeting.end}`;
+        if (seenMeetings.has(key)) {
+          issues.push({ level: 'warning', code: course.code, message: `${label} has a duplicate meeting block.` });
+          break;
+        }
+        seenMeetings.add(key);
+      }
     }
 
     const lectures = sections.filter((section) => section.type === 'LEC');
@@ -490,6 +681,10 @@ export function describeConfig(config, courses = []) {
     if (code === 'SAS 1' && config.sasProf && config.sasProf !== 'ALL') {
       tags.push(config.sasProf === 'PREFERRED' ? 'preferred profs' : config.sasProf.split(',')[0]);
     }
+    const facultyRules = config.facultyRules?.[code];
+    const plural = (count) => `${count} prof${count === 1 ? '' : 's'}`;
+    if (facultyRules?.prefer?.length) tags.push(`prefer ${plural(facultyRules.prefer.length)}`);
+    if (facultyRules?.exclude?.length) tags.push(`exclude ${plural(facultyRules.exclude.length)}`);
     return tags.length ? `${courseLabel(code)} (${tags.join(', ')})` : courseLabel(code);
   }).join(' · ');
 
@@ -506,5 +701,7 @@ export function describeConfig(config, courses = []) {
   if (config.freeDay && config.freeDay !== 'ANY') flags.push(`${config.freeDay} free`);
   if (asNumber(config.maxClassDays) !== null) flags.push(`max ${config.maxClassDays} days`);
   if (asTokenList(config.excludeRooms).length) flags.push(`avoid ${asTokenList(config.excludeRooms).join('/')}`);
+  if (config.allowConsent) flags.push('consent sections ok');
+  if (config.diverseResults === false) flags.push('all variants');
   return `${coursesPart || 'No courses'}${flags.length ? ` · ${flags.join(', ')}` : ''}`;
 }

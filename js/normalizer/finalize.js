@@ -86,6 +86,18 @@ export function buildEntry({ row, codeFallback }, mapping, file, opts, issues) {
   if (!mt.meetings.length) {
     issues.add('warn', 'NO_SCHEDULE', file, mt.tba ? 'No schedule (TBA); kept but cannot be placed on the grid' : 'No usable schedule; kept but cannot be placed on the grid', label);
   }
+  const seenMeetings = new Set();
+  const meetings = [];
+  let duplicateMeetings = 0;
+  for (const meeting of mt.meetings) {
+    const key = `${meeting.days.join(',')}|${meeting.start}|${meeting.end}`;
+    if (seenMeetings.has(key)) { duplicateMeetings += 1; continue; }
+    seenMeetings.add(key);
+    meetings.push(meeting);
+  }
+  if (duplicateMeetings) {
+    issues.add('warn', 'DUPLICATE_MEETING', file, `${duplicateMeetings} duplicate meeting(s) removed`, label);
+  }
 
   const { type, raw: rawType } = normalizeType(raw.type);
   const roomVal = Array.isArray(raw.room) ? raw.room.filter((x) => !isTba(x)).join(', ') : str(raw.room);
@@ -99,7 +111,7 @@ export function buildEntry({ row, codeFallback }, mapping, file, opts, issues) {
     section: sectionName,
     type,
     parentSection: null,
-    meetings: mt.meetings,
+    meetings,
     room: isTba(roomVal) ? '' : roomVal,
     faculty: extractFacultyNames(raw.faculty, { style: opts.facultyStyle }),
     slots: { max: toNumber(raw.max), active: toNumber(raw.active) },

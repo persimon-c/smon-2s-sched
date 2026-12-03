@@ -9,12 +9,74 @@ import { IssueLog, buildEntry, dedupe, resolveParents } from './finalize.js';
 import { scanForLeaks } from './sanitize.js';
 
 export { parseTime, parseDays, parseMeetings, parseTimeRange, formatMins, DAY_ORDER } from './time.js';
-export { extractFacultyNames } from './faculty.js';
+export { extractFacultyNames, normalizeFacultyName, facultyMatchKey } from './faculty.js';
 export { scanForLeaks, scrubRawForFixture } from './sanitize.js';
 export { inferMapping, FIELD_ALIASES } from './fields.js';
 export { makeId, normalizeCode } from './finalize.js';
 
 export const SCHEMA_VERSION = 1;
+
+/**
+ * Trust summary for a canonical section list.
+ * capacity.stale means every section reports active = 0: treat the counts as unavailable.
+ */
+export function catalogStatus(sections = [], issues = []) {
+  let known = 0;
+  let missing = 0;
+  let zero = 0;
+  let positive = 0;
+  let full = 0;
+  let meetingTotal = 0;
+  let multiMeeting = 0;
+  let facultySections = 0;
+  const facultyNames = new Set();
+
+  for (const section of sections || []) {
+    const max = section?.slots?.max;
+    const active = section?.slots?.active;
+    if (max == null || active == null) {
+      missing += 1;
+    } else {
+      known += 1;
+      if (active > 0) positive += 1;
+      else zero += 1;
+      if (max > 0 && active >= max) full += 1;
+    }
+    const meetings = Array.isArray(section?.meetings) ? section.meetings : [];
+    meetingTotal += meetings.length;
+    if (meetings.length > 1) multiMeeting += 1;
+    if (Array.isArray(section?.faculty) && section.faculty.length) {
+      facultySections += 1;
+      section.faculty.forEach((name) => facultyNames.add(name));
+    }
+  }
+
+  const invalidMeetings = (issues || []).filter((issue) => issue.code === 'BAD_SCHEDULE').length;
+  const duplicateMeetings = (issues || []).filter((issue) => issue.code === 'DUPLICATE_MEETING').length;
+  const stale = known > 0 && positive === 0;
+
+  return {
+    capacity: {
+      known,
+      missing,
+      zero,
+      positive,
+      full,
+      stale,
+      trustworthy: known > 0 && !stale,
+    },
+    meetings: {
+      total: meetingTotal,
+      multi: multiMeeting,
+      invalid: invalidMeetings,
+      duplicate: duplicateMeetings,
+    },
+    faculty: {
+      sections: facultySections,
+      names: facultyNames.size,
+    },
+  };
+}
 
 const DEFAULTS = {
   facultyStyle: 'initial',   // 'initial' -> "LAST, FIRST M."   'full' -> "LAST, FIRST MIDDLE"
@@ -110,6 +172,7 @@ export function normalizeMany(files, options = {}) {
     if (!s.meetings.length) c.noSchedule++;
   }
 
+  const status = catalogStatus(sections, issues.items);
   const report = {
     ok: issues.errors.length === 0 && sections.length > 0,
     termId,
@@ -126,7 +189,12 @@ export function normalizeMany(files, options = {}) {
       noSchedule: sections.filter((s) => !s.meetings.length).length,
       parentsInferred: links.inferred,
       labsWithoutLecture: links.unresolved,
+      meetings: status.meetings.total,
+      multiMeetingSections: status.meetings.multi,
+      invalidMeetings: status.meetings.invalid,
+      duplicateMeetingSections: status.meetings.duplicate,
     },
+    catalogStatus: status,
     perCourse,
     issues: issues.items,
   };
@@ -149,7 +217,8 @@ const DEFAULT_PALETTE = ['blue', 'emerald', 'purple', 'amber', 'rose', 'teal', '
  * Canonical sections -> the COURSES_CATALOG shape the current planner uses.
  * Colors follow first-appearance order unless overridden. defaultChecked/defaultLock are neutral here;
  * personal preferences live in presets/smon.json, not in the catalog.
- * Sections without a usable schedule are left out (they cannot be placed on a grid); extra meetings are kept in `extraMeetings`.
+ * Sections without a usable schedule are left out (they cannot be placed on a grid); all meetings are kept in
+ * `meetings`, with later blocks duplicated in `extraMeetings` for older callers.
  */
 export function toLegacyCatalog(sections, { colors = {}, palette = DEFAULT_PALETTE } = {}) {
   const byCode = new Map();
@@ -185,7 +254,12 @@ export function toLegacyCatalog(sections, { colors = {}, palette = DEFAULT_PALET
           end: m.end,
           room: s.room || 'TBA',
           slots: `${s.slots.active ?? 0}/${s.slots.max ?? '?'}`,
+          slotsActive: s.slots.active ?? null,
+          slotsMax: s.slots.max ?? null,
+          consent: s.consent || 'N',
           faculty: s.faculty.length ? s.faculty.join(' / ') : 'TBA',
+          facultyList: [...s.faculty],
+          meetings: s.meetings.map((meeting) => ({ days: [...meeting.days], start: meeting.start, end: meeting.end })),
         };
         if (s.topic) out.topic = s.topic;
         if (s.meetings.length > 1) out.extraMeetings = s.meetings.slice(1);
@@ -211,6 +285,8 @@ export function diffCatalogs(oldSections, newSections) {
     if (JSON.stringify(o.meetings) !== JSON.stringify(n.meetings)) fields.push('meetings');
     if (o.room !== n.room) fields.push('room');
     if (o.slots.max !== n.slots.max) fields.push('slots.max');
+    if (o.slots.active !== n.slots.active) fields.push('slots.active');
+    if ((o.consent || 'N') !== (n.consent || 'N')) fields.push('consent');
     if (JSON.stringify(o.faculty) !== JSON.stringify(n.faculty)) fields.push('faculty');
     if (o.parentSection !== n.parentSection) fields.push('parentSection');
     if (fields.length) changed.push({ id, fields });

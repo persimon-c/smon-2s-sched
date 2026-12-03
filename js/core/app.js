@@ -41,6 +41,10 @@
       no4to7pm: true,
       earlyFriday: true,
       sasPreferred: true,
+      allowConsent: false,
+      diverseResults: true,
+      maxPerLecSignature: 3,
+      facultyRules: {},
       respectCustom: true,
       sortBy: "min-max-day"
     };
@@ -55,6 +59,31 @@
     let NORMALIZER = null;
     let IMPORTED_CATALOG = null;
     let pendingImport = null;
+    let CATALOG_STATUS = null;
+
+    function updateCatalogStatus() {
+      CATALOG_STATUS = NORMALIZER?.catalogStatus ? NORMALIZER.catalogStatus(CATALOG_SECTIONS) : null;
+      const note = document.getElementById("capacity-stale-note");
+      if (note) note.classList.toggle("hidden", !capacityStale());
+    }
+
+    function capacityStale() {
+      const capacity = CATALOG_STATUS?.capacity;
+      if (!capacity) return false;
+      return capacity.stale || capacity.known === 0;
+    }
+
+    function slotsLabel(section) {
+      return capacityStale() ? "capacity n/a" : (section.slots || "slots n/a");
+    }
+
+    function sectionFlags(section) {
+      const flags = [];
+      if (section.slotsMax != null && section.slotsActive != null
+        && section.slotsMax > 0 && section.slotsActive >= section.slotsMax) flags.push("FULL");
+      if (/^[DI]$/i.test(section.consent || "")) flags.push("consent");
+      return flags;
+    }
 
     /*************************************************************************
      * 2. APPLICATION STATE
@@ -83,7 +112,7 @@
             courseCode: course.code,
             courseTitle: course.title,
             units: sec.units ?? course.units,
-            consent: course.consent,
+            consent: sec.consent ?? course.consent,
             color: course.color
           });
         });
@@ -106,6 +135,17 @@
       const m = mins % 60;
       const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
       return `${h12}:${m.toString().padStart(2, "0")}`;
+    }
+
+    function getCourseFacultyNames(course) {
+      const names = new Set();
+      (course?.sections || []).forEach(sec => {
+        const list = Array.isArray(sec.facultyList) && sec.facultyList.length
+          ? sec.facultyList
+          : (typeof sec.faculty === "string" && sec.faculty !== "TBA" ? sec.faculty.split(" / ") : []);
+        list.map(name => String(name).trim()).filter(Boolean).forEach(name => names.add(name));
+      });
+      return Array.from(names).sort((a, b) => a.localeCompare(b));
     }
 
     function getSas1Professors() {
@@ -394,6 +434,14 @@
         ${report.issues.length ? `<ul class="mt-2 max-h-40 overflow-y-auto rounded-xl border border-planner-lilac/50 dark:border-planner-plum-elevated px-2 py-1">${issueRows}</ul>` : ""}
         ${report.issues.length > 60 ? `<div class="mt-1 text-planner-muted dark:text-planner-dusty">…and ${report.issues.length - 60} more issue(s).</div>` : ""}
         <div class="mt-2 text-planner-muted dark:text-planner-dusty">${t.excludedInactive} inactive and ${t.hiddenInAmis} hidden AMIS row(s) noted; ${t.labsWithoutLecture} lab(s) without a linked lecture.</div>
+        <div class="mt-1 rounded-lg border border-planner-pastel dark:border-planner-plum-elevated px-2 py-1 text-planner-muted dark:text-planner-dusty">
+          <div><strong class="text-planner-ink dark:text-planner-paper">Meetings:</strong> ${t.meetings ?? 0} total · ${t.multiMeetingSections ?? 0} multi-meeting · ${t.invalidMeetings ?? 0} invalid · ${t.duplicateMeetingSections ?? 0} duplicate-meeting section(s)</div>
+          <div><strong class="text-planner-ink dark:text-planner-paper">Capacity:</strong> ${report.catalogStatus?.capacity?.positive
+            ? `${report.catalogStatus.capacity.positive} section(s) report live counts`
+            : report.catalogStatus?.capacity?.known
+              ? "unavailable (all active = 0) — full-section filtering is disabled"
+              : "not provided by this export"}</div>
+        </div>
       `;
     }
 
@@ -425,6 +473,7 @@
       try { localStorage.setItem(STORAGE_KEY_IMPORTED_CATALOG, JSON.stringify(file)); } catch (err) { console.warn("Could not persist imported catalog", err); }
       CATALOG_SECTIONS = file.sections || [];
       COURSES_CATALOG = NORMALIZER.toLegacyCatalog(CATALOG_SECTIONS);
+      updateCatalogStatus();
       const checkedCodes = new Set(prevCfg.checkedCodes || []);
       COURSES_CATALOG.forEach(course => { course.defaultChecked = checkedCodes.has(course.code); });
       indexCatalog();
@@ -500,6 +549,7 @@
       CATALOG_SECTIONS = catalogFile.sections || [];
       PRESETS = presets;
       COURSES_CATALOG = toLegacyCatalog(CATALOG_SECTIONS);
+      updateCatalogStatus();
       const checked = presets.courseDefaults && presets.courseDefaults.checked || {};
       const locks = presets.courseDefaults && presets.courseDefaults.lock || {};
       for (const course of COURSES_CATALOG) {
@@ -510,7 +560,14 @@
           course.sections.forEach(sec => { sec.preferred = ids.has(sec.id); });
         }
       }
-      if (presets.generator) DEFAULT_GENERATOR_CONFIG = JSON.parse(JSON.stringify(presets.generator));
+      if (presets.generator) {
+        const presetGen = JSON.parse(JSON.stringify(presets.generator));
+        DEFAULT_GENERATOR_CONFIG = {
+          ...DEFAULT_GENERATOR_CONFIG,
+          ...presetGen,
+          weights: { ...(DEFAULT_GENERATOR_CONFIG.weights || {}), ...(presetGen.weights || {}) }
+        };
+      }
       state.activeCourseFilter = COURSES_CATALOG[0] ? COURSES_CATALOG[0].code : "CMSC 128";
       indexCatalog();
       state.catalogIssues = GENERATOR.validateCatalog(COURSES_CATALOG);
@@ -798,7 +855,9 @@
         const style = COLOR_STYLES[sec.color];
         const isSelected = state.selectedSectionIds.has(sec.id);
         const timeStr = `${sec.days.join("")} ${minsToCompact(sec.start)}–${minsToCompact(sec.end)}`;
-        const subLine = sec.topic ? sec.topic : (sec.faculty && sec.faculty !== "TBA" ? sec.faculty : `${sec.room} · ${sec.slots}`);
+        const flags = sectionFlags(sec);
+        const flagText = flags.length ? ` · ${flags.join(" · ")}` : "";
+        const subLine = (sec.topic ? sec.topic : (sec.faculty && sec.faculty !== "TBA" ? sec.faculty : `${sec.room} · ${slotsLabel(sec)}`)) + flagText;
 
         return `
           <div draggable="true"
@@ -1371,6 +1430,10 @@
         }
 
         const isSas = course.code === "SAS 1";
+        const facultyNames = getCourseFacultyNames(course);
+        const facultyOptions = facultyNames
+          .map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`)
+          .join("");
         row.innerHTML = `
           <div class="flex items-center justify-between gap-1">
             <label class="flex items-center gap-1.5 text-xs font-bold cursor-pointer select-none min-w-0">
@@ -1394,6 +1457,19 @@
               </select>
             ` : ""}
           </div>
+          ${facultyNames.length ? `
+            <details class="gen-faculty-details" data-code="${escapeHtml(course.code)}">
+              <summary class="text-[10px] font-semibold text-planner-muted dark:text-planner-dusty cursor-pointer select-none">Prof rules (${facultyNames.length})</summary>
+              <div class="mt-1 grid grid-cols-2 gap-1">
+                <label class="block text-[9px] font-semibold text-emerald-700 dark:text-emerald-400">Prefer
+                  <select multiple size="3" onchange="persistActiveGeneratorConfig()" class="gen-faculty-prefer mt-0.5 w-full text-[9px] rounded border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-planner-plum-surface px-1 py-0.5 outline-none">${facultyOptions}</select>
+                </label>
+                <label class="block text-[9px] font-semibold text-rose-700 dark:text-rose-400">Exclude
+                  <select multiple size="3" onchange="persistActiveGeneratorConfig()" class="gen-faculty-exclude mt-0.5 w-full text-[9px] rounded border border-rose-200 dark:border-rose-800 bg-white dark:bg-planner-plum-surface px-1 py-0.5 outline-none">${facultyOptions}</select>
+                </label>
+              </div>
+            </details>
+          ` : ""}
         `;
         container.appendChild(row);
       });
@@ -1442,16 +1518,27 @@
       document.querySelectorAll(".gen-course-lock").forEach(sel => {
         locks[sel.dataset.code] = sel.value;
       });
+      const facultyRules = {};
+      document.querySelectorAll(".gen-faculty-details").forEach(details => {
+        const code = details.dataset.code;
+        const prefer = Array.from(details.querySelectorAll(".gen-faculty-prefer option:checked")).map(option => option.value).filter(Boolean);
+        const exclude = Array.from(details.querySelectorAll(".gen-faculty-exclude option:checked")).map(option => option.value).filter(Boolean);
+        if (prefer.length || exclude.length) facultyRules[code] = { prefer, exclude };
+      });
       const sasProf = document.getElementById("gen-sas-prof")?.value || (document.getElementById("gen-sas-preferred")?.checked ? "PREFERRED" : "ALL");
       return {
         checkedCodes,
         dayFilters,
         locks,
+        facultyRules,
         sasProf,
         no7am: Boolean(document.getElementById("gen-no-7am")?.checked),
         no4to7pm: Boolean(document.getElementById("gen-no-4to7pm")?.checked),
         earlyFriday: Boolean(document.getElementById("gen-early-friday")?.checked),
         sasPreferred: sasProf === "PREFERRED" || Boolean(document.getElementById("gen-sas-preferred")?.checked),
+        allowConsent: Boolean(document.getElementById("gen-allow-consent")?.checked),
+        diverseResults: document.getElementById("gen-diverse-results") ? Boolean(document.getElementById("gen-diverse-results").checked) : true,
+        maxPerLecSignature: 3,
         respectCustom: Boolean(document.getElementById("gen-respect-custom")?.checked),
         sortBy: document.getElementById("gen-sort-by")?.value || "min-max-day",
         minUnits: numberFromInput("gen-min-units"),
@@ -1488,6 +1575,13 @@
         const val = cfg.locks?.[sel.dataset.code] || "ANY";
         sel.value = Array.from(sel.options).some(o => o.value === val) ? val : "ANY";
       });
+      document.querySelectorAll(".gen-faculty-details").forEach(details => {
+        const rules = cfg.facultyRules?.[details.dataset.code] || {};
+        const prefer = new Set(rules.prefer || []);
+        const exclude = new Set(rules.exclude || []);
+        details.querySelectorAll(".gen-faculty-prefer option").forEach(option => { option.selected = prefer.has(option.value); });
+        details.querySelectorAll(".gen-faculty-exclude option").forEach(option => { option.selected = exclude.has(option.value); });
+      });
       const sasProfVal = cfg.sasProf || (cfg.sasPreferred ? "PREFERRED" : "ALL");
       const sasProfEl = document.getElementById("gen-sas-prof");
       if (sasProfEl) {
@@ -1497,6 +1591,8 @@
       if (document.getElementById("gen-no-4to7pm")) document.getElementById("gen-no-4to7pm").checked = Boolean(cfg.no4to7pm);
       if (document.getElementById("gen-early-friday")) document.getElementById("gen-early-friday").checked = Boolean(cfg.earlyFriday);
       if (document.getElementById("gen-sas-preferred")) document.getElementById("gen-sas-preferred").checked = sasProfVal === "PREFERRED";
+      if (document.getElementById("gen-allow-consent")) document.getElementById("gen-allow-consent").checked = Boolean(cfg.allowConsent);
+      if (document.getElementById("gen-diverse-results")) document.getElementById("gen-diverse-results").checked = cfg.diverseResults !== false;
       if (document.getElementById("gen-respect-custom")) document.getElementById("gen-respect-custom").checked = Boolean(cfg.respectCustom);
       if (document.getElementById("gen-sort-by") && cfg.sortBy) document.getElementById("gen-sort-by").value = cfg.sortBy;
 
@@ -1577,6 +1673,10 @@
         if (code === "SAS 1" && cfg.sasProf && cfg.sasProf !== "ALL") {
           tags.push(cfg.sasProf === "PREFERRED" ? "★Pref Profs" : cfg.sasProf.split(",")[0]);
         }
+        const rules = cfg.facultyRules?.[code];
+        const plural = (count) => `${count} prof${count === 1 ? "" : "s"}`;
+        if (rules?.prefer?.length) tags.push(`★${plural(rules.prefer.length)}`);
+        if (rules?.exclude?.length) tags.push(`✕${plural(rules.exclude.length)}`);
         return tags.length > 0 ? `${code} (${tags.join(", ")})` : code;
       }).join(" · ");
 
@@ -1584,6 +1684,8 @@
       if (cfg.no7am) flags.push("No 7AM");
       if (cfg.no4to7pm) flags.push("No 4–7PM");
       if (cfg.earlyFriday) flags.push("Fri ≤ 4PM");
+      if (cfg.allowConsent) flags.push("Consent OK");
+      if (cfg.diverseResults === false) flags.push("All variants");
       if (cfg.respectCustom) flags.push("Respect Custom");
       if (cfg.minUnits != null || cfg.maxUnits != null) flags.push(`Units ${cfg.minUnits ?? "0"}–${cfg.maxUnits ?? "∞"}`);
       if (cfg.freeDay) flags.push(`${cfg.freeDay} free`);
@@ -1675,11 +1777,16 @@
         const steps = [`${d.total} bundle${d.total === 1 ? "" : "s"}`];
         if (d.afterDay !== d.total) steps.push(`${d.afterDay} after day filter`);
         if (d.afterLock !== d.afterDay) steps.push(`${d.afterLock} after lock`);
-        if (d.afterGlobal !== d.afterLock) steps.push(`${d.afterGlobal} after global filters`);
+        if (d.afterCapacity != null && d.afterCapacity !== d.afterLock) steps.push(`${d.afterCapacity} after capacity`);
+        if (d.afterConsent != null && d.afterConsent !== d.afterCapacity) steps.push(`${d.afterConsent} after consent`);
+        if (d.afterGlobal !== (d.afterConsent ?? d.afterLock)) steps.push(`${d.afterGlobal} after global filters`);
         rows.push(`<div><strong>${escapeHtml(d.code)}</strong>: ${steps.join(" → ")}${d.orphanLabs.length ? ` · orphan lab(s): ${escapeHtml(d.orphanLabs.join(", "))}` : ""}</div>`);
       });
       (result.warnings || []).forEach(w => rows.push(`<div class="text-amber-600 dark:text-amber-400">${escapeHtml(w)}</div>`));
       (result.errors || []).forEach(e => rows.push(`<div class="text-rose-600 dark:text-rose-400">${escapeHtml(e)}</div>`));
+      if (result.stats?.diversity?.enabled && result.stats.diversity.limited) {
+        rows.push(`<div class="text-planner-muted dark:text-planner-dusty">Diverse results: at most ${result.stats.diversity.maxPerSignature} variants per LEC combination. Uncheck “Diverse results” to list every variant.</div>`);
+      }
       if (result.stats?.truncated) {
         rows.push(`<div class="text-amber-600 dark:text-amber-400">Search stopped at ${result.stats.nodes.toLocaleString()} nodes; showing the best ${result.stats.kept.toLocaleString()} kept.</div>`);
       } else if (result.stats?.capped) {

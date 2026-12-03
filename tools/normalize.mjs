@@ -78,6 +78,14 @@ for (const [code, c] of Object.entries(report.perCourse)) {
 const t = report.totals;
 console.log(`\nTotals: ${t.rowsRead} rows read → ${t.sections} sections in ${t.courses} courses; ${t.duplicatesRemoved} duplicate(s) removed, ${t.conflicts} conflict(s), ${t.hiddenInAmis} flagged hidden-in-AMIS, ${t.noSchedule} without schedule`);
 
+const cs = report.catalogStatus;
+const capacityText = cs.capacity.known === 0
+  ? 'not provided'
+  : cs.capacity.stale
+    ? `unavailable (active = 0 on all ${cs.capacity.known})`
+    : `${cs.capacity.positive}/${cs.capacity.known} with live counts${cs.capacity.full ? `, ${cs.capacity.full} full` : ''}`;
+console.log(`Data: capacity ${capacityText}; meetings ${cs.meetings.total} (${cs.meetings.multi} multi, ${cs.meetings.invalid} invalid, ${cs.meetings.duplicate} duplicate-section); faculty on ${cs.faculty.sections} section(s), ${cs.faculty.names} name(s)`);
+
 const shown = report.issues.filter((i) => i.level !== 'info');
 if (shown.length) {
   console.log('\nIssues');

@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/tailwind.css?v=20261203a" />
-  <link rel="stylesheet" href="css/app.css?v=20261203a" />
+  <link rel="stylesheet" href="css/tailwind.css?v=20261203c" />
+  <link rel="stylesheet" href="css/app.css?v=20261203c" />
 </head>
 <body class="bg-planner-paper text-planner-ink dark:bg-planner-plum-deep dark:text-planner-paper min-h-screen flex flex-col transition-colors duration-200">
 
@@ -234,6 +234,7 @@
                 <option value="ALL">All SAS 1 Profs</option>
               </select>
             </div>
+            <span id="capacity-stale-note" class="hidden px-2 py-1 rounded-lg text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800" title="This AMIS export has active = 0 for every section, so capacity cannot be trusted.">capacity may be stale</span>
             <div class="relative">
               <input type="text" id="palette-search" oninput="renderCompactPalette()" placeholder="Filter section, day, room, prof..." class="text-xs rounded-xl border border-planner-pastel dark:border-planner-lilac/40 bg-planner-paper dark:bg-planner-plum-surface pl-7 pr-3 py-1.5 w-52 sm:w-60 focus:ring-2 focus:ring-planner-deep outline-none" />
               <svg class="w-3.5 h-3.5 text-planner-muted absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
@@ -301,6 +302,16 @@
             <label class="flex items-center gap-2 text-xs text-planner-ink dark:text-planner-paper cursor-pointer">
               <input type="checkbox" id="gen-sas-preferred" checked onchange="onGenSasPreferredCheckboxChange(this.checked)" class="rounded border-planner-lilac text-planner-deep focus:ring-planner-muted" />
               <span>SAS 1: Preferred profs only</span>
+            </label>
+
+            <label class="flex items-center gap-2 text-xs text-planner-ink dark:text-planner-paper cursor-pointer">
+              <input type="checkbox" id="gen-allow-consent" onchange="persistActiveGeneratorConfig()" class="rounded border-planner-lilac text-planner-deep focus:ring-planner-muted" />
+              <span title="Include sections marked with consent D or I.">Allow consent-required sections</span>
+            </label>
+
+            <label class="flex items-center gap-2 text-xs text-planner-ink dark:text-planner-paper cursor-pointer">
+              <input type="checkbox" id="gen-diverse-results" checked onchange="persistActiveGeneratorConfig()" class="rounded border-planner-lilac text-planner-deep focus:ring-planner-muted" />
+              <span title="Show at most 3 variants per LEC combination.">Diverse results</span>
             </label>
 
             <label class="flex items-center gap-2 text-xs text-planner-ink dark:text-planner-paper cursor-pointer">
@@ -729,6 +740,6 @@
     </div>
   </div>
 
-  <script src="js/core/app.js?v=20261203a" defer></script>
+  <script src="js/core/app.js?v=20261203c" defer></script>
 </body>
 </html>

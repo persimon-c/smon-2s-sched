@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  matchesDayFilter, blocksOverlap, evaluateSchedule, buildCoursePools,
+  matchesDayFilter, blocksOverlap, evaluateSchedule, buildCoursePools, sectionMatchesDayFilter,
   sortSolutions, paretoFrontier, generateSchedules, validateCatalog, describeConfig,
+  lecSignature, selectDiverseSolutions,
 } from '../js/core/generator.js';
 
 const section = (id, sectionName, type, days, start, end, extra = {}) => ({
@@ -70,6 +71,21 @@ test('blocksOverlap: same-day time overlap only', () => {
   assert.equal(blocksOverlap(a, [{ days: ['M'], start: 540, end: 600 }]), false);
 });
 
+test('multi-meeting sections are checked on every meeting', () => {
+  const multi = section('MM', 'A', 'LEC', ['M'], 480, 540, {
+    meetings: [
+      { days: ['M'], start: 480, end: 540 },
+      { days: ['W'], start: 600, end: 660 },
+    ],
+  });
+  assert.equal(blocksOverlap([multi], [{ days: ['W'], start: 630, end: 700 }]), true);
+  assert.equal(blocksOverlap([multi], [{ days: ['W'], start: 660, end: 700 }]), false);
+  assert.equal(sectionMatchesDayFilter(multi, 'M'), false);
+  const metrics = evaluateSchedule([multi]);
+  assert.equal(metrics.daysUsed, 2);
+  assert.equal(metrics.maxDayMins, 60);
+});
+
 test('evaluateSchedule: gaps, longest day, span, days used', () => {
   const metrics = evaluateSchedule([
     { days: ['M'], start: 480, end: 540 },
@@ -78,7 +94,7 @@ test('evaluateSchedule: gaps, longest day, span, days used', () => {
   ]);
   assert.deepEqual(metrics, {
     gapMins: 60, longestGapMins: 60, maxDayMins: 120, earliestStart: 480, latestEnd: 660,
-    daysUsed: 2, busyDays: ['M', 'W'], totalUnits: 0, roomMisses: 0,
+    daysUsed: 2, busyDays: ['M', 'W'], totalUnits: 0, roomMisses: 0, facultyPrefMisses: 0,
   });
 });
 
@@ -87,6 +103,112 @@ test('buildCoursePools: pairs labs with parents and applies locks', () => {
   assert.deepEqual(errors, []);
   assert.equal(pools[0].length, 1);
   assert.deepEqual(pools[0][0].map((entry) => entry.id), ['C1', 'C2']);
+});
+
+test('buildCoursePools: full and consent-required sections are excluded by default', () => {
+  const course = [{
+    code: 'FILTER',
+    sections: [
+      section('FULL', 'A', 'LEC', ['M'], 480, 540, { slots: '30/30', slotsActive: 30, slotsMax: 30 }),
+      section('OPEN', 'B', 'LEC', ['T'], 480, 540, { slots: '1/30', slotsActive: 1, slotsMax: 30 }),
+      section('CONSENT', 'C', 'LEC', ['W'], 480, 540, { slots: '2/30', slotsActive: 2, slotsMax: 30, consent: 'I' }),
+    ],
+  }];
+  const filtered = buildCoursePools(course, config({ checkedCodes: ['FILTER'] }));
+  assert.deepEqual(filtered.pools[0].map((bundle) => bundle[0].id), ['OPEN']);
+  assert.equal(filtered.diagnostics[0].afterCapacity, 2);
+  assert.equal(filtered.diagnostics[0].afterConsent, 1);
+  assert.equal(filtered.capacity.stale, false);
+
+  const allowed = buildCoursePools(course, config({ checkedCodes: ['FILTER'], allowConsent: true }));
+  assert.deepEqual(allowed.pools[0].map((bundle) => bundle[0].id), ['OPEN', 'CONSENT']);
+});
+
+test('buildCoursePools: active=0 everywhere reports stale capacity', () => {
+  const course = [{
+    code: 'STALE',
+    sections: [
+      section('S1', 'A', 'LEC', ['M'], 480, 540, { slots: '0/30', slotsActive: 0, slotsMax: 30 }),
+      section('S2', 'B', 'LEC', ['T'], 480, 540, { slots: '0/20', slotsActive: 0, slotsMax: 20 }),
+    ],
+  }];
+  const result = buildCoursePools(course, config({ checkedCodes: ['STALE'] }));
+  assert.equal(result.capacity.stale, true);
+  assert.equal(result.capacity.zero, 2);
+  assert.ok(result.warnings.some((warning) => /capacity.*unavailable/i.test(warning)));
+  assert.equal(result.pools[0].length, 2);
+});
+
+test('generateSchedules: generic faculty rules work outside SAS 1', () => {
+  const course = [{
+    code: 'GEN',
+    sections: [
+      section('G1', 'A', 'LEC', ['M'], 480, 540, { code: 'GEN', courseCode: 'GEN', faculty: 'ALAGAD, KRISTINE R.' }),
+      section('G2', 'B', 'LEC', ['T'], 480, 540, { code: 'GEN', courseCode: 'GEN', faculty: 'DELA CRUZ, JUAN' }),
+    ],
+  }];
+  const excluded = generateSchedules(course, config({
+    checkedCodes: ['GEN'],
+    facultyRules: { GEN: { exclude: ['ALAGAD, KRISTINE RELOVA'] } },
+  }));
+  assert.deepEqual(excluded.solutions.map((solution) => solution.sections[0].id), ['G2']);
+
+  const preferred = generateSchedules(course, config({
+    checkedCodes: ['GEN'],
+    facultyRules: { GEN: { prefer: ['DELA CRUZ, JUAN'] } },
+  }));
+  assert.equal(preferred.solutions[0].sections[0].id, 'G2');
+  assert.equal(preferred.solutions.find((solution) => solution.sections[0].id === 'G1').metrics.facultyPrefMisses, 1);
+
+  const tradeoff = [{
+    code: 'TRADE',
+    sections: [
+      section('SLOW', 'A', 'LEC', ['M'], 480, 600, { courseCode: 'TRADE', faculty: 'ALAGAD, KRISTINE R.' }),
+      section('FAST', 'B', 'LEC', ['T'], 480, 540, { courseCode: 'TRADE', faculty: 'DELA CRUZ, JUAN' }),
+    ],
+  }];
+  const preferredSlow = generateSchedules(tradeoff, config({
+    checkedCodes: ['TRADE'],
+    facultyRules: { TRADE: { prefer: ['ALAGAD, KRISTINE R.'] } },
+  }));
+  assert.equal(preferredSlow.solutions[0].sections[0].id, 'SLOW');
+});
+
+test('selectDiverseSolutions: caps variants per lecture signature', () => {
+  const solutions = Array.from({ length: 8 }, (_, index) => ({
+    sections: [{ id: 'L1', type: 'LEC' }, { id: `LAB${index}`, type: 'LAB' }],
+    metrics: {},
+  }));
+  assert.equal(lecSignature(solutions[0]), 'L1');
+  assert.deepEqual(
+    selectDiverseSolutions(solutions, 5, 2).map((solution) => solution.sections[1].id),
+    ['LAB0', 'LAB1'],
+  );
+});
+
+test('generateSchedules: diverse results cap repeated lecture combinations', () => {
+  const course = [{
+    code: 'DIV',
+    sections: [
+      section('L1', 'A', 'LEC', ['M'], 480, 540),
+      section('L2', 'B', 'LEC', ['T'], 480, 540),
+      section('A1', 'A-1L', 'LAB', ['M'], 600, 630, { parent: 'A' }),
+      section('A2', 'A-2L', 'LAB', ['M'], 630, 660, { parent: 'A' }),
+      section('A3', 'A-3L', 'LAB', ['M'], 660, 690, { parent: 'A' }),
+      section('A4', 'A-4L', 'LAB', ['M'], 690, 720, { parent: 'A' }),
+      section('B1', 'B-1L', 'LAB', ['T'], 600, 630, { parent: 'B' }),
+      section('B2', 'B-2L', 'LAB', ['T'], 630, 660, { parent: 'B' }),
+      section('B3', 'B-3L', 'LAB', ['T'], 660, 690, { parent: 'B' }),
+      section('B4', 'B-4L', 'LAB', ['T'], 690, 720, { parent: 'B' }),
+    ],
+  }];
+  const base = config({ checkedCodes: ['DIV'], sortBy: 'min-gaps' });
+  const all = generateSchedules(course, { ...base, diverseResults: false });
+  assert.equal(all.solutions.length, 8);
+  const diverse = generateSchedules(course, { ...base, diverseResults: true, maxPerLecSignature: 2 });
+  assert.equal(diverse.solutions.length, 4);
+  assert.equal(diverse.stats.diversity.limited, true);
+  assert.equal(diverse.stats.candidates, 8);
 });
 
 test('generateSchedules: all conflict-free combinations', () => {
@@ -140,11 +262,16 @@ test('describeConfig: includes locks, day filters, flags, and SAS preference', (
     dayFilters: { BBB: 'WF' },
     no7am: true,
     sasProf: 'PREFERRED',
+    allowConsent: true,
+    diverseResults: false,
+    facultyRules: { AAA: { prefer: ['DELA CRUZ, JUAN'], exclude: ['ALAGAD, KRISTINE R.'] } },
   }), COURSES);
-  assert.match(text, /AAA \(Lec A\)/);
+  assert.match(text, /AAA \(Lec A, prefer 1 prof, exclude 1 prof\)/);
   assert.match(text, /BBB \(WF\)/);
   assert.match(text, /no 7 AM/);
   assert.match(text, /preferred profs/);
+  assert.match(text, /consent sections ok/);
+  assert.match(text, /all variants/);
 });
 
 
@@ -227,6 +354,15 @@ test('buildCoursePools reports diagnostics and orphan lab warnings', () => {
   assert.match(result.warnings[0], /orphan|no matching lecture/i);
   assert.equal(result.diagnostics[0].code, 'OOO');
   assert.deepEqual(result.diagnostics[0].orphanLabs, ['A-1L']);
+});
+
+test('validateCatalog flags duplicate meeting blocks', () => {
+  const meeting = { days: ['M'], start: 480, end: 540 };
+  const issues = validateCatalog([{
+    code: 'DUP',
+    sections: [section('D1', 'A', 'LEC', ['M'], 480, 540, { meetings: [meeting, { ...meeting }] })],
+  }]);
+  assert.ok(issues.some((issue) => /duplicate meeting block/i.test(issue.message)));
 });
 
 test('validateCatalog flags duplicate ids, bad times, and orphan labs', () => {
