@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   matchesDayFilter, blocksOverlap, evaluateSchedule, buildCoursePools, sectionMatchesDayFilter,
   sortSolutions, paretoFrontier, generateSchedules, validateCatalog, describeConfig,
-  lecSignature, selectDiverseSolutions,
+  lecSignature, selectDiverseSolutions, labConflictDays,
 } from '../js/core/generator.js';
 
 const section = (id, sectionName, type, days, start, end, extra = {}) => ({
@@ -252,6 +252,19 @@ test('generateSchedules: noTwoLabsPerDay rejects two labs on the same day', () =
   const filtered = generateSchedules(labCourses, { ...base, noTwoLabsPerDay: true });
   assert.equal(filtered.solutions.length, 1);
   assert.ok(filtered.solutions[0].sections.some((entry) => entry.id === 'LB2'));
+});
+
+test('labConflictDays: reports days with more than one lab block', () => {
+  const labs = [
+    section('X1', 'X-1L', 'LAB', ['F'], 600, 780),
+    section('X2', 'X-2L', 'LAB', ['F'], 780, 960),
+    section('X3', 'X-3L', 'LAB', ['Th'], 600, 780),
+    section('L1', 'L', 'LEC', ['F'], 480, 540),
+  ];
+  const conflicts = labConflictDays(labs);
+  assert.equal(conflicts.length, 1);
+  assert.equal(conflicts[0][0], 'F');
+  assert.deepEqual(conflicts[0][1].map((entry) => entry.id), ['X1', 'X2']);
 });
 
 test('generateSchedules: reports impossible constraints', () => {
