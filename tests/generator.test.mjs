@@ -47,7 +47,7 @@ const config = (overrides = {}) => ({
   sasProf: 'ALL',
   no7am: false,
   no4to7pm: false,
-  earlyFriday: false,
+  shortestFriday: false,
   sortBy: 'min-max-day',
   ...overrides,
 });
@@ -94,7 +94,8 @@ test('evaluateSchedule: gaps, longest day, span, days used', () => {
   ]);
   assert.deepEqual(metrics, {
     gapMins: 60, longestGapMins: 60, maxDayMins: 120, earliestStart: 480, latestEnd: 660,
-    daysUsed: 2, busyDays: ['M', 'W'], totalUnits: 0, roomMisses: 0, facultyPrefMisses: 0,
+    daysUsed: 2, busyDays: ['M', 'W'], fridayStart: 0, fridayEnd: 0, fridaySpan: 0, fridayMins: 0,
+    totalUnits: 0, roomMisses: 0, facultyPrefMisses: 0,
   });
 });
 
@@ -254,6 +255,27 @@ test('generateSchedules: noTwoLabsPerDay rejects two labs on the same day', () =
   assert.ok(filtered.solutions[0].sections.some((entry) => entry.id === 'LB2'));
 });
 
+test('shortestFriday: ranks the smallest Friday footprint first instead of excluding late Fridays', () => {
+  const courses = [
+    { code: 'FRY', sections: [
+      section('F1', 'A', 'LEC', ['F'], 480, 540, { extraMeetings: [{ days: ['M'], start: 480, end: 1020 }] }),
+      section('F2', 'B', 'LEC', ['F'], 480, 720),
+      section('F3', 'C', 'LEC', ['F'], 840, 1080),
+    ] },
+  ];
+  const shortest = generateSchedules(courses, config({ checkedCodes: ['FRY'], shortestFriday: true }));
+  assert.equal(shortest.solutions.length, 3);
+  assert.equal(shortest.solutions[0].sections[0].id, 'F1');
+  assert.equal(shortest.solutions[0].metrics.fridaySpan, 60);
+  assert.ok(shortest.solutions.some((solution) => solution.sections[0].id === 'F3'));
+
+  const dayFirst = generateSchedules(courses, config({ checkedCodes: ['FRY'], shortestFriday: false }));
+  assert.equal(dayFirst.solutions[0].sections[0].id, 'F2');
+
+  const legacy = generateSchedules(courses, config({ checkedCodes: ['FRY'], shortestFriday: undefined, earlyFriday: true }));
+  assert.equal(legacy.solutions[0].sections[0].id, 'F1');
+});
+
 test('labConflictDays: reports days with more than one lab block', () => {
   const labs = [
     section('X1', 'X-1L', 'LAB', ['F'], 600, 780),
@@ -295,6 +317,7 @@ test('describeConfig: includes locks, day filters, flags, and SAS preference', (
     dayFilters: { BBB: 'WF' },
     no7am: true,
     noTwoLabsPerDay: true,
+    shortestFriday: true,
     sasProf: 'PREFERRED',
     allowConsent: true,
     diverseResults: false,
@@ -304,6 +327,7 @@ test('describeConfig: includes locks, day filters, flags, and SAS preference', (
   assert.match(text, /BBB \(WF\)/);
   assert.match(text, /no 7 AM/);
   assert.match(text, /one lab per day/);
+  assert.match(text, /shortest Friday/);
   assert.match(text, /preferred profs/);
   assert.match(text, /consent sections ok/);
   assert.match(text, /all variants/);
