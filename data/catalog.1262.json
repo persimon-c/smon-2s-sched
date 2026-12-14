@@ -4,7 +4,9 @@
  "sources": [
   "AmisTerm1262_CMSC.json",
   "AmisTerm1262_SAS1.json",
-  "AmisTerm1262_JAP10.json"
+  "AmisTerm1262_JAP10.json",
+  "AmisTerm1262_COMA150.json",
+  "AmisTerm1262_ENG10.json"
  ],
  "sections": [
   {
@@ -2163,6 +2165,790 @@
    "status": "Active",
    "source": "AmisTerm1262_JAP10.json",
    "hiddenInAmis": true
+  },
+  {
+   "id": "COMA150-B",
+   "code": "COMA 150",
+   "title": "Workplace Communication",
+   "units": 3,
+   "section": "B",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "W",
+      "F"
+     ],
+     "start": 510,
+     "end": 600
+    }
+   ],
+   "room": "CAS B04",
+   "faculty": [],
+   "slots": {
+    "max": 25,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_COMA150.json"
+  },
+  {
+   "id": "COMA150-C",
+   "code": "COMA 150",
+   "title": "Workplace Communication",
+   "units": 3,
+   "section": "C",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "W",
+      "F"
+     ],
+     "start": 600,
+     "end": 690
+    }
+   ],
+   "room": "LITE Room 4",
+   "faculty": [],
+   "slots": {
+    "max": 25,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_COMA150.json"
+  },
+  {
+   "id": "COMA150-D1",
+   "code": "COMA 150",
+   "title": "Workplace Communication",
+   "units": 3,
+   "section": "D1",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "W",
+      "F"
+     ],
+     "start": 690,
+     "end": 780
+    }
+   ],
+   "room": "CAS B04",
+   "faculty": [],
+   "slots": {
+    "max": 25,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_COMA150.json"
+  },
+  {
+   "id": "COMA150-D2",
+   "code": "COMA 150",
+   "title": "Workplace Communication",
+   "units": 3,
+   "section": "D2",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "W",
+      "F"
+     ],
+     "start": 690,
+     "end": 780
+    }
+   ],
+   "room": "LITE Room 4",
+   "faculty": [],
+   "slots": {
+    "max": 25,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_COMA150.json"
+  },
+  {
+   "id": "COMA150-F",
+   "code": "COMA 150",
+   "title": "Workplace Communication",
+   "units": 3,
+   "section": "F",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "W",
+      "F"
+     ],
+     "start": 870,
+     "end": 960
+    }
+   ],
+   "room": "CAS A1 408",
+   "faculty": [],
+   "slots": {
+    "max": 25,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_COMA150.json"
+  },
+  {
+   "id": "COMA150-G",
+   "code": "COMA 150",
+   "title": "Workplace Communication",
+   "units": 3,
+   "section": "G",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "W",
+      "F"
+     ],
+     "start": 960,
+     "end": 1050
+    }
+   ],
+   "room": "CAS B06",
+   "faculty": [],
+   "slots": {
+    "max": 25,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_COMA150.json"
+  },
+  {
+   "id": "COMA150-T",
+   "code": "COMA 150",
+   "title": "Workplace Communication",
+   "units": 3,
+   "section": "T",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "T",
+      "Th"
+     ],
+     "start": 510,
+     "end": 600
+    }
+   ],
+   "room": "LITE Room 4",
+   "faculty": [],
+   "slots": {
+    "max": 25,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_COMA150.json"
+  },
+  {
+   "id": "COMA150-V",
+   "code": "COMA 150",
+   "title": "Workplace Communication",
+   "units": 3,
+   "section": "V",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "T",
+      "Th"
+     ],
+     "start": 690,
+     "end": 780
+    }
+   ],
+   "room": "LITE Room 4",
+   "faculty": [],
+   "slots": {
+    "max": 25,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_COMA150.json"
+  },
+  {
+   "id": "COMA150-W",
+   "code": "COMA 150",
+   "title": "Workplace Communication",
+   "units": 3,
+   "section": "W",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "T",
+      "Th"
+     ],
+     "start": 780,
+     "end": 870
+    }
+   ],
+   "room": "LITE Room 4",
+   "faculty": [],
+   "slots": {
+    "max": 25,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_COMA150.json"
+  },
+  {
+   "id": "COMA150-X",
+   "code": "COMA 150",
+   "title": "Workplace Communication",
+   "units": 3,
+   "section": "X",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "T",
+      "Th"
+     ],
+     "start": 870,
+     "end": 960
+    }
+   ],
+   "room": "CAS B06",
+   "faculty": [],
+   "slots": {
+    "max": 25,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_COMA150.json"
+  },
+  {
+   "id": "COMA150-Y",
+   "code": "COMA 150",
+   "title": "Workplace Communication",
+   "units": 3,
+   "section": "Y",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "T",
+      "Th"
+     ],
+     "start": 960,
+     "end": 1050
+    }
+   ],
+   "room": "CAS B04",
+   "faculty": [],
+   "slots": {
+    "max": 25,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_COMA150.json"
+  },
+  {
+   "id": "ENG10-A1",
+   "code": "ENG 10",
+   "title": "Writing of Scientific Papers",
+   "units": 3,
+   "section": "A1",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "W",
+      "F"
+     ],
+     "start": 420,
+     "end": 510
+    }
+   ],
+   "room": "CAS 108",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_ENG10.json"
+  },
+  {
+   "id": "ENG10-A2",
+   "code": "ENG 10",
+   "title": "Writing of Scientific Papers",
+   "units": 3,
+   "section": "A2",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "W",
+      "F"
+     ],
+     "start": 420,
+     "end": 510
+    }
+   ],
+   "room": "CAS 110",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_ENG10.json"
+  },
+  {
+   "id": "ENG10-B",
+   "code": "ENG 10",
+   "title": "Writing of Scientific Papers",
+   "units": 3,
+   "section": "B",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "W",
+      "F"
+     ],
+     "start": 510,
+     "end": 600
+    }
+   ],
+   "room": "CAS 110",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_ENG10.json"
+  },
+  {
+   "id": "ENG10-C",
+   "code": "ENG 10",
+   "title": "Writing of Scientific Papers",
+   "units": 3,
+   "section": "C",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "W",
+      "F"
+     ],
+     "start": 600,
+     "end": 690
+    }
+   ],
+   "room": "CAS 108",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_ENG10.json"
+  },
+  {
+   "id": "ENG10-E",
+   "code": "ENG 10",
+   "title": "Writing of Scientific Papers",
+   "units": 3,
+   "section": "E",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "W",
+      "F"
+     ],
+     "start": 780,
+     "end": 870
+    }
+   ],
+   "room": "CAS 107",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_ENG10.json"
+  },
+  {
+   "id": "ENG10-F1",
+   "code": "ENG 10",
+   "title": "Writing of Scientific Papers",
+   "units": 3,
+   "section": "F1",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "W",
+      "F"
+     ],
+     "start": 870,
+     "end": 960
+    }
+   ],
+   "room": "CAS 110",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_ENG10.json"
+  },
+  {
+   "id": "ENG10-F2",
+   "code": "ENG 10",
+   "title": "Writing of Scientific Papers",
+   "units": 3,
+   "section": "F2",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "W",
+      "F"
+     ],
+     "start": 870,
+     "end": 960
+    }
+   ],
+   "room": "CAS 108",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_ENG10.json"
+  },
+  {
+   "id": "ENG10-G",
+   "code": "ENG 10",
+   "title": "Writing of Scientific Papers",
+   "units": 3,
+   "section": "G",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "W",
+      "F"
+     ],
+     "start": 960,
+     "end": 1050
+    }
+   ],
+   "room": "CAS 107",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_ENG10.json"
+  },
+  {
+   "id": "ENG10-H",
+   "code": "ENG 10",
+   "title": "Writing of Scientific Papers",
+   "units": 3,
+   "section": "H",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "W",
+      "F"
+     ],
+     "start": 1050,
+     "end": 1140
+    }
+   ],
+   "room": "CAS 107",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_ENG10.json"
+  },
+  {
+   "id": "ENG10-S",
+   "code": "ENG 10",
+   "title": "Writing of Scientific Papers",
+   "units": 3,
+   "section": "S",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "T",
+      "Th"
+     ],
+     "start": 420,
+     "end": 510
+    }
+   ],
+   "room": "CAS 106",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_ENG10.json"
+  },
+  {
+   "id": "ENG10-T",
+   "code": "ENG 10",
+   "title": "Writing of Scientific Papers",
+   "units": 3,
+   "section": "T",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "T",
+      "Th"
+     ],
+     "start": 510,
+     "end": 600
+    }
+   ],
+   "room": "CAS 106",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_ENG10.json"
+  },
+  {
+   "id": "ENG10-V",
+   "code": "ENG 10",
+   "title": "Writing of Scientific Papers",
+   "units": 3,
+   "section": "V",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "T",
+      "Th"
+     ],
+     "start": 690,
+     "end": 780
+    }
+   ],
+   "room": "CAS 107",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_ENG10.json"
+  },
+  {
+   "id": "ENG10-W",
+   "code": "ENG 10",
+   "title": "Writing of Scientific Papers",
+   "units": 3,
+   "section": "W",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "T",
+      "Th"
+     ],
+     "start": 780,
+     "end": 870
+    }
+   ],
+   "room": "CAS 107",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_ENG10.json"
+  },
+  {
+   "id": "ENG10-X1",
+   "code": "ENG 10",
+   "title": "Writing of Scientific Papers",
+   "units": 3,
+   "section": "X1",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "T",
+      "Th"
+     ],
+     "start": 870,
+     "end": 960
+    }
+   ],
+   "room": "CAS 106",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_ENG10.json"
+  },
+  {
+   "id": "ENG10-Y1",
+   "code": "ENG 10",
+   "title": "Writing of Scientific Papers",
+   "units": 3,
+   "section": "Y1",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "T",
+      "Th"
+     ],
+     "start": 960,
+     "end": 1050
+    }
+   ],
+   "room": "CAS 109",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_ENG10.json"
+  },
+  {
+   "id": "ENG10-Z1",
+   "code": "ENG 10",
+   "title": "Writing of Scientific Papers",
+   "units": 3,
+   "section": "Z1",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "T",
+      "Th"
+     ],
+     "start": 1050,
+     "end": 1140
+    }
+   ],
+   "room": "CAS 108",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_ENG10.json"
+  },
+  {
+   "id": "ENG10-Z2",
+   "code": "ENG 10",
+   "title": "Writing of Scientific Papers",
+   "units": 3,
+   "section": "Z2",
+   "type": "LEC",
+   "parentSection": null,
+   "meetings": [
+    {
+     "days": [
+      "T",
+      "Th"
+     ],
+     "start": 1050,
+     "end": 1140
+    }
+   ],
+   "room": "CAS 109",
+   "faculty": [],
+   "slots": {
+    "max": 20,
+    "active": 0
+   },
+   "consent": "N",
+   "status": "Active",
+   "source": "AmisTerm1262_ENG10.json"
   }
  ]
 }
