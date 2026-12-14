@@ -734,7 +734,7 @@ export function describeConfig(config, courses = []) {
   if (config.lunchBlock) flags.push('lunch free');
   const minUnits = asNumber(config.minUnits);
   const maxUnits = asNumber(config.maxUnits);
-  if (minUnits !== null && maxUnits !== null) flags.push(`${minUnits}–${maxUnits} units`);
+  if (minUnits !== null && maxUnits !== null) flags.push(minUnits === maxUnits ? `${minUnits} units` : `${minUnits}–${maxUnits} units`);
   else if (maxUnits !== null) flags.push(`max ${maxUnits} units`);
   else if (minUnits !== null) flags.push(`min ${minUnits} units`);
   if (config.freeDay && config.freeDay !== 'ANY') flags.push(`${config.freeDay} free`);
