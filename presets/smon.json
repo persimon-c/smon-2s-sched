@@ -26,7 +26,7 @@
     "sasProf": "ALAGAD, KRISTINE R.",
     "no7am": true,
     "no4to7pm": true,
-    "earlyFriday": true,
+    "shortestFriday": true,
     "noTwoLabsPerDay": true,
     "sasPreferred": true,
     "respectCustom": true,
@@ -76,7 +76,6 @@
     }
   },
   "paletteFilters": {
-    "no4to7pm": true,
-    "earlyFridayBy": 960
+    "no4to7pm": true
   }
 }
