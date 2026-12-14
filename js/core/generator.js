@@ -183,6 +183,9 @@ export function evaluateSchedule(sections, config = {}) {
   let earliestStart = 24 * 60;
   let latestEnd = 0;
   let daysUsed = 0;
+  let fridayStart = 0;
+  let fridayEnd = 0;
+  let fridayMins = 0;
   const busyDays = new Set();
   const totalUnits = totalCourseUnits(sections);
   const blocks = sections.flatMap((section) => sectionMeetings(section).map((meeting) => ({
@@ -204,6 +207,11 @@ export function evaluateSchedule(sections, config = {}) {
       if (block.end > latestEnd) latestEnd = block.end;
     }
     if (daySum > maxDayMins) maxDayMins = daySum;
+    if (day === 'F') {
+      fridayStart = dayBlocks[0].start;
+      fridayEnd = dayBlocks.reduce((max, block) => Math.max(max, block.end), 0);
+      fridayMins = daySum;
+    }
 
     let dayGap = 0;
     for (let i = 1; i < dayBlocks.length; i += 1) {
@@ -230,6 +238,10 @@ export function evaluateSchedule(sections, config = {}) {
     latestEnd,
     daysUsed,
     busyDays: [...busyDays],
+    fridayStart,
+    fridayEnd,
+    fridaySpan: fridayEnd > fridayStart ? fridayEnd - fridayStart : 0,
+    fridayMins,
     totalUnits,
     roomMisses,
     facultyPrefMisses: facultyPrefMisses(sections, config),
@@ -276,7 +288,6 @@ function applyGlobalFilters(bundle, code, config) {
   const meetings = bundle.flatMap((section) => sectionMeetings(section));
   if (config.no7am && meetings.some((meeting) => meeting.start < 8 * 60)) return false;
   if (config.no4to7pm && meetings.some((meeting) => meeting.start < 19 * 60 && meeting.end > 16 * 60)) return false;
-  if (config.earlyFriday && meetings.some((meeting) => meeting.days.includes('F') && meeting.end > 16 * 60)) return false;
 
   const earliestStart = asNumber(config.earliestStart);
   if (earliestStart !== null && meetings.some((meeting) => meeting.start < earliestStart)) return false;
@@ -426,13 +437,21 @@ function stableKey(solution) {
 export function compareSolutions(a, b, sortBy = 'min-max-day', config = {}) {
   const ma = a.metrics;
   const mb = b.metrics;
+  const shortestFriday = Boolean(config.shortestFriday ?? config.earlyFriday);
   let result = 0;
-  if (sortBy === 'min-gaps') result = ma.gapMins - mb.gapMins || ma.maxDayMins - mb.maxDayMins;
-  else if (sortBy === 'min-max-day') result = ma.maxDayMins - mb.maxDayMins || ma.gapMins - mb.gapMins;
-  else if (sortBy === 'late-start') result = mb.earliestStart - ma.earliestStart || ma.gapMins - mb.gapMins;
-  else if (sortBy === 'early-end') result = ma.latestEnd - mb.latestEnd || ma.gapMins - mb.gapMins;
-  else if (sortBy === 'balanced') result = (ma.gapMins * 1.2 + ma.maxDayMins) - (mb.gapMins * 1.2 + mb.maxDayMins);
-  else result = scoreSolution(ma, config) - scoreSolution(mb, config);
+  if (shortestFriday) {
+    result = (ma.fridaySpan || 0) - (mb.fridaySpan || 0)
+      || (ma.fridayMins || 0) - (mb.fridayMins || 0)
+      || (ma.fridayEnd || 0) - (mb.fridayEnd || 0);
+  }
+  if (result === 0) {
+    if (sortBy === 'min-gaps') result = ma.gapMins - mb.gapMins || ma.maxDayMins - mb.maxDayMins;
+    else if (sortBy === 'min-max-day') result = ma.maxDayMins - mb.maxDayMins || ma.gapMins - mb.gapMins;
+    else if (sortBy === 'late-start') result = mb.earliestStart - ma.earliestStart || ma.gapMins - mb.gapMins;
+    else if (sortBy === 'early-end') result = ma.latestEnd - mb.latestEnd || ma.gapMins - mb.gapMins;
+    else if (sortBy === 'balanced') result = (ma.gapMins * 1.2 + ma.maxDayMins) - (mb.gapMins * 1.2 + mb.maxDayMins);
+    else result = scoreSolution(ma, config) - scoreSolution(mb, config);
+  }
   const facultyResult = (ma.facultyPrefMisses || 0) - (mb.facultyPrefMisses || 0);
   if (sortBy !== 'custom' && facultyResult !== 0) return facultyResult;
   if (result !== 0) return result;
@@ -710,7 +729,7 @@ export function describeConfig(config, courses = []) {
   const flags = [];
   if (config.no7am) flags.push('no 7 AM');
   if (config.no4to7pm) flags.push('no 4–7 PM');
-  if (config.earlyFriday) flags.push('Friday by 4 PM');
+  if (config.shortestFriday ?? config.earlyFriday) flags.push('shortest Friday');
   if (config.noTwoLabsPerDay) flags.push('one lab per day');
   if (config.lunchBlock) flags.push('lunch free');
   const minUnits = asNumber(config.minUnits);
