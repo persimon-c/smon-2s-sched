@@ -10,8 +10,8 @@
       "CMSC 137",
       "CMSC 142",
       "CMSC 180",
-      "SAS 1",
-      "JAP 10"
+      "JAP 10",
+      "COMA 150"
     ],
     "dayFilters": {},
     "locks": {
@@ -21,16 +21,20 @@
       "CMSC 180": "LEC:CD",
       "CMSC 191": "ANY",
       "SAS 1": "SEC:SAS1-V2",
-      "JAP 10": "SEC:JAP10-E"
+      "JAP 10": "SEC:JAP10-E",
+      "COMA 150": "ANY"
     },
     "sasProf": "ALAGAD, KRISTINE R.",
     "no7am": true,
     "no4to7pm": true,
     "shortestFriday": true,
     "noTwoLabsPerDay": true,
-    "sasPreferred": true,
+    "sasPreferred": false,
     "respectCustom": true,
-    "sortBy": "min-max-day"
+    "sortBy": "min-max-day",
+    "diverseResults": false,
+    "minUnits": 18,
+    "maxUnits": 18
   },
   "courseDefaults": {
     "checked": {
@@ -39,8 +43,9 @@
       "CMSC 142": true,
       "CMSC 180": true,
       "CMSC 191": false,
-      "SAS 1": true,
-      "JAP 10": true
+      "SAS 1": false,
+      "JAP 10": true,
+      "COMA 150": true
     },
     "lock": {
       "CMSC 128": "ANY",
@@ -49,7 +54,8 @@
       "CMSC 180": "LEC:CD",
       "CMSC 191": "ANY",
       "SAS 1": "ANY",
-      "JAP 10": "ANY"
+      "JAP 10": "ANY",
+      "COMA 150": "ANY"
     }
   },
   "preferred": {
