@@ -234,6 +234,26 @@ test('generateSchedules: day filter and global filters', () => {
   assert.ok(solutions.every((solution) => solution.sections.some((entry) => entry.id === 'B2')));
 });
 
+test('generateSchedules: noTwoLabsPerDay rejects two labs on the same day', () => {
+  const labCourses = [
+    { code: 'LBA', sections: [
+      section('LA', 'A', 'LEC', ['M'], 480, 540),
+      section('LA1', 'A-1L', 'LAB', ['W'], 960, 1020, { parent: 'A' }),
+    ] },
+    { code: 'LBB', sections: [
+      section('LB', 'B', 'LEC', ['T'], 480, 540),
+      section('LB1', 'B-1L', 'LAB', ['W'], 1020, 1080, { parent: 'B' }),
+      section('LB2', 'B-2L', 'LAB', ['Th'], 1020, 1080, { parent: 'B' }),
+    ] },
+  ];
+  const base = config({ checkedCodes: ['LBA', 'LBB'] });
+  assert.equal(generateSchedules(labCourses, base).solutions.length, 2);
+
+  const filtered = generateSchedules(labCourses, { ...base, noTwoLabsPerDay: true });
+  assert.equal(filtered.solutions.length, 1);
+  assert.ok(filtered.solutions[0].sections.some((entry) => entry.id === 'LB2'));
+});
+
 test('generateSchedules: reports impossible constraints', () => {
   const noMatch = generateSchedules(COURSES, config({ dayFilters: { BBB: 'TTH' } }));
   assert.equal(noMatch.solutions.length, 0);
@@ -261,6 +281,7 @@ test('describeConfig: includes locks, day filters, flags, and SAS preference', (
     locks: { AAA: 'LEC:A' },
     dayFilters: { BBB: 'WF' },
     no7am: true,
+    noTwoLabsPerDay: true,
     sasProf: 'PREFERRED',
     allowConsent: true,
     diverseResults: false,
@@ -269,6 +290,7 @@ test('describeConfig: includes locks, day filters, flags, and SAS preference', (
   assert.match(text, /AAA \(Lec A, prefer 1 prof, exclude 1 prof\)/);
   assert.match(text, /BBB \(WF\)/);
   assert.match(text, /no 7 AM/);
+  assert.match(text, /one lab per day/);
   assert.match(text, /preferred profs/);
   assert.match(text, /consent sections ok/);
   assert.match(text, /all variants/);
