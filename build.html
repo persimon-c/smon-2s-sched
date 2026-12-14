@@ -300,6 +300,11 @@
             </label>
 
             <label class="flex items-center gap-2 text-xs text-planner-ink dark:text-planner-paper cursor-pointer">
+              <input type="checkbox" id="gen-no-two-labs" onchange="persistActiveGeneratorConfig()" class="rounded border-planner-lilac text-planner-deep focus:ring-planner-muted" />
+              <span title="Reject schedules where two lab blocks fall on the same day.">At most one lab per day</span>
+            </label>
+
+            <label class="flex items-center gap-2 text-xs text-planner-ink dark:text-planner-paper cursor-pointer">
               <input type="checkbox" id="gen-sas-preferred" checked onchange="onGenSasPreferredCheckboxChange(this.checked)" class="rounded border-planner-lilac text-planner-deep focus:ring-planner-muted" />
               <span>SAS 1: Preferred profs only</span>
             </label>
