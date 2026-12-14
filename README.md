@@ -2,6 +2,8 @@
 
 # 🌸 smon's 2nd sem sched 🌸
 
+> upd: added at most 1 lab per day.
+
 **かわいい schedule planner · UPLB AY 2026–2027 · term 1262**
 
 [![Open the schedule](https://img.shields.io/badge/%E2%96%B6_OPEN_THE_SCHEDULE-7C5A9F?style=for-the-badge&logo=github&logoColor=white)](https://persimon-c.github.io/smon-2s-sched/)
