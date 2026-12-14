@@ -300,8 +300,8 @@
             </label>
 
             <label class="flex items-center gap-2 text-xs text-planner-ink dark:text-planner-paper cursor-pointer">
-              <input type="checkbox" id="gen-no-two-labs" onchange="persistActiveGeneratorConfig()" class="rounded border-planner-lilac text-planner-deep focus:ring-planner-muted" />
-              <span title="Reject schedules where two lab blocks fall on the same day.">At most one lab per day</span>
+              <input type="checkbox" id="gen-no-two-labs" onchange="onOneLabPerDayToggle(this.checked)" class="rounded border-planner-lilac text-planner-deep focus:ring-planner-muted" />
+              <span title="Keep at most one lab block per day — applies to generated and manually picked sections.">At most one lab per day</span>
             </label>
 
             <label class="flex items-center gap-2 text-xs text-planner-ink dark:text-planner-paper cursor-pointer">
@@ -745,6 +745,6 @@
     </div>
   </div>
 
-  <script src="js/core/app.js?v=20261203c" defer></script>
+  <script src="js/core/app.js?v=20261214a" defer></script>
 </body>
 </html>
