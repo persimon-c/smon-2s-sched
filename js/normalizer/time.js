@@ -113,7 +113,7 @@ function fromSegmentString(seg) {
 }
 
 function fromObject(o) {
-  const daysVal = o.days ?? o.day ?? o.d;
+  const daysVal = o.days ?? o.day ?? o.date ?? o.d;
   let startVal = o.start ?? o.start_time ?? o.startTime ?? o.from ?? o.begin;
   let endVal = o.end ?? o.end_time ?? o.endTime ?? o.to ?? o.finish;
   let assumedFromRange = false;
