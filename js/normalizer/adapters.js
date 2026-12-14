@@ -79,6 +79,34 @@ const flatRowsAdapter = {
   },
 };
 
+/** AMIS student classes API: { classes: { data: [rows...] } } (Laravel paginator; exact course via course_id). */
+const amisClassesAdapter = {
+  name: 'amisClasses',
+  detect(json) {
+    const arr = json && json.classes && json.classes.data;
+    if (!Array.isArray(arr) || !arr.length) return null;
+    const mapping = {
+      code: 'course_code',
+      title: 'course.title',
+      units: 'credit',
+      section: 'section',
+      type: 'type',
+      classId: 'id',
+      parentClassId: 'parent_class_id',
+      meetings: 'class_dates',
+      room: 'facility_id',
+      faculty: 'faculties',
+      max: 'max_class_size',
+      active: 'active_class_size',
+      consent: 'consent',
+      status: 'status',
+      topic: 'activity',
+    };
+    const termId = arr.find((r) => r && r.term_id != null)?.term_id ?? null;
+    return { adapter: 'amisClasses', confidence: 0.96, rows: rowsOf(arr, { group: 'classes.data' }), mapping, needsReview: false, notes: [], termId };
+  },
+};
+
 /** SAS-style: { "sas+1": [rows...], "sas": [rows...] }, arbitrary keys holding row arrays (often duplicates). */
 const keyedArraysAdapter = {
   name: 'keyedArrays',
@@ -140,7 +168,7 @@ const genericAdapter = {
   },
 };
 
-export const ADAPTERS = [canonicalAdapter, courseMapAdapter, flatRowsAdapter, keyedArraysAdapter, genericAdapter];
+export const ADAPTERS = [canonicalAdapter, courseMapAdapter, flatRowsAdapter, amisClassesAdapter, keyedArraysAdapter, genericAdapter];
 
 /**
  * Pick the adapter for one file. If the caller supplies a manual mapping
