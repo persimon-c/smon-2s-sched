@@ -27,6 +27,7 @@
     "no7am": true,
     "no4to7pm": true,
     "earlyFriday": true,
+    "noTwoLabsPerDay": true,
     "sasPreferred": true,
     "respectCustom": true,
     "sortBy": "min-max-day"
