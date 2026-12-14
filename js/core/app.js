@@ -40,6 +40,7 @@
       no7am: true,
       no4to7pm: true,
       earlyFriday: true,
+      noTwoLabsPerDay: false,
       sasPreferred: true,
       allowConsent: false,
       diverseResults: true,
@@ -1535,6 +1536,7 @@
         no7am: Boolean(document.getElementById("gen-no-7am")?.checked),
         no4to7pm: Boolean(document.getElementById("gen-no-4to7pm")?.checked),
         earlyFriday: Boolean(document.getElementById("gen-early-friday")?.checked),
+        noTwoLabsPerDay: Boolean(document.getElementById("gen-no-two-labs")?.checked),
         sasPreferred: sasProf === "PREFERRED" || Boolean(document.getElementById("gen-sas-preferred")?.checked),
         allowConsent: Boolean(document.getElementById("gen-allow-consent")?.checked),
         diverseResults: document.getElementById("gen-diverse-results") ? Boolean(document.getElementById("gen-diverse-results").checked) : true,
@@ -1590,6 +1592,7 @@
       if (document.getElementById("gen-no-7am")) document.getElementById("gen-no-7am").checked = Boolean(cfg.no7am);
       if (document.getElementById("gen-no-4to7pm")) document.getElementById("gen-no-4to7pm").checked = Boolean(cfg.no4to7pm);
       if (document.getElementById("gen-early-friday")) document.getElementById("gen-early-friday").checked = Boolean(cfg.earlyFriday);
+      if (document.getElementById("gen-no-two-labs")) document.getElementById("gen-no-two-labs").checked = Boolean(cfg.noTwoLabsPerDay);
       if (document.getElementById("gen-sas-preferred")) document.getElementById("gen-sas-preferred").checked = sasProfVal === "PREFERRED";
       if (document.getElementById("gen-allow-consent")) document.getElementById("gen-allow-consent").checked = Boolean(cfg.allowConsent);
       if (document.getElementById("gen-diverse-results")) document.getElementById("gen-diverse-results").checked = cfg.diverseResults !== false;
@@ -1684,6 +1687,7 @@
       if (cfg.no7am) flags.push("No 7AM");
       if (cfg.no4to7pm) flags.push("No 4–7PM");
       if (cfg.earlyFriday) flags.push("Fri ≤ 4PM");
+      if (cfg.noTwoLabsPerDay) flags.push("1 lab/day");
       if (cfg.allowConsent) flags.push("Consent OK");
       if (cfg.diverseResults === false) flags.push("All variants");
       if (cfg.respectCustom) flags.push("Respect Custom");
