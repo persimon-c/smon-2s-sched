@@ -2,7 +2,7 @@
   "schema": 1,
   "title": "smon's 2nd sem sched",
   "termId": 1262,
-  "updatedAt": "2026-12-01T09:19:45+08:00",
+  "updatedAt": "2026-12-14T21:27:38+08:00",
   "sourceDraftId": null,
   "sectionIds": [
     "CMSC128-T",
@@ -13,8 +13,8 @@
     "CMSC142-ST-4L",
     "CMSC180-CD",
     "CMSC180-CD-3L",
-    "SAS1-V2",
-    "JAP10-E"
+    "JAP10-E",
+    "COMA150-V"
   ],
   "customBlocks": []
 }
