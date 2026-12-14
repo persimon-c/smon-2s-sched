@@ -1742,7 +1742,7 @@
       if (cfg.allowConsent) flags.push("Consent OK");
       if (cfg.diverseResults === false) flags.push("All variants");
       if (cfg.respectCustom) flags.push("Respect Custom");
-      if (cfg.minUnits != null || cfg.maxUnits != null) flags.push(`Units ${cfg.minUnits ?? "0"}–${cfg.maxUnits ?? "∞"}`);
+      if (cfg.minUnits != null || cfg.maxUnits != null) flags.push(cfg.minUnits != null && cfg.minUnits === cfg.maxUnits ? `Units ${cfg.minUnits}` : `Units ${cfg.minUnits ?? "0"}–${cfg.maxUnits ?? "∞"}`);
       if (cfg.freeDay) flags.push(`${cfg.freeDay} free`);
       if (cfg.maxClassDays != null) flags.push(`≤ ${cfg.maxClassDays} days`);
       if (cfg.lunchBlock) flags.push("Lunch free");
