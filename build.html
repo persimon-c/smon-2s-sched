@@ -295,8 +295,8 @@
             </label>
 
             <label class="flex items-center gap-2 text-xs text-planner-ink dark:text-planner-paper cursor-pointer">
-              <input type="checkbox" id="gen-early-friday" checked onchange="persistActiveGeneratorConfig()" class="rounded border-planner-lilac text-planner-deep focus:ring-planner-muted" />
-              <span>Early Friday dismissal (by 4:00 PM)</span>
+              <input type="checkbox" id="gen-shortest-friday" checked onchange="persistActiveGeneratorConfig()" class="rounded border-planner-lilac text-planner-deep focus:ring-planner-muted" />
+              <span title="Rank schedules by the smallest Friday footprint — least time on Friday, then earliest dismissal.">Shortest Friday</span>
             </label>
 
             <label class="flex items-center gap-2 text-xs text-planner-ink dark:text-planner-paper cursor-pointer">
@@ -745,6 +745,6 @@
     </div>
   </div>
 
-  <script src="js/core/app.js?v=20261214a" defer></script>
+  <script src="js/core/app.js?v=20261214b" defer></script>
 </body>
 </html>
