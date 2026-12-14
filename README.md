@@ -21,12 +21,4 @@
 - 🛠️ **build**: drag courses and generate conflict-free schedules
 - 🔗 **share**: link it, download a PNG, or export an .ics for your calendar
 
-### data notes
-
-- **Capacity is advisory.** The current AMIS export reports `active = 0` for every section, so the builder shows `capacity n/a` and cannot filter full sections until a fresh export has real counts.
-- **Consent sections are opt-in.** Sections with consent `D` or `I` are hidden unless you enable “Allow consent-required sections.” For CMSC 191, those sections are currently the only ones offered.
-- **Faculty data is partial.** Only SAS 1 currently carries professor names. Per-course prefer/exclude rules use normalized `LAST, FIRST` matching; missing faculty is treated as “no signal,” not a penalty.
-- **Meetings are validated.** Multi-block meetings are checked individually, and exact duplicate blocks are removed with a warning during import.
-- **Diversity is capped, not forced.** By default the results list shows at most 3 variants per lecture combination. Uncheck “Diverse results” to see every generated variant.
-
 <p align="center"><sub>made with 💜 · さくら · がんばって! 🌸</sub></p>
