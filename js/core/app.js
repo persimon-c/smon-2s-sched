@@ -662,6 +662,7 @@
           state.customBlocks = saved.customBlocks || [];
           refreshAll();
           runScheduleGenerator(true, false);
+          applyOneLabPerDayIfNeeded(true);
         } else {
           runScheduleGenerator(true, true);
         }
@@ -1007,10 +1008,37 @@
       document.getElementById("drop-status-pill").classList.add("hidden");
     }
 
+    function selectedLabConflictDays() {
+      if (!GENERATOR || !GENERATOR.labConflictDays) return [];
+      const sections = [...state.selectedSectionIds].map(id => SECTION_MAP.get(id)).filter(Boolean);
+      return GENERATOR.labConflictDays(sections);
+    }
+
+    function describeLabConflicts(conflicts) {
+      return conflicts.map(([day]) => DAY_NAMES[day] || day).join(", ");
+    }
+
+    function applyOneLabPerDayIfNeeded(announce = false) {
+      if (!document.getElementById("gen-no-two-labs")?.checked) return false;
+      const conflicts = selectedLabConflictDays();
+      if (!conflicts.length) return false;
+      const days = describeLabConflicts(conflicts);
+      if (!state.generatedSchedules.length) {
+        if (announce) showToast(`One lab per day is on, but no compliant schedule was found (2 labs on ${days}).`, "error");
+        return false;
+      }
+      applyGeneratedSchedule(0);
+      if (announce) showToast(`One lab per day is on — switched to a compliant schedule (no double labs on ${days}).`, "info");
+      return true;
+    }
+
     function toggleSectionSelection(secId) {
       const sec = SECTION_MAP.get(secId);
       if (!sec) return;
       const autoPair = document.getElementById("auto-pair-toggle").checked;
+      const adding = !state.selectedSectionIds.has(secId);
+      const snapshot = new Set(state.selectedSectionIds);
+      const beforeConflictDays = new Set(selectedLabConflictDays().map(([day]) => day));
 
       if (state.selectedSectionIds.has(secId)) {
         state.selectedSectionIds.delete(secId);
@@ -1038,6 +1066,15 @@
           }
         }
         state.selectedSectionIds.add(secId);
+      }
+
+      if (adding && sec.type === "LAB") {
+        const newConflicts = selectedLabConflictDays().filter(([day]) => !beforeConflictDays.has(day));
+        if (newConflicts.length) {
+          state.selectedSectionIds = snapshot;
+          showToast(`One lab per day is on — ${sec.courseCode} ${sec.section} would be a second lab on ${describeLabConflicts(newConflicts)}.`, "error");
+          return;
+        }
       }
 
       refreshAll();
@@ -1627,6 +1664,20 @@
       } catch {}
     }
 
+    function onOneLabPerDayToggle(checked) {
+      persistActiveGeneratorConfig();
+      if (!checked) return;
+      const conflicts = selectedLabConflictDays();
+      if (!conflicts.length) return;
+      const days = describeLabConflicts(conflicts);
+      runScheduleGenerator(true, true);
+      if (state.generatedSchedules.length) {
+        showToast(`One lab per day is on — replaced the extra lab on ${days} with a compliant schedule.`, "info");
+      } else {
+        showToast(`One lab per day is on, but no compliant schedule was found (2 labs on ${days}).`, "error");
+      }
+    }
+
     function resetGeneratorToDefault() {
       applyGeneratorConfig(DEFAULT_GENERATOR_CONFIG);
       persistActiveGeneratorConfig();
@@ -1974,6 +2025,13 @@
       const pinned = state.pinnedSchedules[idx];
       if (!pinned) return;
       const ids = pinned.sectionIds.filter(id => SECTION_MAP.has(id));
+      if (document.getElementById("gen-no-two-labs")?.checked && GENERATOR?.labConflictDays) {
+        const conflicts = GENERATOR.labConflictDays(ids.map(id => SECTION_MAP.get(id)).filter(Boolean));
+        if (conflicts.length) {
+          showToast(`That pinned schedule has 2 labs on ${describeLabConflicts(conflicts)} — one lab per day is on.`, "error");
+          return;
+        }
+      }
       state.selectedSectionIds = new Set(ids);
       refreshAll();
       showToast("Applied pinned schedule.", "success");
