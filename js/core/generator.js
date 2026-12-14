@@ -28,18 +28,22 @@ export function sectionMatchesDayFilter(section, filterVal) {
   return sectionMeetings(section).every((meeting) => matchesDayFilter(meeting.days || [], filterVal));
 }
 
-function twoLabsOnOneDay(sections) {
-  const labDays = new Set();
+export function labConflictDays(sections) {
+  const labDays = new Map();
   for (const section of sections) {
     if (section.type !== 'LAB') continue;
     for (const meeting of sectionMeetings(section)) {
       for (const day of meeting.days || []) {
-        if (labDays.has(day)) return true;
-        labDays.add(day);
+        if (!labDays.has(day)) labDays.set(day, []);
+        labDays.get(day).push(section);
       }
     }
   }
-  return false;
+  return [...labDays.entries()].filter(([, list]) => list.length > 1);
+}
+
+function twoLabsOnOneDay(sections) {
+  return labConflictDays(sections).length > 0;
 }
 
 export function blocksOverlap(listA, listB) {
