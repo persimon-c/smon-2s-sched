@@ -1,5 +1,5 @@
 import { loadSiteData, resolveSectionMap } from './core/catalog.js?v=20261201i';
-import { generateSchedules, describeConfig } from './core/generator.js?v=20261201i';
+import { generateSchedules, describeConfig } from './core/generator.js?v=20261214b';
 import { encodeShare, decodeShare, decodeConfig } from './share.js?v=20261201i';
 
 const DAYS = ['M', 'T', 'W', 'Th', 'F', 'S'];
@@ -207,7 +207,7 @@ function defaultPlannerConfig() {
     sasProf: generator.sasProf || 'ALL',
     no7am: Boolean(generator.no7am),
     no4to7pm: Boolean(generator.no4to7pm),
-    earlyFriday: Boolean(generator.earlyFriday),
+    shortestFriday: Boolean(generator.shortestFriday ?? generator.earlyFriday),
     sortBy: generator.sortBy || 'min-max-day',
     minUnits: generator.minUnits ?? null,
     maxUnits: generator.maxUnits ?? null,
@@ -300,7 +300,7 @@ function readPlannerConfig() {
     sasProf: $('planner-sas-prof').value,
     no7am: $('planner-no-7am').checked,
     no4to7pm: $('planner-no-4to7pm').checked,
-    earlyFriday: $('planner-early-friday').checked,
+    shortestFriday: $('planner-shortest-friday').checked,
     sortBy: $('planner-sort').value,
     minUnits: plannerNumber('planner-min-units'),
     maxUnits: plannerNumber('planner-max-units'),
@@ -323,7 +323,9 @@ function readPlannerConfig() {
 }
 
 function writePlannerConfig(config) {
-  const cfg = { ...defaultPlannerConfig(), ...(config || {}) };
+  const incoming = config || {};
+  const cfg = { ...defaultPlannerConfig(), ...incoming };
+  if (incoming.shortestFriday === undefined && incoming.earlyFriday !== undefined) cfg.shortestFriday = incoming.earlyFriday;
   state.plannerConfig = cfg;
   const checked = new Set(cfg.checkedCodes || []);
   document.querySelectorAll('.planner-course-cb').forEach((cb) => { cb.checked = checked.has(cb.dataset.code); });
@@ -337,7 +339,7 @@ function writePlannerConfig(config) {
   });
   $('planner-no-7am').checked = Boolean(cfg.no7am);
   $('planner-no-4to7pm').checked = Boolean(cfg.no4to7pm);
-  $('planner-early-friday').checked = Boolean(cfg.earlyFriday);
+  $('planner-shortest-friday').checked = Boolean(cfg.shortestFriday ?? cfg.earlyFriday);
   $('planner-sort').value = [...$('planner-sort').options].some((option) => option.value === cfg.sortBy) ? cfg.sortBy : 'min-max-day';
   const setValue = (id, value) => {
     const el = $(id);
