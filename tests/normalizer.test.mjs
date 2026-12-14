@@ -14,6 +14,7 @@ const load = (rel) => JSON.parse(readFileSync(join(here, rel), 'utf8'));
 const fx = (name) => ({ name: `${name}.json`, json: load(`fixtures/AmisTerm1262_${name}.json`) });
 // Same order as the planner's catalog, so first-appearance colors line up (CMSC, SAS 1, JAP 10).
 const THREE = () => [fx('CMSC'), fx('SAS1'), fx('JAP10')];
+const API_PAIR = () => [fx('COMA150'), fx('ENG10')];
 const OPTS = { unitsByCode: { 'SAS 1': 3 } };
 const legacyRef = load('reference/legacy-catalog.1262.json');
 
@@ -84,6 +85,35 @@ test('detects all three AMIS shapes', () => {
   assert.equal(by['JAP10.json'].adapter, 'flatRows');
   assert.equal(report.termId, 1262);
   assert.equal(report.ok, true);
+});
+
+// ---------- AMIS student classes API shape ----------
+test('normalizes the AMIS student classes API shape (classes.data)', () => {
+  const { sections, report } = normalizeMany(API_PAIR());
+  const by = Object.fromEntries(report.files.map((f) => [f.name, f]));
+  assert.equal(by['COMA150.json'].adapter, 'amisClasses');
+  assert.equal(by['ENG10.json'].adapter, 'amisClasses');
+  assert.equal(by['COMA150.json'].needsReview, false);
+  assert.equal(by['ENG10.json'].needsReview, false);
+  assert.equal(report.termId, 1262);
+  assert.equal(report.ok, true);
+  assert.equal(report.perCourse['COMA 150'].sections, 11);
+  assert.equal(report.perCourse['ENG 10'].sections, 17);
+  assert.equal(report.totals.hiddenInAmis, 0, 'hide_faculty is not a hidden-section flag');
+
+  const coma = sections.find((s) => s.id === 'COMA150-D1');
+  assert.equal(coma.title, 'Workplace Communication');
+  assert.equal(coma.units, 3);
+  assert.equal(coma.room, 'CAS B04');
+  assert.deepEqual(coma.meetings, [{ days: ['W', 'F'], start: 690, end: 780 }]);
+  assert.deepEqual(coma.slots, { max: 25, active: 0 });
+  assert.equal(coma.consent, 'N');
+
+  const eng = sections.find((s) => s.id === 'ENG10-Z2');
+  assert.deepEqual(eng.meetings, [{ days: ['T', 'Th'], start: 1050, end: 1140 }]);
+  assert.equal(eng.title, 'Writing of Scientific Papers');
+  assert.equal(report.catalogStatus.capacity.stale, true);
+  assert.deepEqual(scanForLeaks(toCatalogFile(sections)), []);
 });
 
 test('SAS1: the repeated "sas" key is removed (20 exact duplicates)', () => {
@@ -200,7 +230,7 @@ test('output contains no private fields (UUIDs, user/faculty ids, timestamps)', 
 });
 
 test('fixtures committed to the repo are free of private data', () => {
-  for (const n of ['CMSC', 'SAS1', 'JAP10']) {
+  for (const n of ['CMSC', 'SAS1', 'JAP10', 'COMA150', 'ENG10']) {
     const text = readFileSync(join(here, `fixtures/AmisTerm1262_${n}.json`), 'utf8').replace(/"(parent_)?class_id"/g, '"cid"');
     assert.deepEqual(scanForLeaks(text), [], `${n} fixture`);
   }
