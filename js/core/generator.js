@@ -28,6 +28,20 @@ export function sectionMatchesDayFilter(section, filterVal) {
   return sectionMeetings(section).every((meeting) => matchesDayFilter(meeting.days || [], filterVal));
 }
 
+function twoLabsOnOneDay(sections) {
+  const labDays = new Set();
+  for (const section of sections) {
+    if (section.type !== 'LAB') continue;
+    for (const meeting of sectionMeetings(section)) {
+      for (const day of meeting.days || []) {
+        if (labDays.has(day)) return true;
+        labDays.add(day);
+      }
+    }
+  }
+  return false;
+}
+
 export function blocksOverlap(listA, listB) {
   for (const a of listA) {
     for (const meetingA of sectionMeetings(a)) {
@@ -578,9 +592,10 @@ export function generateSchedules(courses, config, { maxSolutions = 2500, maxNod
     }
 
     for (const bundle of pools[index]) {
-      if (!blocksOverlap(bundle, chosenSections)) {
-        backtrack(index + 1, chosenSections.concat(bundle));
-      }
+      if (blocksOverlap(bundle, chosenSections)) continue;
+      const next = chosenSections.concat(bundle);
+      if (config.noTwoLabsPerDay && twoLabsOnOneDay(next)) continue;
+      backtrack(index + 1, next);
     }
   }
 
@@ -692,6 +707,7 @@ export function describeConfig(config, courses = []) {
   if (config.no7am) flags.push('no 7 AM');
   if (config.no4to7pm) flags.push('no 4–7 PM');
   if (config.earlyFriday) flags.push('Friday by 4 PM');
+  if (config.noTwoLabsPerDay) flags.push('one lab per day');
   if (config.lunchBlock) flags.push('lunch free');
   const minUnits = asNumber(config.minUnits);
   const maxUnits = asNumber(config.maxUnits);
