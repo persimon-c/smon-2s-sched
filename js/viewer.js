@@ -1,5 +1,5 @@
 import { loadSiteData, resolveSectionMap } from './core/catalog.js?v=20261201i';
-import { generateSchedules, describeConfig } from './core/generator.js?v=20261214b';
+import { generateSchedules, describeConfig } from './core/generator.js?v=20261214c';
 import { encodeShare, decodeShare, decodeConfig } from './share.js?v=20261201i';
 
 const DAYS = ['M', 'T', 'W', 'Th', 'F', 'S'];
@@ -208,6 +208,9 @@ function defaultPlannerConfig() {
     no7am: Boolean(generator.no7am),
     no4to7pm: Boolean(generator.no4to7pm),
     shortestFriday: Boolean(generator.shortestFriday ?? generator.earlyFriday),
+    noTwoLabsPerDay: Boolean(generator.noTwoLabsPerDay),
+    diverseResults: generator.diverseResults !== false,
+    maxPerLecSignature: generator.maxPerLecSignature ?? 3,
     sortBy: generator.sortBy || 'min-max-day',
     minUnits: generator.minUnits ?? null,
     maxUnits: generator.maxUnits ?? null,
@@ -373,7 +376,10 @@ function renderPlannerSummary() {
 }
 
 function persistPlannerConfig() {
-  try { localStorage.setItem(PLANNER_STORAGE, JSON.stringify(readPlannerConfig())); } catch {}
+  try {
+    const config = { ...state.plannerConfig, ...readPlannerConfig() };
+    localStorage.setItem(PLANNER_STORAGE, JSON.stringify(config));
+  } catch {}
 }
 
 function setPlannerOpen(open) {
@@ -465,7 +471,7 @@ function clearPlannerResults() {
 }
 
 function runPlanner() {
-  const config = readPlannerConfig();
+  const config = { ...state.plannerConfig, ...readPlannerConfig() };
   state.plannerConfig = config;
   persistPlannerConfig();
   renderPlannerSummary();
@@ -1016,6 +1022,22 @@ function debounce(fn, wait) {
   };
 }
 
+function autoOpenCombinations() {
+  showPublished();
+  setPlannerOpen(true);
+  runPlanner();
+  const publishedIds = state.data?.published?.sectionIds || [];
+  const publishedSet = new Set(publishedIds);
+  const index = publishedIds.length
+    ? state.plannerSolutions.findIndex((solution) => (
+      solution.sections.length === publishedIds.length
+      && solution.sections.every((section) => publishedSet.has(section.id))
+    ))
+    : -1;
+  if (index > 0) previewPlannerSolution(index);
+  else if (index < 0) showPublished();
+}
+
 async function loadFromHash() {
   const config = await decodeConfig(location.hash);
   if (config) {
@@ -1027,7 +1049,7 @@ async function loadFromHash() {
   }
   const shared = await decodeShare(location.hash);
   if (shared) showShared(shared);
-  else showPublished();
+  else autoOpenCombinations();
 }
 
 async function init() {
@@ -1067,7 +1089,7 @@ async function init() {
   });
   $('planner-panel').addEventListener('change', () => {
     persistPlannerConfig();
-    state.plannerConfig = readPlannerConfig();
+    state.plannerConfig = { ...state.plannerConfig, ...readPlannerConfig() };
     renderPlannerSummary();
   });
   $('sheet-close').addEventListener('click', closeSheet);
