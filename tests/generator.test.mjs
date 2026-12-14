@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { toLegacyCatalog } from '../js/normalizer/index.js';
 import {
   matchesDayFilter, blocksOverlap, evaluateSchedule, buildCoursePools, sectionMatchesDayFilter,
   sortSolutions, paretoFrontier, generateSchedules, validateCatalog, describeConfig,
@@ -438,4 +440,18 @@ test('validateCatalog flags duplicate ids, bad times, and orphan labs', () => {
   assert.ok(issues.some((i) => /unknown day/.test(i.message)));
   assert.ok(issues.some((i) => /no lecture parent/.test(i.message)));
   assert.ok(issues.some((i) => /Duplicate course code/.test(i.message)));
+});
+
+test('default preset reproduces the published schedule', () => {
+  const catalog = JSON.parse(readFileSync(new URL('../data/catalog.1262.json', import.meta.url), 'utf8'));
+  const presets = JSON.parse(readFileSync(new URL('../presets/smon.json', import.meta.url), 'utf8'));
+  const published = JSON.parse(readFileSync(new URL('../data/published.json', import.meta.url), 'utf8'));
+  const courses = toLegacyCatalog(catalog.sections || []);
+  const result = generateSchedules(courses, presets.generator);
+  const publishedSet = new Set(published.sectionIds);
+  const match = result.solutions.find((solution) => (
+    solution.sections.length === published.sectionIds.length
+    && solution.sections.every((section) => publishedSet.has(section.id))
+  ));
+  assert.ok(match, 'published combination should be among preset-generated solutions');
 });
