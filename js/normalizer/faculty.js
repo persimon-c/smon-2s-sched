@@ -10,6 +10,33 @@ export function normalizeFacultyName(value) {
 }
 
 /**
+ * Display-only initials: "ALAGAD, KRISTINE RELOVA" -> "K.R.A.".
+ * Multiple names separated by " / " are formatted individually; TBA passes through.
+ */
+export function facultyInitials(value) {
+  const text = String(value ?? '').trim();
+  if (!text) return '';
+  if (NONE_RE.test(text)) return text;
+  return text
+    .split(/\s+\/\s+/)
+    .map((part) => {
+      const raw = part.trim();
+      if (!raw) return '';
+      if (NONE_RE.test(raw)) return raw;
+      const hasComma = raw.includes(',');
+      const [lastPart, givenPart = ''] = hasComma ? raw.split(/\s*,\s*/, 2) : ['', raw];
+      const ordered = hasComma ? `${givenPart} ${lastPart}` : givenPart;
+      return ordered
+        .split(/[^\p{L}]+/u)
+        .filter(Boolean)
+        .map((token) => `${token[0].toUpperCase()}.`)
+        .join('');
+    })
+    .filter(Boolean)
+    .join(' / ');
+}
+
+/**
  * Match key that survives "LAST, FIRST M." vs "LAST, FIRST MIDDLE" differences.
  * "ALAGAD, KRISTINE R." and "ALAGAD, KRISTINE RELOVA" -> "ALAGAD|KRISTINE".
  */
