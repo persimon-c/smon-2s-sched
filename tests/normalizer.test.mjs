@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import {
   normalizeMany, normalizeAmis, toLegacyCatalog, toCatalogFile, diffCatalogs, catalogStatus,
   parseDays, parseTime, parseTimeRange, parseMeetings, extractFacultyNames, scanForLeaks,
-  normalizeFacultyName, facultyMatchKey,
+  normalizeFacultyName, facultyMatchKey, facultyInitials,
 } from '../js/normalizer/index.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -74,6 +74,15 @@ test('normalizeFacultyName / facultyMatchKey: canonical display and initials-saf
   assert.equal(facultyMatchKey('ALAGAD, KRISTINE R.'), 'ALAGAD|KRISTINE');
   assert.equal(facultyMatchKey('ALAGAD, KRISTINE RELOVA'), 'ALAGAD|KRISTINE');
   assert.equal(facultyMatchKey('TBA'), '');
+});
+
+test('facultyInitials: first-middle-last display initials, keeping TBA and multiple names', () => {
+  assert.equal(facultyInitials('ALAGAD, KRISTINE RELOVA'), 'K.R.A.');
+  assert.equal(facultyInitials('ALAGAD, KRISTINE R.'), 'K.R.A.');
+  assert.equal(facultyInitials('BANDOY, LAARNI LEE V.'), 'L.L.V.B.');
+  assert.equal(facultyInitials('TBA'), 'TBA');
+  assert.equal(facultyInitials('ALAGAD, KRISTINE R. / DAYAO, JOYCE O.'), 'K.R.A. / J.O.D.');
+  assert.equal(facultyInitials(''), '');
 });
 
 // ---------- shape detection on the three real exports ----------
