@@ -14,7 +14,7 @@
       pink:    { bg: "bg-pink-50/90 dark:bg-pink-950/60", border: "border-pink-200 border-l-pink-400 dark:border-pink-800 dark:border-l-pink-500", accent: "bg-pink-500", text: "text-planner-ink dark:text-pink-100", sub: "text-pink-800/80 dark:text-pink-300" },
       indigo:  { bg: "bg-indigo-50/95 dark:bg-indigo-950/65", border: "border-indigo-200 border-l-indigo-400 dark:border-indigo-800 dark:border-l-indigo-500", accent: "bg-indigo-500", text: "text-planner-ink dark:text-indigo-100", sub: "text-indigo-800/80 dark:text-indigo-300" },
       cyan:    { bg: "bg-cyan-50/90 dark:bg-cyan-950/60", border: "border-cyan-200 border-l-cyan-400 dark:border-cyan-800 dark:border-l-cyan-500", accent: "bg-cyan-500", text: "text-planner-ink dark:text-cyan-100", sub: "text-cyan-800/80 dark:text-cyan-300" },
-      slate:   { bg: "bg-planner-lavender/70 dark:bg-planner-plum-surface/90", border: "border-planner-dusty border-l-planner-muted dark:border-planner-lilac/40 dark:border-l-planner-lilac", accent: "bg-planner-muted", text: "text-planner-ink dark:text-planner-paper", sub: "text-planner-deep/80 dark:text-planner-dusty" }
+      slate:   { bg: "bg-planner-lavender/70 dark:bg-planner-plum-surface/90", border: "border-planner-dusty-deco border-l-planner-muted dark:border-planner-lilac/40 dark:border-l-planner-lilac", accent: "bg-planner-muted", text: "text-planner-ink dark:text-planner-paper", sub: "text-planner-deep/80 dark:text-planner-ink-soft" }
     };
 
     const DAYS = ["M", "T", "W", "Th", "F", "S"];
@@ -364,7 +364,7 @@
         return;
       }
 
-      reportEl.innerHTML = `<span class="text-planner-muted dark:text-planner-dusty">Parsing ${files.length} file${files.length === 1 ? "" : "s"} locally…</span>`;
+      reportEl.innerHTML = `<span class="text-planner-muted dark:text-planner-ink-soft">Parsing ${files.length} file${files.length === 1 ? "" : "s"} locally…</span>`;
 
       const payloads = [];
       const readErrors = [];
@@ -399,14 +399,14 @@
       const levelBadge = {
         error: "bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300",
         warn: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
-        info: "bg-planner-lavender text-planner-ink/80 dark:bg-planner-plum-elevated dark:text-planner-dusty"
+        info: "bg-planner-lavender text-planner-ink/80 dark:bg-planner-plum-elevated dark:text-planner-ink-soft"
       };
       const counts = { error: 0, warn: 0, info: 0 };
       report.issues.forEach(i => { counts[i.level] = (counts[i.level] || 0) + 1; });
       const issueRows = report.issues.slice(0, 60).map(i => `
         <li class="flex items-start gap-1.5 py-1 border-t border-planner-lavender dark:border-planner-plum-elevated first:border-0">
-          <span class="shrink-0 px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase ${levelBadge[i.level] || levelBadge.info}">${i.level}</span>
-          <span class="min-w-0 break-words">${escapeHtml(i.file ? `${i.file}: ` : "")}${escapeHtml(i.message)}${i.row ? ` <span class="font-mono text-planner-muted dark:text-planner-dusty">(${escapeHtml(i.row)})</span>` : ""}</span>
+          <span class="shrink-0 px-1.5 py-0.5 rounded-md text-2xs font-bold uppercase ${levelBadge[i.level] || levelBadge.info}">${i.level}</span>
+          <span class="min-w-0 break-words">${escapeHtml(i.file ? `${i.file}: ` : "")}${escapeHtml(i.message)}${i.row ? ` <span class="font-mono text-planner-muted dark:text-planner-ink-soft">(${escapeHtml(i.row)})</span>` : ""}</span>
         </li>`).join("");
       const fileRows = report.files.map(f => `
         <tr class="border-t border-planner-lavender dark:border-planner-plum-elevated">
@@ -423,23 +423,23 @@
         </div>
         ${readErrors.length ? `<ul class="mt-2 list-disc list-inside text-rose-600 dark:text-rose-400">${readErrors.map(e => `<li>${escapeHtml(e)}</li>`).join("")}</ul>` : ""}
         <div class="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-          <div class="rounded-lg border border-planner-lilac/50 dark:border-planner-plum-elevated px-2 py-1"><div class="text-planner-muted dark:text-planner-dusty">Courses</div><div class="font-bold text-planner-ink dark:text-planner-paper">${t.courses}</div></div>
-          <div class="rounded-lg border border-planner-lilac/50 dark:border-planner-plum-elevated px-2 py-1"><div class="text-planner-muted dark:text-planner-dusty">Sections</div><div class="font-bold text-planner-ink dark:text-planner-paper">${t.sections}</div></div>
-          <div class="rounded-lg border border-planner-lilac/50 dark:border-planner-plum-elevated px-2 py-1"><div class="text-planner-muted dark:text-planner-dusty">Rows read</div><div class="font-bold text-planner-ink dark:text-planner-paper">${t.rowsRead}</div></div>
-          <div class="rounded-lg border border-planner-lilac/50 dark:border-planner-plum-elevated px-2 py-1"><div class="text-planner-muted dark:text-planner-dusty">Problems</div><div class="font-bold text-planner-ink dark:text-planner-paper">${counts.error} err · ${counts.warn} warn</div></div>
+          <div class="rounded-lg border border-planner-lilac/50 dark:border-planner-plum-elevated px-2 py-1"><div class="text-planner-muted dark:text-planner-ink-soft">Courses</div><div class="font-bold text-planner-ink dark:text-planner-paper">${t.courses}</div></div>
+          <div class="rounded-lg border border-planner-lilac/50 dark:border-planner-plum-elevated px-2 py-1"><div class="text-planner-muted dark:text-planner-ink-soft">Sections</div><div class="font-bold text-planner-ink dark:text-planner-paper">${t.sections}</div></div>
+          <div class="rounded-lg border border-planner-lilac/50 dark:border-planner-plum-elevated px-2 py-1"><div class="text-planner-muted dark:text-planner-ink-soft">Rows read</div><div class="font-bold text-planner-ink dark:text-planner-paper">${t.rowsRead}</div></div>
+          <div class="rounded-lg border border-planner-lilac/50 dark:border-planner-plum-elevated px-2 py-1"><div class="text-planner-muted dark:text-planner-ink-soft">Problems</div><div class="font-bold text-planner-ink dark:text-planner-paper">${counts.error} err · ${counts.warn} warn</div></div>
         </div>
         <div class="mt-2 rounded-xl border border-planner-lilac/50 dark:border-planner-plum-elevated overflow-hidden">
-          <table class="w-full text-[10px]">
-            <thead class="bg-planner-lavender/50 dark:bg-planner-plum-elevated text-planner-muted dark:text-planner-dusty">
+          <table class="w-full text-2xs">
+            <thead class="bg-planner-lavender/50 dark:bg-planner-plum-elevated text-planner-muted dark:text-planner-ink-soft">
               <tr><th class="text-left px-2 py-1 font-semibold">File</th><th class="text-left px-2 py-1 font-semibold">Shape</th><th class="text-right px-2 py-1 font-semibold">Rows</th><th class="text-right px-2 py-1 font-semibold">Sections</th><th class="text-right px-2 py-1 font-semibold">Match</th></tr>
             </thead>
             <tbody>${fileRows}</tbody>
           </table>
         </div>
         ${report.issues.length ? `<ul class="mt-2 max-h-40 overflow-y-auto rounded-xl border border-planner-lilac/50 dark:border-planner-plum-elevated px-2 py-1">${issueRows}</ul>` : ""}
-        ${report.issues.length > 60 ? `<div class="mt-1 text-planner-muted dark:text-planner-dusty">…and ${report.issues.length - 60} more issue(s).</div>` : ""}
-        <div class="mt-2 text-planner-muted dark:text-planner-dusty">${t.excludedInactive} inactive and ${t.hiddenInAmis} hidden AMIS row(s) noted; ${t.labsWithoutLecture} lab(s) without a linked lecture.</div>
-        <div class="mt-1 rounded-lg border border-planner-pastel dark:border-planner-plum-elevated px-2 py-1 text-planner-muted dark:text-planner-dusty">
+        ${report.issues.length > 60 ? `<div class="mt-1 text-planner-muted dark:text-planner-ink-soft">…and ${report.issues.length - 60} more issue(s).</div>` : ""}
+        <div class="mt-2 text-planner-muted dark:text-planner-ink-soft">${t.excludedInactive} inactive and ${t.hiddenInAmis} hidden AMIS row(s) noted; ${t.labsWithoutLecture} lab(s) without a linked lecture.</div>
+        <div class="mt-1 rounded-lg border border-planner-pastel dark:border-planner-plum-elevated px-2 py-1 text-planner-muted dark:text-planner-ink-soft">
           <div><strong class="text-planner-ink dark:text-planner-paper">Meetings:</strong> ${t.meetings ?? 0} total · ${t.multiMeetingSections ?? 0} multi-meeting · ${t.invalidMeetings ?? 0} invalid · ${t.duplicateMeetingSections ?? 0} duplicate-meeting section(s)</div>
           <div><strong class="text-planner-ink dark:text-planner-paper">Capacity:</strong> ${report.catalogStatus?.capacity?.positive
             ? `${report.catalogStatus.capacity.positive} section(s) report live counts`
@@ -459,7 +459,7 @@
         <div class="mt-2 rounded-xl border ${errors.length ? "border-rose-200 dark:border-rose-900" : "border-amber-200 dark:border-amber-900"} px-2 py-1.5">
           <div class="font-semibold ${errors.length ? "text-rose-700 dark:text-rose-300" : "text-amber-700 dark:text-amber-300"}">Catalog check: ${errors.length} error(s), ${issues.length - errors.length} warning(s)</div>
           <ul class="mt-1 list-disc list-inside space-y-0.5 max-h-32 overflow-y-auto">${rows}</ul>
-          ${issues.length > 40 ? `<div class="text-planner-muted dark:text-planner-dusty">...and ${issues.length - 40} more.</div>` : ""}
+          ${issues.length > 40 ? `<div class="text-planner-muted dark:text-planner-ink-soft">...and ${issues.length - 40} more.</div>` : ""}
         </div>`;
     }
 
@@ -691,7 +691,7 @@
         const m = GRID_START + i * SLOT_MINS;
         const cell = document.createElement("div");
         cell.style.height = `${ROW_HEIGHT_PX}px`;
-        cell.className = `px-1.5 flex items-start justify-end text-[10px] font-mono leading-none pt-1 ${
+        cell.className = `px-1.5 flex items-start justify-end text-2xs font-mono leading-none pt-1 ${
           m % 60 === 0
             ? "border-t border-planner-pastel dark:border-planner-lilac/30 font-semibold text-planner-deep dark:text-planner-pastel"
             : "border-t border-dashed border-planner-pastel/45 dark:border-planner-lilac/15 text-transparent"
@@ -786,7 +786,7 @@
         const style = course ? COLOR_STYLES[course.color] : null;
         const dotHtml = style ? `<span class="w-2 h-2 rounded-full ${style.accent}"></span>` : "";
         const badgeHtml = selectedCount > 0
-          ? `<span class="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${isActive ? "bg-white/25 text-white" : "bg-planner-pastel/80 dark:bg-planner-plum-elevated text-planner-deep dark:text-planner-pastel"}">${selectedCount}</span>`
+          ? `<span class="px-1.5 py-0.2 rounded-full text-2xs font-extrabold ${isActive ? "bg-white/25 text-white" : "bg-planner-pastel/80 dark:bg-planner-plum-elevated text-planner-deep dark:text-planner-pastel"}">${selectedCount}</span>`
           : "";
 
         return `
@@ -807,15 +807,15 @@
       const no4to7Btn = document.getElementById("palette-no-4to7-btn");
       if (no4to7Btn) {
         no4to7Btn.className = state.paletteNo4to7Only
-          ? "px-2.5 py-1.5 rounded-xl text-[11px] font-bold border bg-planner-deep text-white border-planner-deep dark:bg-planner-muted dark:text-planner-plum-deep dark:border-planner-muted shadow-2xs transition flex items-center gap-1"
-          : "px-2.5 py-1.5 rounded-xl text-[11px] font-bold border bg-planner-paper dark:bg-planner-plum-surface text-planner-ink dark:text-planner-paper border-planner-pastel dark:border-planner-lilac/40 hover:bg-planner-lavender dark:hover:bg-planner-plum-elevated transition flex items-center gap-1";
+          ? "px-2.5 py-1.5 rounded-xl text-xs font-bold border bg-planner-deep text-white border-planner-deep dark:bg-planner-muted dark:text-planner-plum-deep dark:border-planner-muted shadow-2xs transition flex items-center gap-1"
+          : "px-2.5 py-1.5 rounded-xl text-xs font-bold border bg-planner-paper dark:bg-planner-plum-surface text-planner-ink dark:text-planner-paper border-planner-pastel dark:border-planner-lilac/40 hover:bg-planner-lavender dark:hover:bg-planner-plum-elevated transition flex items-center gap-1";
       }
 
       const earlyFriBtn = document.getElementById("palette-early-fri-btn");
       if (earlyFriBtn) {
         earlyFriBtn.className = state.paletteEarlyFridayOnly
-          ? "px-2.5 py-1.5 rounded-xl text-[11px] font-bold border bg-planner-deep text-white border-planner-deep dark:bg-planner-muted dark:text-planner-plum-deep dark:border-planner-muted shadow-2xs transition flex items-center gap-1"
-          : "px-2.5 py-1.5 rounded-xl text-[11px] font-bold border bg-planner-paper dark:bg-planner-plum-surface text-planner-ink dark:text-planner-paper border-planner-pastel dark:border-planner-lilac/40 hover:bg-planner-lavender dark:hover:bg-planner-plum-elevated transition flex items-center gap-1";
+          ? "px-2.5 py-1.5 rounded-xl text-xs font-bold border bg-planner-deep text-white border-planner-deep dark:bg-planner-muted dark:text-planner-plum-deep dark:border-planner-muted shadow-2xs transition flex items-center gap-1"
+          : "px-2.5 py-1.5 rounded-xl text-xs font-bold border bg-planner-paper dark:bg-planner-plum-surface text-planner-ink dark:text-planner-paper border-planner-pastel dark:border-planner-lilac/40 hover:bg-planner-lavender dark:hover:bg-planner-plum-elevated transition flex items-center gap-1";
       }
 
       const sasWrap = document.getElementById("sas-pref-pill-wrap");
@@ -825,8 +825,8 @@
         sasWrap.classList.remove("hidden");
         const isPrefOnly = state.sasProfFilter === "PREFERRED";
         sasBtn.className = isPrefOnly
-          ? "px-2.5 py-1.5 rounded-xl text-[11px] font-bold border bg-teal-600 text-white border-teal-600 shadow-2xs transition flex items-center gap-1"
-          : "px-2.5 py-1.5 rounded-xl text-[11px] font-bold border bg-teal-50 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300 border-teal-200 dark:border-teal-800 transition flex items-center gap-1";
+          ? "px-2.5 py-1.5 rounded-xl text-xs font-bold border bg-teal-600 text-white border-teal-600 shadow-2xs transition flex items-center gap-1"
+          : "px-2.5 py-1.5 rounded-xl text-xs font-bold border bg-teal-50 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300 border-teal-200 dark:border-teal-800 transition flex items-center gap-1";
         if (sasSelect) sasSelect.value = state.sasProfFilter;
       } else {
         sasWrap.classList.add("hidden");
@@ -853,7 +853,7 @@
       });
 
       if (sections.length === 0) {
-        grid.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-planner-muted dark:text-planner-dusty">No matching sections found. Try clearing your filter ( ´ ▽ \` )ﾉ</div>`;
+        grid.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-planner-muted dark:text-planner-ink-soft">No matching sections found. Try clearing your filter ( ´ ▽ \` )ﾉ</div>`;
         return;
       }
 
@@ -874,20 +874,20 @@
                class="draggable-card rounded-xl border p-2.5 transition-all flex flex-col justify-between gap-1.5 ${isSelected ? `${style.bg} ${style.border} ring-2 ring-planner-deep/60 dark:ring-planner-lilac/60 ${style.text}` : "bg-white dark:bg-planner-plum border-planner-pastel dark:border-planner-lilac/35 hover:border-planner-muted dark:hover:border-planner-lilac shadow-2xs"}">
             <div class="flex items-center justify-between gap-1">
               <div class="flex items-center gap-1.5 min-w-0">
-                <span class="text-planner-muted text-[11px] leading-none" aria-hidden="true">⋮⋮</span>
+                <span class="text-planner-muted text-xs leading-none" aria-hidden="true">⋮⋮</span>
                 <span class="w-2 h-2 rounded-full ${style.accent} shrink-0"></span>
                 <span class="text-xs font-extrabold truncate">${sec.courseCode}</span>
                 <span class="font-mono text-xs font-bold px-1.5 py-0.2 rounded bg-planner-lavender/70 dark:bg-planner-plum-surface text-planner-ink dark:text-planner-paper">${sec.section}</span>
               </div>
-              <span class="text-[9px] font-bold px-1.5 py-0.5 rounded uppercase ${sec.type === "LAB" ? "bg-planner-pastel/70 text-planner-ink dark:bg-planner-plum-elevated dark:text-planner-pastel" : "bg-planner-lavender/70 text-planner-deep dark:bg-planner-plum-surface dark:text-planner-dusty"}">${sec.type}</span>
+              <span class="text-2xs font-bold px-1.5 py-0.5 rounded uppercase ${sec.type === "LAB" ? "bg-planner-pastel/70 text-planner-ink dark:bg-planner-plum-elevated dark:text-planner-pastel" : "bg-planner-lavender/70 text-planner-deep dark:bg-planner-plum-surface dark:text-planner-ink-soft"}">${sec.type}</span>
             </div>
 
-            <div class="text-[11px] font-semibold text-planner-ink dark:text-planner-paper flex items-center justify-between">
+            <div class="text-xs font-semibold text-planner-ink dark:text-planner-paper flex items-center justify-between">
               <span>${timeStr}</span>
-              <span class="text-[10px] font-normal text-planner-muted dark:text-planner-dusty">${sec.room}</span>
+              <span class="text-2xs font-normal text-planner-muted dark:text-planner-ink-soft">${sec.room}</span>
             </div>
 
-            <div class="flex items-center justify-between gap-1 pt-1 border-t border-planner-pastel/60 dark:border-planner-lilac/25 text-[10px] text-planner-ink/70 dark:text-planner-dusty">
+            <div class="flex items-center justify-between gap-1 pt-1 border-t border-planner-pastel/60 dark:border-planner-lilac/25 text-2xs text-planner-ink/70 dark:text-planner-ink-soft">
               <span class="truncate">${subLine}</span>
               <button type="button" onclick="event.stopPropagation(); toggleSectionSelection('${sec.id}')" class="shrink-0 px-2 py-0.5 rounded-lg font-bold transition ${isSelected ? "bg-planner-deep text-white dark:bg-planner-muted dark:text-planner-plum-deep" : "bg-planner-lavender/70 dark:bg-planner-plum-surface text-planner-ink dark:text-planner-paper hover:bg-planner-pastel/80 dark:hover:bg-planner-plum-elevated"}">
                 ${isSelected ? "✓ Added" : "+ Select"}
@@ -994,10 +994,10 @@
           }`;
 
           ghost.innerHTML = `
-            <div class="font-extrabold text-[11px] truncate">
+            <div class="font-extrabold text-xs truncate">
               ${hasConflict ? "⚠ Conflict:" : "+ Drop:"} ${sec.courseCode} ${sec.section}
             </div>
-            <div class="text-[10px] font-semibold truncate">${minsToCompact(sec.start)}–${minsToCompact(sec.end)} · ${sec.room}</div>
+            <div class="text-2xs font-semibold truncate">${minsToCompact(sec.start)}–${minsToCompact(sec.end)} · ${sec.room}</div>
           `;
           overlay.appendChild(ghost);
         });
@@ -1259,16 +1259,16 @@
           card.innerHTML = `
             <div class="flex items-start justify-between gap-1 leading-tight">
               <div class="min-w-0">
-                <div class="font-extrabold text-[11px] truncate">
+                <div class="font-extrabold text-xs truncate">
                   ${ev.code} <span class="font-mono font-bold">${ev.section}</span>
                 </div>
-                ${!compact ? `<div class="text-[10px] font-medium ${style.sub} truncate">${minsToCompact(ev.start)}–${minsToCompact(ev.end)} · ${ev.room}</div>` : ""}
+                ${!compact ? `<div class="text-2xs font-medium ${style.sub} truncate">${minsToCompact(ev.start)}–${minsToCompact(ev.end)} · ${ev.room}</div>` : ""}
               </div>
-              <button type="button" onclick="event.stopPropagation(); removeItemByUid('${ev.uid}', ${ev.isCustom})" title="Remove from schedule" class="opacity-0 group-hover:opacity-100 focus:opacity-100 w-4 h-4 rounded-md bg-black/10 dark:bg-white/15 hover:bg-rose-600 hover:text-white flex items-center justify-center text-[10px] font-bold shrink-0 transition">
+              <button type="button" onclick="event.stopPropagation(); removeItemByUid('${ev.uid}', ${ev.isCustom})" title="Remove from schedule" class="opacity-0 group-hover:opacity-100 focus:opacity-100 w-4 h-4 rounded-md bg-black/10 dark:bg-white/15 hover:bg-rose-600 hover:text-white flex items-center justify-center text-2xs font-bold shrink-0 transition">
                 ✕
               </button>
             </div>
-            ${heightPx >= 64 ? `<div class="text-[9px] opacity-80 truncate">${ev.type} · ${ev.faculty}</div>` : ""}
+            ${heightPx >= 64 ? `<div class="text-2xs opacity-80 truncate">${ev.type} · ${ev.faculty}</div>` : ""}
           `;
           overlay.appendChild(card);
         });
@@ -1308,7 +1308,7 @@
 
       const tbody = document.getElementById("summary-table-body");
       if (items.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-5 text-center text-planner-muted dark:text-planner-dusty">No classes or custom blocks selected yet. Drag cards onto the top timetable or use the Auto Generator!</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-5 text-center text-planner-muted dark:text-planner-ink-soft">No classes or custom blocks selected yet. Drag cards onto the top timetable or use the Auto Generator!</td></tr>`;
         return;
       }
 
@@ -1332,13 +1332,13 @@
               <span>${it.code}</span>
             </td>
             <td class="py-2 px-3 font-mono font-semibold">${it.section}</td>
-            <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-planner-lavender dark:bg-planner-plum-elevated text-planner-ink/80 dark:text-planner-dusty">${it.type}</span></td>
+            <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded text-2xs font-bold bg-planner-lavender dark:bg-planner-plum-elevated text-planner-ink/80 dark:text-planner-ink-soft">${it.type}</span></td>
             <td class="py-2 px-3 font-medium">${it.days.join("")} ${minsToCompact(it.start)}–${minsToCompact(it.end)}</td>
-            <td class="py-2 px-3 text-planner-ink/80 dark:text-planner-dusty">${it.room}</td>
-            <td class="py-2 px-3 text-planner-muted dark:text-planner-dusty max-w-[220px] truncate">${it.faculty}</td>
+            <td class="py-2 px-3 text-planner-ink/80 dark:text-planner-ink-soft">${it.room}</td>
+            <td class="py-2 px-3 text-planner-muted dark:text-planner-ink-soft max-w-[220px] truncate">${it.faculty}</td>
             <td class="py-2 px-3 font-semibold">${unitDisplay}</td>
             <td class="no-print py-2 px-3 text-right">
-              <button onclick="removeItemByUid('${it.uid}', ${it.isCustom})" class="text-rose-600 hover:underline font-semibold text-[11px]">Remove</button>
+              <button onclick="removeItemByUid('${it.uid}', ${it.isCustom})" class="text-rose-600 hover:underline font-semibold text-xs">Remove</button>
             </td>
           </tr>
         `;
@@ -1482,7 +1482,7 @@
               <input type="checkbox" onchange="persistActiveGeneratorConfig()" class="gen-course-cb rounded border-planner-lilac text-planner-deep focus:ring-planner-muted" data-code="${course.code}" ${course.defaultChecked ? "checked" : ""} />
               <span class="truncate">${course.code}</span>
             </label>
-            <select onchange="persistActiveGeneratorConfig()" class="gen-course-day text-[10px] font-semibold rounded-lg border border-planner-pastel dark:border-planner-lilac/40 bg-planner-paper dark:bg-planner-plum-surface px-1.5 py-0.5 outline-none" data-code="${course.code}" title="Filter meeting days for ${course.code}">
+            <select onchange="persistActiveGeneratorConfig()" class="gen-course-day text-2xs font-semibold rounded-lg border border-planner-pastel dark:border-planner-lilac/40 bg-planner-paper dark:bg-planner-plum-surface px-1.5 py-0.5 outline-none" data-code="${course.code}" title="Filter meeting days for ${course.code}">
               <option value="ANY">Any Days</option>
               <option value="TTH">TTh Only</option>
               <option value="WF">WF Only</option>
@@ -1491,23 +1491,23 @@
             </select>
           </div>
           <div class="flex items-center gap-1">
-            <select onchange="persistActiveGeneratorConfig()" class="gen-course-lock flex-1 text-[11px] rounded-lg border border-planner-pastel dark:border-planner-lilac/40 bg-planner-paper dark:bg-planner-plum-surface px-1.5 py-1 outline-none min-w-0" data-code="${course.code}">
+            <select onchange="persistActiveGeneratorConfig()" class="gen-course-lock flex-1 text-xs rounded-lg border border-planner-pastel dark:border-planner-lilac/40 bg-planner-paper dark:bg-planner-plum-surface px-1.5 py-1 outline-none min-w-0" data-code="${course.code}">
               ${optionsHtml}
             </select>
             ${isSas ? `
-              <select id="gen-sas-prof" onchange="onGenSasProfSelectChange(this.value)" class="flex-1 text-[10px] font-semibold rounded-lg border border-teal-200 dark:border-teal-800 bg-teal-50/70 dark:bg-teal-950/50 text-teal-900 dark:text-teal-200 px-1.5 py-1 outline-none min-w-0" title="Filter SAS 1 professor">
+              <select id="gen-sas-prof" onchange="onGenSasProfSelectChange(this.value)" class="flex-1 text-2xs font-semibold rounded-lg border border-teal-200 dark:border-teal-800 bg-teal-50/70 dark:bg-teal-950/50 text-teal-900 dark:text-teal-200 px-1.5 py-1 outline-none min-w-0" title="Filter SAS 1 professor">
               </select>
             ` : ""}
           </div>
           ${facultyNames.length ? `
             <details class="gen-faculty-details" data-code="${escapeHtml(course.code)}">
-              <summary class="text-[10px] font-semibold text-planner-muted dark:text-planner-dusty cursor-pointer select-none">Prof rules (${facultyNames.length})</summary>
+              <summary class="text-2xs font-semibold text-planner-muted dark:text-planner-ink-soft cursor-pointer select-none">Prof rules (${facultyNames.length})</summary>
               <div class="mt-1 grid grid-cols-2 gap-1">
-                <label class="block text-[9px] font-semibold text-emerald-700 dark:text-emerald-400">Prefer
-                  <select multiple size="3" onchange="persistActiveGeneratorConfig()" class="gen-faculty-prefer mt-0.5 w-full text-[9px] rounded border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-planner-plum-surface px-1 py-0.5 outline-none">${facultyOptions}</select>
+                <label class="block text-2xs font-semibold text-emerald-700 dark:text-emerald-400">Prefer
+                  <select multiple size="3" onchange="persistActiveGeneratorConfig()" class="gen-faculty-prefer mt-0.5 w-full text-2xs rounded border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-planner-plum-surface px-1 py-0.5 outline-none">${facultyOptions}</select>
                 </label>
-                <label class="block text-[9px] font-semibold text-rose-700 dark:text-rose-400">Exclude
-                  <select multiple size="3" onchange="persistActiveGeneratorConfig()" class="gen-faculty-exclude mt-0.5 w-full text-[9px] rounded border border-rose-200 dark:border-rose-800 bg-white dark:bg-planner-plum-surface px-1 py-0.5 outline-none">${facultyOptions}</select>
+                <label class="block text-2xs font-semibold text-rose-700 dark:text-rose-400">Exclude
+                  <select multiple size="3" onchange="persistActiveGeneratorConfig()" class="gen-faculty-exclude mt-0.5 w-full text-2xs rounded border border-rose-200 dark:border-rose-800 bg-white dark:bg-planner-plum-surface px-1 py-0.5 outline-none">${facultyOptions}</select>
                 </label>
               </div>
             </details>
@@ -1808,19 +1808,19 @@
       const listEl = document.getElementById("gen-drafts-list");
       const items = getSavedGenChoices();
       if (items.length === 0) {
-        listEl.innerHTML = `<div class="p-4 text-center text-xs text-planner-muted dark:text-planner-dusty">No saved generator choices yet. Configure your courses &amp; filters above and click <strong>Save Choices</strong>.</div>`;
+        listEl.innerHTML = `<div class="p-4 text-center text-xs text-planner-muted dark:text-planner-ink-soft">No saved generator choices yet. Configure your courses &amp; filters above and click <strong>Save Choices</strong>.</div>`;
         return;
       }
       listEl.innerHTML = items.map(d => `
         <div class="p-2.5 flex items-center justify-between gap-2 text-xs">
           <div class="min-w-0">
             <div class="font-bold truncate">${d.name}</div>
-            <div class="text-[10px] text-planner-muted dark:text-planner-dusty truncate">${describeGenConfig(d.config)}</div>
-            <div class="text-[9px] text-planner-muted dark:text-planner-dusty">${d.savedAt}</div>
+            <div class="text-2xs text-planner-muted dark:text-planner-ink-soft truncate">${describeGenConfig(d.config)}</div>
+            <div class="text-2xs text-planner-muted dark:text-planner-ink-soft">${d.savedAt}</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="loadGenChoice(${d.id})" class="px-2.5 py-1 rounded-lg bg-planner-deep hover:bg-planner-ink dark:bg-planner-muted dark:text-planner-plum-deep text-white font-semibold text-[11px] transition">Apply</button>
-            <button onclick="deleteGenChoice(${d.id})" class="px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 font-semibold text-[11px]">Del</button>
+            <button onclick="loadGenChoice(${d.id})" class="px-2.5 py-1 rounded-lg bg-planner-deep hover:bg-planner-ink dark:bg-planner-muted dark:text-planner-plum-deep text-white font-semibold text-xs transition">Apply</button>
+            <button onclick="deleteGenChoice(${d.id})" class="px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 font-semibold text-xs">Del</button>
           </div>
         </div>
       `).join("");
@@ -1844,7 +1844,7 @@
       (result.warnings || []).forEach(w => rows.push(`<div class="text-amber-600 dark:text-amber-400">${escapeHtml(w)}</div>`));
       (result.errors || []).forEach(e => rows.push(`<div class="text-rose-600 dark:text-rose-400">${escapeHtml(e)}</div>`));
       if (result.stats?.diversity?.enabled && result.stats.diversity.limited) {
-        rows.push(`<div class="text-planner-muted dark:text-planner-dusty">Diverse results: at most ${result.stats.diversity.maxPerSignature} variants per LEC combination. Uncheck “Diverse results” to list every variant.</div>`);
+        rows.push(`<div class="text-planner-muted dark:text-planner-ink-soft">Diverse results: at most ${result.stats.diversity.maxPerSignature} variants per LEC combination. Uncheck “Diverse results” to list every variant.</div>`);
       }
       if (result.stats?.truncated) {
         rows.push(`<div class="text-amber-600 dark:text-amber-400">Search stopped at ${result.stats.nodes.toLocaleString()} nodes; showing the best ${result.stats.kept.toLocaleString()} kept.</div>`);
@@ -1947,11 +1947,11 @@
           <span>Idle Gaps: <strong>${(m.gapMins / 60).toFixed(1)}h</strong></span>
           <span>Max Day: <strong>${(m.maxDayMins / 60).toFixed(1)}h</strong></span>
         </div>
-        <div class="flex justify-between text-[10px] text-planner-muted dark:text-planner-dusty">
+        <div class="flex justify-between text-2xs text-planner-muted dark:text-planner-ink-soft">
           <span>Earliest: ${m.earliestStart < 1440 ? minsToCompact(m.earliestStart) : "—"}</span>
           <span>Latest: ${m.latestEnd > 0 ? minsToCompact(m.latestEnd) : "—"}</span>
         </div>
-        <div class="flex justify-between text-[10px] text-planner-muted dark:text-planner-dusty">
+        <div class="flex justify-between text-2xs text-planner-muted dark:text-planner-ink-soft">
           <span>Longest gap: ${(m.longestGapMins / 60).toFixed(1)}h</span>
           <span>Room misses: ${m.roomMisses || 0}</span>
         </div>
@@ -1965,7 +1965,7 @@
           .map(s => `${s.courseCode.replace("CMSC ", "")}:${s.section}`)
           .join(" · ");
         return `
-          <button type="button" onclick="applyGeneratedSchedule(${i})" class="w-full text-left px-2 py-1 rounded-lg text-[10px] font-mono truncate transition ${
+          <button type="button" onclick="applyGeneratedSchedule(${i})" class="w-full text-left px-2 py-1 rounded-lg text-2xs font-mono truncate transition ${
             i === idx
               ? "bg-planner-deep text-white dark:bg-planner-muted dark:text-planner-plum-deep font-bold"
               : "bg-white dark:bg-planner-plum hover:bg-planner-lavender dark:hover:bg-planner-plum-elevated text-planner-ink dark:text-planner-paper border border-planner-pastel dark:border-planner-lilac/40"
@@ -2060,15 +2060,15 @@
             <td class="py-1 pr-1 text-right">${(m.maxDayMins / 60).toFixed(1)}h</td>
             <td class="py-1 pr-1 text-right">${m.daysUsed}</td>
             <td class="py-1 text-right whitespace-nowrap">
-              <button type="button" onclick="applyPinnedSchedule(${i})" class="px-1.5 py-0.5 rounded bg-planner-deep hover:bg-planner-ink dark:bg-planner-muted dark:text-planner-plum-deep text-white text-[9px] font-bold transition">Apply</button>
-              <button type="button" onclick="unpinPinnedSchedule(${i})" class="px-1 py-0.5 rounded text-rose-600 text-[9px] font-bold">✕</button>
+              <button type="button" onclick="applyPinnedSchedule(${i})" class="px-1.5 py-0.5 rounded bg-planner-deep hover:bg-planner-ink dark:bg-planner-muted dark:text-planner-plum-deep text-white text-2xs font-bold transition">Apply</button>
+              <button type="button" onclick="unpinPinnedSchedule(${i})" class="px-1 py-0.5 rounded text-rose-600 text-2xs font-bold">✕</button>
             </td>
           </tr>`;
       }).join("");
       box.innerHTML = `
-        <div class="text-[10px] font-bold uppercase text-planner-muted dark:text-planner-dusty">Compare pinned</div>
-        <table class="w-full text-[10px] mt-1">
-          <thead><tr class="text-planner-muted dark:text-planner-dusty"><th class="text-left font-semibold py-0.5">#</th><th class="text-right font-semibold py-0.5">Units</th><th class="text-right font-semibold py-0.5">Gap</th><th class="text-right font-semibold py-0.5">Day</th><th class="text-right font-semibold py-0.5">Days</th><th></th></tr></thead>
+        <div class="text-2xs font-bold uppercase text-planner-muted dark:text-planner-ink-soft">Compare pinned</div>
+        <table class="w-full text-2xs mt-1">
+          <thead><tr class="text-planner-muted dark:text-planner-ink-soft"><th class="text-left font-semibold py-0.5">#</th><th class="text-right font-semibold py-0.5">Units</th><th class="text-right font-semibold py-0.5">Gap</th><th class="text-right font-semibold py-0.5">Day</th><th class="text-right font-semibold py-0.5">Days</th><th></th></tr></thead>
           <tbody>${rows}</tbody>
         </table>`;
       box.classList.remove("hidden");
@@ -2138,18 +2138,18 @@
       const list = document.getElementById("drafts-list");
       const drafts = getSavedDrafts();
       if (drafts.length === 0) {
-        list.innerHTML = `<div class="p-4 text-center text-xs text-planner-muted dark:text-planner-dusty">No saved drafts yet.</div>`;
+        list.innerHTML = `<div class="p-4 text-center text-xs text-planner-muted dark:text-planner-ink-soft">No saved drafts yet.</div>`;
         return;
       }
       list.innerHTML = drafts.map(d => `
         <div class="p-2.5 flex items-center justify-between gap-2 text-xs">
           <div class="min-w-0">
             <div class="font-bold truncate">${d.name}</div>
-            <div class="text-[10px] text-planner-muted dark:text-planner-dusty">${d.savedAt} · ${(d.sectionIds || []).length} classes</div>
+            <div class="text-2xs text-planner-muted dark:text-planner-ink-soft">${d.savedAt} · ${(d.sectionIds || []).length} classes</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="loadDraft(${d.id})" class="px-2.5 py-1 rounded-lg bg-planner-deep hover:bg-planner-ink dark:bg-planner-muted dark:text-planner-plum-deep text-white font-semibold text-[11px] transition">Load</button>
-            <button onclick="deleteDraft(${d.id})" class="px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 font-semibold text-[11px]">Del</button>
+            <button onclick="loadDraft(${d.id})" class="px-2.5 py-1 rounded-lg bg-planner-deep hover:bg-planner-ink dark:bg-planner-muted dark:text-planner-plum-deep text-white font-semibold text-xs transition">Load</button>
+            <button onclick="deleteDraft(${d.id})" class="px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 font-semibold text-xs">Del</button>
           </div>
         </div>
       `).join("");
