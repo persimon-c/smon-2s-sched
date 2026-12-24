@@ -8,13 +8,26 @@ module.exports = {
         mono: ["JetBrains Mono", "monospace"],
         hand: ['"Caveat"', "cursive"],
       },
+      fontSize: {
+        // Type-scale floor. Body text is never smaller than 13px; 11px is
+        // reserved for uppercase labels, badges and mono timestamps only.
+        // (Tailwind defaults: xs=12px, sm=14px — xs is bumped, sm is unchanged.)
+        "2xs": ["11px", { lineHeight: "1.35" }],
+        xs: ["13px", { lineHeight: "1.45" }],
+        sm: ["14px", { lineHeight: "1.45" }],
+      },
       colors: {
         planner: {
           paper: "#F7F3FC",
           lavender: "#EDE4F8",
           pastel: "#D8C4EF",
           lilac: "#B99AD9",
-          dusty: "#C9B8D9",
+          // --planner-dusty / --planner-ink-soft are WCAG-AA text tokens.
+          // --planner-dusty-deco is the old light pastel, decoration only.
+          // See the contrast table in styles/tailwind.css before changing.
+          dusty: "var(--planner-dusty)",
+          "dusty-deco": "var(--planner-dusty-deco)",
+          "ink-soft": "var(--planner-ink-soft)",
           muted: "var(--planner-muted)",
           deep: "#704C96",
           ink: "#49345F",
