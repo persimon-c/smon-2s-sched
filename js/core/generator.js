@@ -1,4 +1,4 @@
-import { facultyMatchKey, facultyInitials } from '../normalizer/faculty.js';
+import { facultyMatchKey, facultyInitials } from '../normalizer/faculty.js?v=20261224b';
 
 export const DAYS = ['M', 'T', 'W', 'Th', 'F', 'S'];
 
