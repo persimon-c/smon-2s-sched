@@ -1,6 +1,34 @@
+/* Scroll viewport for the timetable. Vertical scrolling is capped so the day
+   header and time column can stay pinned while the hours scroll underneath. */
+.viewer-scroll {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: min(78vh, 760px);
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
 .viewer-day-headers {
   display: grid;
   grid-template-columns: 64px repeat(6, minmax(0, 1fr));
+  /* Pinned above the scrolling hours. Must be opaque: the markup's
+     bg-planner-lavender/45 is translucent and would let cards show through. */
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--planner-lavender);
+}
+
+.dark .viewer-day-headers {
+  background: var(--planner-lavender);
+}
+
+/* The "TIME" corner cell of the header sticks in both axes. */
+.viewer-day-header:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 32;
+  background: var(--planner-lavender);
 }
 
 .viewer-grid {
@@ -9,14 +37,17 @@
 }
 
 .viewer-time {
-  position: relative;
+  position: sticky;
+  left: 0;
+  z-index: 20;
   border-right: 1px solid var(--planner-grid-hour);
-  background: rgba(237, 228, 248, 0.45);
+  /* Opaque so course cards scroll underneath instead of bleeding through. */
+  background: var(--planner-lavender);
 }
 
 .dark .viewer-time {
   border-right-color: var(--planner-grid-hour);
-  background: rgba(58, 46, 75, 0.55);
+  background: var(--planner-lavender);
 }
 
 .viewer-day {
