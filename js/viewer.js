@@ -1,6 +1,6 @@
 import { loadSiteData, resolveSectionMap } from './core/catalog.js?v=20261201i';
-import { facultyInitials } from './normalizer/faculty.js?v=20261224a';
-import { generateSchedules, describeConfig } from './core/generator.js?v=20261224a';
+import { facultyInitials } from './normalizer/faculty.js?v=20261224b';
+import { generateSchedules, describeConfig } from './core/generator.js?v=20261224b';
 import { encodeShare, decodeShare, decodeConfig } from './share.js?v=20261201i';
 
 const DAYS = ['M', 'T', 'W', 'Th', 'F', 'S'];
