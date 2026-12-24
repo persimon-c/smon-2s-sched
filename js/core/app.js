@@ -138,6 +138,10 @@
       return `${h12}:${m.toString().padStart(2, "0")}`;
     }
 
+    function facultyDisplayName(name) {
+      return NORMALIZER?.facultyInitials ? NORMALIZER.facultyInitials(name) : name;
+    }
+
     function getCourseFacultyNames(course) {
       const names = new Set();
       (course?.sections || []).forEach(sec => {
@@ -178,7 +182,7 @@
       selectEl.innerHTML = [
         `<option value="ALL">${allLabel}</option>`,
         `<option value="PREFERRED">★ Preferred Profs Only (4)</option>`,
-        ...profs.map(p => `<option value="${p.name}">${p.preferred ? "★ " : ""}${p.name}</option>`)
+        ...profs.map(p => `<option value="${p.name}">${p.preferred ? "★ " : ""}${facultyDisplayName(p.name)}</option>`)
       ].join("");
     }
 
@@ -841,7 +845,7 @@
           }
           const fullSec = SECTION_MAP.get(sec.id);
           if (searchQuery) {
-            const hay = `${fullSec.courseCode} ${fullSec.section} ${fullSec.type} ${fullSec.days.join("")} ${fullSec.room} ${fullSec.faculty || ""} ${fullSec.topic || ""}`.toLowerCase();
+            const hay = `${fullSec.courseCode} ${fullSec.section} ${fullSec.type} ${fullSec.days.join("")} ${fullSec.room} ${fullSec.faculty || ""} ${facultyDisplayName(fullSec.faculty) || ""} ${fullSec.topic || ""}`.toLowerCase();
             if (!hay.includes(searchQuery)) return;
           }
           sections.push(fullSec);
@@ -859,7 +863,7 @@
         const timeStr = `${sec.days.join("")} ${minsToCompact(sec.start)}–${minsToCompact(sec.end)}`;
         const flags = sectionFlags(sec);
         const flagText = flags.length ? ` · ${flags.join(" · ")}` : "";
-        const subLine = (sec.topic ? sec.topic : (sec.faculty && sec.faculty !== "TBA" ? sec.faculty : `${sec.room} · ${slotsLabel(sec)}`)) + flagText;
+        const subLine = (sec.topic ? sec.topic : (sec.faculty && sec.faculty !== "TBA" ? facultyDisplayName(sec.faculty) : `${sec.room} · ${slotsLabel(sec)}`)) + flagText;
 
         return `
           <div draggable="true"
@@ -1099,7 +1103,7 @@
           start: sec.start,
           end: sec.end,
           room: sec.room,
-          faculty: sec.topic ? `${sec.topic} (${sec.faculty})` : sec.faculty,
+          faculty: sec.topic ? `${sec.topic} (${facultyDisplayName(sec.faculty)})` : facultyDisplayName(sec.faculty),
           units: sec.units,
           color: sec.color
         });
@@ -1470,7 +1474,7 @@
         const isSas = course.code === "SAS 1";
         const facultyNames = getCourseFacultyNames(course);
         const facultyOptions = facultyNames
-          .map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`)
+          .map(name => `<option value="${escapeHtml(name)}">${escapeHtml(facultyDisplayName(name))}</option>`)
           .join("");
         row.innerHTML = `
           <div class="flex items-center justify-between gap-1">
@@ -1725,7 +1729,7 @@
         if (dayF && dayF !== "ANY") tags.push(dayF);
         if (lock && lock !== "ANY") tags.push(lock.replace("LEC:", "Lec ").replace("SEC:", "").replace("PAIR:", ""));
         if (code === "SAS 1" && cfg.sasProf && cfg.sasProf !== "ALL") {
-          tags.push(cfg.sasProf === "PREFERRED" ? "★Pref Profs" : cfg.sasProf.split(",")[0]);
+          tags.push(cfg.sasProf === "PREFERRED" ? "★Pref Profs" : facultyDisplayName(cfg.sasProf));
         }
         const rules = cfg.facultyRules?.[code];
         const plural = (count) => `${count} prof${count === 1 ? "" : "s"}`;
