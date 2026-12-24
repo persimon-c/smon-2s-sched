@@ -9,7 +9,7 @@ import { IssueLog, buildEntry, dedupe, resolveParents } from './finalize.js';
 import { scanForLeaks } from './sanitize.js';
 
 export { parseTime, parseDays, parseMeetings, parseTimeRange, formatMins, DAY_ORDER } from './time.js';
-export { extractFacultyNames, normalizeFacultyName, facultyMatchKey, facultyInitials } from './faculty.js';
+export { extractFacultyNames, normalizeFacultyName, facultyMatchKey, facultyInitials } from './faculty.js?v=20261224b';
 export { scanForLeaks, scrubRawForFixture } from './sanitize.js';
 export { inferMapping, FIELD_ALIASES } from './fields.js';
 export { makeId, normalizeCode } from './finalize.js';
