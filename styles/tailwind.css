@@ -2,14 +2,33 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Text-colour tokens are WCAG-AA verified. Measured contrast ratios
+ * (body text needs >= 4.5:1, large/bold >= 3:1):
+ *
+ *   token                 on                     light    dark
+ *   --planner-ink          paper / plum          10.0     13.9
+ *   --planner-ink-soft     paper / plum           5.8      7.7
+ *   --planner-muted        paper / plum           5.2      5.9
+ *   --planner-dusty        paper / plum           5.3      5.6
+ *   --planner-deep         paper / plum           6.1      5.3
+ *
+ * --planner-dusty-deco and --planner-lilac are DECORATION ONLY (borders,
+ * rings, separators, dots). They are far too pale to use as text colour:
+ * the old --planner-dusty #C9B8D9 was 1.69:1 on paper and the dark-mode
+ * --planner-lilac #6D568C is 2.29:1 on plum.
+ *
+ * Re-check with: npm run check:contrast
+ */
 :root {
   --planner-paper: #F7F3FC;
   --planner-surface: #FFFFFF;
   --planner-lavender: #EDE4F8;
   --planner-pastel: #D8C4EF;
   --planner-lilac: #B99AD9;
-  --planner-dusty: #C9B8D9;
-  --planner-muted: #7C5A9F;
+  --planner-dusty: #755C86;
+  --planner-dusty-deco: #C9B8D9;
+  --planner-muted: #7A5899;
   --planner-deep: #704C96;
   --planner-ink: #49345F;
   --planner-ink-soft: #6C5682;
@@ -24,8 +43,9 @@
   --planner-lavender: #3A2E4B;
   --planner-pastel: #4E3E66;
   --planner-lilac: #6D568C;
-  --planner-dusty: #866EA6;
-  --planner-muted: #B99AD9;
+  --planner-dusty: #BAA3D6;
+  --planner-dusty-deco: #866EA6;
+  --planner-muted: #CBAEE6;
   --planner-deep: #9270B8;
   --planner-ink: #F2EAF9;
   --planner-ink-soft: #C9B8D9;
