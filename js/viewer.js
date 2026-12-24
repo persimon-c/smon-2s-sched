@@ -1,5 +1,6 @@
 import { loadSiteData, resolveSectionMap } from './core/catalog.js?v=20261201i';
-import { generateSchedules, describeConfig } from './core/generator.js?v=20261214c';
+import { facultyInitials } from './normalizer/faculty.js?v=20261224a';
+import { generateSchedules, describeConfig } from './core/generator.js?v=20261224a';
 import { encodeShare, decodeShare, decodeConfig } from './share.js?v=20261201i';
 
 const DAYS = ['M', 'T', 'W', 'Th', 'F', 'S'];
@@ -102,7 +103,7 @@ function sectionToItems(section) {
     start: meeting.start,
     end: meeting.end,
     room: section.room || 'TBA',
-    faculty: Array.isArray(section.faculty) && section.faculty.length ? section.faculty.join(' / ') : 'TBA',
+    faculty: facultyInitials(Array.isArray(section.faculty) && section.faculty.length ? section.faculty.join(' / ') : 'TBA'),
     units: Number(section.units) || 0,
     color: colorFor(section.code),
     topic: section.topic || '',
@@ -286,7 +287,7 @@ function renderPlannerCourses() {
   sasSelect.innerHTML = [
     '<option value="ALL">Any professor</option>',
     '<option value="PREFERRED">★ Preferred professors</option>',
-    ...professors.map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`),
+    ...professors.map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(facultyInitials(name))}</option>`),
   ].join('');
 }
 
