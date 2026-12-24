@@ -8,7 +8,8 @@
     "watch:css": "tailwindcss -c tailwind.config.cjs -i styles/tailwind.css -o css/tailwind.css --watch",
     "normalize": "node tools/normalize.mjs",
     "fixtures": "node tools/make-fixtures.mjs",
-    "serve": "python3 -m http.server 8000"
+    "serve": "python3 -m http.server 8000",
+    "check:contrast": "node tools/check-contrast.mjs"
   },
   "devDependencies": {
     "tailwindcss": "^3.4.17"
