@@ -1,4 +1,4 @@
-import { facultyMatchKey } from '../normalizer/faculty.js';
+import { facultyMatchKey, facultyInitials } from '../normalizer/faculty.js';
 
 export const DAYS = ['M', 'T', 'W', 'Th', 'F', 'S'];
 
@@ -717,7 +717,7 @@ export function describeConfig(config, courses = []) {
       tags.push(lock.replace('LEC:', 'Lec ').replace('SEC:', '').replace('PAIR:', ''));
     }
     if (code === 'SAS 1' && config.sasProf && config.sasProf !== 'ALL') {
-      tags.push(config.sasProf === 'PREFERRED' ? 'preferred profs' : config.sasProf.split(',')[0]);
+      tags.push(config.sasProf === 'PREFERRED' ? 'preferred profs' : facultyInitials(config.sasProf));
     }
     const facultyRules = config.facultyRules?.[code];
     const plural = (count) => `${count} prof${count === 1 ? '' : 's'}`;
