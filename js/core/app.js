@@ -618,6 +618,7 @@
         }
       } catch {}
       applyGeneratorConfig(initialGenCfg);
+      setGeneratorMode(getGeneratorMode());
 
       switchWorkbenchTab("palette");
 
@@ -2070,6 +2071,40 @@
           room: numberFromInput("gen-w-room")
         }
       };
+    }
+
+    const STORAGE_KEY_GEN_MODE = "smon1262:gen-mode";
+    const GEN_MODE_ACTIVE = "rounded-lg bg-planner-deep px-2 py-0.5 text-2xs font-bold text-white dark:bg-planner-muted dark:text-planner-plum-deep";
+    const GEN_MODE_IDLE = "rounded-lg px-2 py-0.5 text-2xs font-bold text-planner-ink hover:bg-planner-lavender/70 dark:text-planner-paper dark:hover:bg-planner-plum-elevated";
+
+    function getGeneratorMode() {
+      try {
+        return localStorage.getItem(STORAGE_KEY_GEN_MODE) === "advanced" ? "advanced" : "quick";
+      } catch {
+        return "quick";
+      }
+    }
+
+    /**
+     * Quick shows the handful of knobs most people touch; Advanced reveals the
+     * units/time/rooms details and the score weights. The choice is remembered.
+     */
+    function setGeneratorMode(mode, options = {}) {
+      const advanced = mode === "advanced";
+      try {
+        localStorage.setItem(STORAGE_KEY_GEN_MODE, advanced ? "advanced" : "quick");
+      } catch {}
+      document.querySelectorAll(".gen-advanced").forEach(el => el.classList.toggle("hidden", !advanced));
+      if (advanced && options.openDetails !== false) {
+        document.querySelectorAll("#wb-panel-generator details.gen-advanced").forEach(d => { d.open = true; });
+      }
+      ["quick", "advanced"].forEach(m => {
+        const btn = document.getElementById(`gen-mode-${m}`);
+        if (!btn) return;
+        const active = m === mode;
+        btn.className = active ? GEN_MODE_ACTIVE : GEN_MODE_IDLE;
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
     }
 
     function applyGeneratorConfig(cfg) {
