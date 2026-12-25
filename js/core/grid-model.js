@@ -23,6 +23,7 @@ export const SLOT_MINS = 30;
 
 export const ROW_SCALES = [30, 60];
 const ROW_SCALE_KEY = 'viewer:row-scale';
+const DAY_VISIBILITY_KEY = 'viewer:day-visibility';
 
 /** Tailwind's `md` breakpoint: half-hour rows only have room here and above. */
 const WIDE_QUERY = '(min-width: 768px)';
@@ -84,4 +85,56 @@ export function gridRows(scale) {
     rows.push({ start: mins, minutes: Math.min(scale, GRID_END - mins) });
   }
   return rows;
+}
+
+/* ------------------------------------------------------------------ *
+ * Day visibility
+ * ------------------------------------------------------------------ */
+
+/** `auto: true` hides days with nothing on them; `days` is the manual override. */
+export function defaultDayVisibility() {
+  const days = {};
+  for (const day of DAYS) days[day] = true;
+  return { auto: true, days };
+}
+
+export function loadDayVisibility() {
+  const fallback = defaultDayVisibility();
+  try {
+    const stored = JSON.parse(localStorage.getItem(DAY_VISIBILITY_KEY) || 'null');
+    if (!stored || typeof stored !== 'object') return fallback;
+    return {
+      auto: stored.auto !== false,
+      days: { ...fallback.days, ...(stored.days || {}) },
+    };
+  } catch (err) {
+    return fallback;
+  }
+}
+
+export function saveDayVisibility(prefs) {
+  try {
+    localStorage.setItem(DAY_VISIBILITY_KEY, JSON.stringify(prefs));
+  } catch (err) {
+    /* storage can be disabled; the choice simply will not persist */
+  }
+}
+
+/**
+ * The days to draw. In auto mode a day only shows when something is scheduled
+ * on it (so an unused Saturday is not dead space). Manual mode shows whatever
+ * the user ticked. Either way an empty result falls back to all six days so the
+ * timetable never collapses to zero columns.
+ */
+export function visibleDaysFor(items, prefs) {
+  const safe = prefs || defaultDayVisibility();
+  const list = Array.isArray(items) ? items : [];
+
+  if (safe.auto) {
+    const used = DAYS.filter((day) => list.some((item) => (item.days || []).includes(day)));
+    return used.length ? used : DAYS.slice();
+  }
+
+  const chosen = DAYS.filter((day) => safe.days[day] !== false);
+  return chosen.length ? chosen : DAYS.slice();
 }
