@@ -1621,7 +1621,7 @@ function initEvents() {
   $('sheet-backdrop').addEventListener('click', closeSheet);
   initSheetSwipe();
   initDaySwipe();
-  $('owner-signin').addEventListener('click', (event) => {
+  $('owner-signin')?.addEventListener('click', (event) => {
     event.preventDefault();
     PlannerToast.push('Owner sign-in will be enabled after Firebase setup.', 'info');
   });

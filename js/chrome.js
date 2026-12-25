@@ -137,6 +137,71 @@
       });
     });
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initPopovers);
-  else initPopovers();
+  function initFooter() {
+    var footer = document.getElementById("site-footer");
+    if (!footer || footer.dataset.ready === "true") return;
+    footer.dataset.ready = "true";
+    footer.innerHTML = `
+      <div class="mx-auto flex max-w-[1600px] flex-col items-center justify-between gap-2 text-xs text-planner-ink/65 dark:text-planner-ink-soft sm:flex-row">
+        <p>Schedules shown here are public. Anything you build stays in your own browser.</p>
+        <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+          <span id="footer-last-updated" class="cursor-help underline decoration-dotted underline-offset-2" title="Loading data timestamps…"></span>
+          <a href="docs/CHANGELOG.md" class="font-semibold text-planner-deep underline-offset-2 hover:underline dark:text-planner-pastel">Changelog</a>
+          <a id="footer-report-bug" href="mailto:?subject=Bug%20report" class="font-semibold text-planner-deep underline-offset-2 hover:underline dark:text-planner-pastel">Report a bug</a>
+          <a id="owner-signin" href="#" data-page-only="viewer" class="font-semibold text-planner-deep underline-offset-2 hover:underline dark:text-planner-pastel">Owner sign-in</a>
+        </div>
+      </div>
+    `;
+
+    function updateReportLink() {
+      var link = document.getElementById("footer-report-bug");
+      if (!link) return;
+      var subject = "Bug report: " + document.title;
+      var body = [
+        "Page: " + location.href,
+        "User agent: " + navigator.userAgent,
+        "",
+        "What happened:"
+      ].join("\n");
+      link.href = "mailto:?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+    }
+    updateReportLink();
+    window.addEventListener("hashchange", updateReportLink);
+
+    function formatDate(iso) {
+      var date = new Date(iso);
+      if (Number.isNaN(date.getTime())) return "";
+      return date.toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short" });
+    }
+    var getJson = function (path) {
+      return fetch(path, { cache: "no-store" })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .catch(function () { return null; });
+    };
+    Promise.all([getJson("data/published.json"), getJson("data/sources.json")]).then(function (results) {
+      var published = results[0];
+      var sources = results[1];
+      var el = document.getElementById("footer-last-updated");
+      if (!el) return;
+      var publishedAt = published && published.updatedAt ? formatDate(published.updatedAt) : "";
+      el.textContent = publishedAt ? "Last updated " + publishedAt : "Last updated unavailable";
+      var tips = [];
+      if (publishedAt) tips.push("Published schedule: " + publishedAt);
+      if (sources) {
+        if (sources.catalogUpdatedAt) tips.push("Catalog updated: " + formatDate(sources.catalogUpdatedAt));
+        (sources.sources || []).forEach(function (source) {
+          if (!source || !source.name) return;
+          tips.push(source.name + ": " + (source.updatedAt ? formatDate(source.updatedAt) : "unknown"));
+        });
+      }
+      if (tips.length) el.title = tips.join("\n");
+    });
+  }
+
+  function initChrome() {
+    initPopovers();
+    initFooter();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initChrome);
+  else initChrome();
 })();

@@ -1,0 +1,10 @@
+{
+  "catalogUpdatedAt": "2026-12-14T20:07:05+08:00",
+  "sources": [
+    { "name": "AmisTerm1262_CMSC.json", "updatedAt": "2026-12-14T20:07:05+08:00" },
+    { "name": "AmisTerm1262_SAS1.json", "updatedAt": "2026-12-14T20:07:05+08:00" },
+    { "name": "AmisTerm1262_JAP10.json", "updatedAt": "2026-12-14T20:07:05+08:00" },
+    { "name": "AmisTerm1262_COMA150.json", "updatedAt": "2026-12-14T20:05:04+08:00" },
+    { "name": "AmisTerm1262_ENG10.json", "updatedAt": "2026-12-14T20:05:04+08:00" }
+  ]
+}
