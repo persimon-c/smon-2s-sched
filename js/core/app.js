@@ -2061,6 +2061,7 @@
         noTwoLabsPerDay: Boolean(document.getElementById("gen-no-two-labs")?.checked),
         sasPreferred: sasProf === "PREFERRED" || Boolean(document.getElementById("gen-sas-preferred")?.checked),
         allowConsent: Boolean(document.getElementById("gen-allow-consent")?.checked),
+        allowSoftViolations: document.getElementById("gen-allow-soft")?.checked ? 1 : 0,
         diverseResults: document.getElementById("gen-diverse-results") ? Boolean(document.getElementById("gen-diverse-results").checked) : true,
         maxPerLecSignature: 3,
         respectCustom: Boolean(document.getElementById("gen-respect-custom")?.checked),
@@ -2153,6 +2154,7 @@
       if (document.getElementById("gen-no-two-labs")) document.getElementById("gen-no-two-labs").checked = Boolean(cfg.noTwoLabsPerDay);
       if (document.getElementById("gen-sas-preferred")) document.getElementById("gen-sas-preferred").checked = sasProfVal === "PREFERRED";
       if (document.getElementById("gen-allow-consent")) document.getElementById("gen-allow-consent").checked = Boolean(cfg.allowConsent);
+      if (document.getElementById("gen-allow-soft")) document.getElementById("gen-allow-soft").checked = Boolean(cfg.allowSoftViolations);
       if (document.getElementById("gen-diverse-results")) document.getElementById("gen-diverse-results").checked = cfg.diverseResults !== false;
       if (document.getElementById("gen-respect-custom")) document.getElementById("gen-respect-custom").checked = Boolean(cfg.respectCustom);
       if (document.getElementById("gen-sort-by") && cfg.sortBy) document.getElementById("gen-sort-by").value = cfg.sortBy;
@@ -2607,6 +2609,7 @@
           <span>Longest gap: ${(m.longestGapMins / 60).toFixed(1)}h</span>
           <span>Room misses: ${m.roomMisses || 0}</span>
         </div>
+        ${m.softMisses ? `<div class="text-2xs font-bold text-amber-600 dark:text-amber-400">⚠ ${m.softMisses} soft miss${m.softMisses === 1 ? "" : "es"}</div>` : ""}
       `;
 
       const listContainer = document.getElementById("gen-list-container");
@@ -2622,7 +2625,7 @@
               ? "bg-planner-deep text-white dark:bg-planner-muted dark:text-planner-plum-deep font-bold"
               : "bg-white dark:bg-planner-plum hover:bg-planner-lavender dark:hover:bg-planner-plum-elevated text-planner-ink dark:text-planner-paper border border-planner-pastel dark:border-planner-lilac/40"
           }">
-            #${i + 1} (${(sol.metrics.gapMins / 60).toFixed(1)}h gap) — ${label}
+            #${i + 1} (${(sol.metrics.gapMins / 60).toFixed(1)}h gap)${sol.metrics.softMisses ? ` ⚠ ${sol.metrics.softMisses} soft miss${sol.metrics.softMisses === 1 ? "" : "es"}` : ""} — ${label}
           </button>
         `;
       }).join("");
