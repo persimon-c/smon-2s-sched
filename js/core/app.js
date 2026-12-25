@@ -725,7 +725,11 @@
               ? "border-t border-planner-pastel dark:border-planner-lilac/30"
               : "border-t border-dashed border-planner-pastel/45 dark:border-planner-lilac/15"
           }`;
-          slot.addEventListener("click", () => openCustomModal(day, m));
+          slot.addEventListener("click", () => {
+            // A drag on the empty grid opens the modal itself; swallow the click it leaves behind.
+            if (suppressSlotClick) { suppressSlotClick = false; return; }
+            openCustomModal(day, m);
+          });
           dayCol.appendChild(slot);
         }
 
@@ -1329,16 +1333,94 @@
       document.addEventListener("pointerup", finish);
     }
 
+    // Set while a draw-to-create drag is finishing, so the trailing slot click
+    // does not open a second (default one-hour) modal.
+    let suppressSlotClick = false;
+
+    function snapToSlot(mins) {
+      return Math.round(mins / SLOT_MINS) * SLOT_MINS;
+    }
+
+    /** Grid minutes under a pointer inside a day column. */
+    function minutesAtPointer(day, clientY) {
+      const overlay = document.getElementById(`grid-events-${day}`);
+      if (!overlay) return null;
+      const rect = overlay.getBoundingClientRect();
+      const raw = GRID_START + ((clientY - rect.top) / ROW_HEIGHT_PX) * SLOT_MINS;
+      return Math.max(GRID_START, Math.min(GRID_END, snapToSlot(raw)));
+    }
+
+    /**
+     * Draw-to-create: press on empty grid, drag across a time range, release to
+     * open the custom-block modal pre-filled with that day and range. A press
+     * without movement is left alone so the plain slot click keeps working.
+     */
+    function startGridDraw(event, day) {
+      const startMins = minutesAtPointer(day, event.clientY);
+      if (startMins == null) return;
+      const overlay = document.getElementById(`grid-events-${day}`);
+      if (!overlay) return;
+
+      const rect = document.createElement("div");
+      rect.className = "cb-draw-rect pointer-events-none absolute z-30 rounded-[10px] border-2 border-dashed border-planner-deep bg-planner-lavender/50";
+      rect.style.left = "2px";
+      rect.style.width = "calc(100% - 4px)";
+      rect.style.display = "none";
+      overlay.appendChild(rect);
+
+      let endMins = startMins;
+      let moved = false;
+
+      function paint() {
+        const top = Math.min(startMins, endMins);
+        const bottom = Math.max(startMins, endMins);
+        const height = Math.max(bottom - top, SLOT_MINS);
+        rect.style.display = bottom - top >= SLOT_MINS ? "block" : "none";
+        rect.style.top = `${((top - GRID_START) / SLOT_MINS) * ROW_HEIGHT_PX + 1}px`;
+        rect.style.height = `${(height / SLOT_MINS) * ROW_HEIGHT_PX - 2}px`;
+      }
+
+      function onMove(moveEvent) {
+        const mins = minutesAtPointer(day, moveEvent.clientY);
+        if (mins == null) return;
+        if (mins !== startMins) moved = true;
+        endMins = mins;
+        paint();
+      }
+
+      function finish() {
+        document.removeEventListener("pointermove", onMove);
+        document.removeEventListener("pointerup", finish);
+        rect.remove();
+        if (!moved) return; // plain click: the slot's own handler opens a 1h block
+        // Only the click that trails this pointerup should be swallowed; clear the
+        // flag on the next tick in case the browser emits no click at all.
+        suppressSlotClick = true;
+        setTimeout(() => { suppressSlotClick = false; }, 0);
+        const start = Math.min(startMins, endMins);
+        const end = Math.max(Math.max(startMins, endMins), start + SLOT_MINS);
+        openCustomModal(day, start, end);
+      }
+
+      document.addEventListener("pointermove", onMove);
+      document.addEventListener("pointerup", finish);
+    }
+
     function handleGridPointerDown(event) {
       if (event.button != null && event.button !== 0) return;
       const card = event.target.closest("[data-uid]");
-      if (!card) return;
-      // The remove button lives inside the card; let it click through.
-      if (event.target.closest("button")) return;
-      const block = state.customBlocks.find(cb => cb.id === card.dataset.uid);
-      if (!block) return; // course sections are not draggable
-      const mode = event.target.closest(".cb-resize-handle") ? "resize" : "move";
-      startBlockDrag(event, block, mode);
+      if (card) {
+        // The remove button lives inside the card; let it click through.
+        if (event.target.closest("button")) return;
+        const block = state.customBlocks.find(cb => cb.id === card.dataset.uid);
+        if (!block) return; // course sections are not draggable
+        const mode = event.target.closest(".cb-resize-handle") ? "resize" : "move";
+        startBlockDrag(event, block, mode);
+        return;
+      }
+      const day = dayUnderPointer(event.clientX);
+      if (!day) return;
+      startGridDraw(event, day);
     }
 
     function computeScheduleMetrics(items) {
@@ -1706,7 +1788,7 @@
       PlannerToast.push("Cleared schedule", "info", { action: { label: "Undo", onClick: undoSchedule } });
     }
 
-    function openCustomModal(defaultDay = null, defaultStartMins = null) {
+    function openCustomModal(defaultDay = null, defaultStartMins = null, defaultEndMins = null) {
       const modal = document.getElementById("custom-modal");
       document.getElementById("custom-block-form").reset();
       document.querySelectorAll('input[name="cb-days"]').forEach(cb => {
@@ -1714,7 +1796,7 @@
       });
       if (defaultStartMins !== null) {
         document.getElementById("cb-start").value = defaultStartMins;
-        document.getElementById("cb-end").value = Math.min(defaultStartMins + 60, GRID_END);
+        document.getElementById("cb-end").value = defaultEndMins != null ? defaultEndMins : Math.min(defaultStartMins + 60, GRID_END);
       } else {
         document.getElementById("cb-start").value = 12 * 60;
         document.getElementById("cb-end").value = 13 * 60;
