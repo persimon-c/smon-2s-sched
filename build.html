@@ -335,6 +335,11 @@
               <span>SAS 1: Preferred profs only</span>
             </label>
 
+            <label class="flex items-center gap-2 text-xs text-planner-ink dark:text-planner-paper cursor-pointer">
+              <input type="checkbox" id="gen-allow-soft" onchange="persistActiveGeneratorConfig()" class="rounded border-planner-lilac text-planner-deep focus:ring-planner-muted" />
+              <span title="If strict rules find nothing, also allow schedules that miss one must-have course.">Allow almost-valid schedules (1 soft miss)</span>
+            </label>
+
             <label class="gen-advanced hidden items-center gap-2 text-xs text-planner-ink dark:text-planner-paper cursor-pointer">
               <input type="checkbox" id="gen-allow-consent" onchange="persistActiveGeneratorConfig()" class="rounded border-planner-lilac text-planner-deep focus:ring-planner-muted" />
               <span title="Include sections marked with consent D or I.">Allow consent-required sections</span>
@@ -781,6 +786,6 @@
   <script src="js/core/toast.js?v=20261224e"></script>
   <script src="js/core/empty-state.js?v=20261224d"></script>
   <script src="js/core/shortcuts.js?v=20261224f"></script>
-  <script src="js/core/app.js?v=20261225a" defer></script>
+  <script src="js/core/app.js?v=20261225b" defer></script>
 </body>
 </html>
