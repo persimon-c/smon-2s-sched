@@ -8,16 +8,11 @@
   scrollbar-gutter: stable;
 }
 
-/* Minimum width of the grid itself. Below `md` the 6 day columns get cramped,
-   so the grid keeps a floor and scrolls inside .viewer-scroll instead. */
+/* Minimum width of the grid itself, derived from how many day columns are
+   visible — hiding empty days frees horizontal space rather than leaving the
+   column count baked in. */
 .viewer-grid-wrap {
-  min-width: 640px;
-}
-
-@media (min-width: 640px) {
-  .viewer-grid-wrap {
-    min-width: 820px;
-  }
+  min-width: calc(var(--viewer-time-col, 64px) + var(--viewer-cols, 6) * 112px);
 }
 
 /* Hour rows (the narrow-viewport default) halve the line count, so the grid can
@@ -28,7 +23,8 @@
 
 .viewer-day-headers {
   display: grid;
-  grid-template-columns: 64px repeat(6, minmax(0, 1fr));
+  /* --viewer-cols is set from JS so header and grid always agree. */
+  grid-template-columns: var(--viewer-time-col, 64px) repeat(var(--viewer-cols, 6), minmax(0, 1fr));
   /* Pinned above the scrolling hours. Must be opaque: the markup's
      bg-planner-lavender/45 is translucent and would let cards show through. */
   position: sticky;
@@ -51,7 +47,7 @@
 
 .viewer-grid {
   display: grid;
-  grid-template-columns: 64px repeat(6, minmax(0, 1fr));
+  grid-template-columns: var(--viewer-time-col, 64px) repeat(var(--viewer-cols, 6), minmax(0, 1fr));
 }
 
 .viewer-time {
@@ -197,9 +193,8 @@
 }
 
 @media (max-width: 639px) {
-  .viewer-day-headers,
-  .viewer-grid {
-    grid-template-columns: 52px repeat(6, minmax(0, 1fr));
+  .viewer-scroll {
+    --viewer-time-col: 52px;
   }
 
   .viewer-time-cell.viewer-time-cell {
