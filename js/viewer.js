@@ -41,6 +41,8 @@ const state = {
   rowScale: loadRowScale(),
   // { auto, days } — auto hides days with nothing on them.
   dayVisibility: loadDayVisibility(),
+  // Day code shown by the phone pager; null means "first visible day".
+  mobileDay: null,
   // Guards initEvents() so a catalog retry cannot double-bind listeners.
   eventsBound: false,
 };
@@ -567,10 +569,58 @@ function visibleDays() {
   return visibleDaysFor(state.items, state.dayVisibility);
 }
 
+function displayedDays() {
+  const days = visibleDays();
+  if (!isMobile()) return days;
+  const current = days.includes(state.mobileDay) ? state.mobileDay : days[0];
+  state.mobileDay = current;
+  return [current];
+}
+
+function renderDayStrip() {
+  const strip = $('viewer-day-strip');
+  if (!strip) return;
+  const days = visibleDays();
+  const current = days.includes(state.mobileDay) ? state.mobileDay : days[0];
+  state.mobileDay = current;
+  strip.innerHTML = '';
+  for (const day of days) {
+    const count = state.items.filter((item) => item.days.includes(day)).length;
+    const active = day === current;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.day = day;
+    button.className = `flex min-h-11 flex-1 items-center justify-center gap-1 rounded-xl border px-1.5 py-1 text-2xs font-bold transition ${active
+      ? 'border-planner-deep bg-planner-deep text-white dark:border-planner-muted dark:bg-planner-muted dark:text-planner-plum-deep'
+      : 'border-planner-pastel bg-white text-planner-ink hover:bg-planner-lavender dark:border-planner-lilac/40 dark:bg-planner-plum dark:text-planner-paper dark:hover:bg-planner-plum-elevated'}`;
+    button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    button.setAttribute('aria-label', `${DAY_NAMES[day]}, ${count} class${count === 1 ? '' : 'es'}`);
+    button.innerHTML = `<span>${DAY_NAMES[day]}</span><span class="opacity-70">${count}</span>`;
+    button.addEventListener('click', () => setMobileDay(day));
+    strip.appendChild(button);
+  }
+}
+
+function setMobileDay(day) {
+  if (!visibleDays().includes(day) || state.mobileDay === day) return;
+  state.mobileDay = day;
+  renderDayStrip();
+  renderDayHeaders();
+  renderGrid();
+}
+
+function stepMobileDay(step) {
+  const days = visibleDays();
+  const current = days.includes(state.mobileDay) ? state.mobileDay : days[0];
+  const index = days.indexOf(current);
+  const next = (index + step + days.length) % days.length;
+  setMobileDay(days[next]);
+}
+
 function renderDayHeaders() {
   const container = $('viewer-day-headers');
   container.innerHTML = '';
-  const days = visibleDays();
+  const days = displayedDays();
   // Both the header and the grid read --viewer-cols so they cannot disagree.
   const scroller = document.querySelector('.viewer-scroll');
   if (scroller) scroller.style.setProperty('--viewer-cols', String(days.length));
@@ -696,7 +746,7 @@ function renderGrid() {
   }
   grid.appendChild(timeColumn);
 
-  for (const day of visibleDays()) {
+  for (const day of displayedDays()) {
     const column = document.createElement('div');
     column.className = 'viewer-day';
     column.style.height = `${totalHeight}px`;
@@ -892,10 +942,15 @@ async function updateShareLinks() {
   $('open-builder').href = `build.html#${hash}`;
 }
 
-function renderAll() {
-  renderStats();
+function renderTimetable() {
+  renderDayStrip();
   renderDayHeaders();
   renderGrid();
+}
+
+function renderAll() {
+  renderStats();
+  renderTimetable();
   renderCourseList();
   renderPreviewBanner();
   renderTimetableNav();
@@ -1245,6 +1300,38 @@ function initSheetSwipe() {
   sheet.addEventListener('pointercancel', endDrag);
 }
 
+function initDaySwipe() {
+  const surface = document.querySelector('.viewer-scroll');
+  if (!surface) return;
+  let drag = null;
+  let suppressClick = 0;
+
+  surface.addEventListener('pointerdown', (event) => {
+    if (!isMobile()) return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  });
+
+  window.addEventListener('pointerup', (event) => {
+    if (!drag || event.pointerId !== drag.id) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    drag = null;
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    suppressClick = performance.now() + 350;
+    stepMobileDay(dx < 0 ? 1 : -1);
+  });
+
+  surface.addEventListener('pointercancel', () => { drag = null; });
+
+  surface.addEventListener('click', (event) => {
+    if (performance.now() < suppressClick) {
+      event.preventDefault();
+      event.stopPropagation();
+      suppressClick = 0;
+    }
+  }, true);
+}
+
 function initEvents() {
   if (state.eventsBound) return;
   state.eventsBound = true;
@@ -1305,6 +1392,7 @@ function initEvents() {
   $('sheet-close').addEventListener('click', closeSheet);
   $('sheet-backdrop').addEventListener('click', closeSheet);
   initSheetSwipe();
+  initDaySwipe();
   $('owner-signin').addEventListener('click', (event) => {
     event.preventDefault();
     PlannerToast.push('Owner sign-in will be enabled after Firebase setup.', 'info');
@@ -1314,7 +1402,7 @@ function initEvents() {
     if (event.key === 'Escape') closeSheet();
     trapFocus(event);
   });
-  window.addEventListener('resize', debounce(renderGrid, 150));
+  window.addEventListener('resize', debounce(renderTimetable, 150));
   window.addEventListener('hashchange', loadFromHash);
 }
 

@@ -197,6 +197,11 @@
     --viewer-time-col: 52px;
   }
 
+  /* One day at a time on phones: no fixed multi-column minimum width. */
+  .viewer-grid-wrap {
+    min-width: 0;
+  }
+
   .viewer-time-cell.viewer-time-cell {
     padding: 3px 4px 0;
     font-size: 9px;
