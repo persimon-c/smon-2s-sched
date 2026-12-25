@@ -17,11 +17,13 @@
       slate:   { bg: "bg-planner-lavender/70 dark:bg-planner-plum-surface/90", border: "border-planner-dusty-deco border-l-planner-muted dark:border-planner-lilac/40 dark:border-l-planner-lilac", accent: "bg-planner-muted", text: "text-planner-ink dark:text-planner-paper", sub: "text-planner-deep/80 dark:text-planner-ink-soft" }
     };
 
-    const DAYS = ["M", "T", "W", "Th", "F", "S"];
-    const DAY_NAMES = { M: "Mon", T: "Tue", W: "Wed", Th: "Thu", F: "Fri", S: "Sat" };
-    const GRID_START = 7 * 60;       // 07:00 AM (420 mins)
-    const GRID_END = 19 * 60 + 30;   // 07:30 PM (1170 mins)
-    const SLOT_MINS = 30;
+    // Filled from the shared grid model in loadCatalog(). app.js is a classic
+    // script, so it cannot import statically; nothing below runs before init().
+    let DAYS = [];
+    let DAY_NAMES = {};
+    let GRID_START = 0;
+    let GRID_END = 0;
+    let SLOT_MINS = 0;
     const ROW_HEIGHT_PX = 24;
 
     let DEFAULT_GENERATOR_CONFIG = {
@@ -513,10 +515,12 @@
         fetch("./data/catalog.1262.json").then(r => { if (!r.ok) throw new Error(`catalog ${r.status}`); return r.json(); }),
         fetch("./presets/smon.json").then(r => { if (!r.ok) throw new Error(`presets ${r.status}`); return r.json(); })
       ]);
-      const [normalizer, generator] = await Promise.all([
+      const [normalizer, generator, gridModel] = await Promise.all([
         import(assetUrl("../normalizer/index.js")),
-        import(assetUrl("./generator.js"))
+        import(assetUrl("./generator.js")),
+        import(assetUrl("./grid-model.js"))
       ]);
+      ({ DAYS, DAY_NAMES, GRID_START, GRID_END, SLOT_MINS } = gridModel);
       NORMALIZER = normalizer;
       const { toLegacyCatalog } = normalizer;
       GENERATOR = generator;
