@@ -255,6 +255,8 @@ export function evaluateSchedule(sections, config = {}) {
     totalUnits,
     wantMisses,
     roomMisses,
+    // Soft preferences the schedule fails (missing "want" or preferred room).
+    softMisses: wantMisses + roomMisses,
     facultyPrefMisses: facultyPrefMisses(sections, config),
   };
 }
@@ -469,9 +471,9 @@ function stableKey(solution) {
 export function compareSolutions(a, b, sortBy = 'min-max-day', config = {}) {
   const ma = a.metrics;
   const mb = b.metrics;
-  // Schedules missing a "want" course always rank below complete ones.
-  const wantDiff = (ma.wantMisses || 0) - (mb.wantMisses || 0);
-  if (wantDiff !== 0) return wantDiff;
+  // Schedules failing a soft preference always rank below complete ones.
+  const softDiff = (ma.softMisses || 0) - (mb.softMisses || 0);
+  if (softDiff !== 0) return softDiff;
   const shortestFriday = Boolean(config.shortestFriday ?? config.earlyFriday);
   let result = 0;
   if (shortestFriday) {
@@ -675,10 +677,37 @@ export function generateSchedules(courses, config, { maxSolutions = 2500, maxNod
 
   backtrack(0, []);
   const candidates = sortSolutions(collector.values(), config.sortBy, config);
-  const solutions = diverseEnabled
+  let solutions = diverseEnabled
     ? selectDiverseSolutions(candidates, Math.max(1, maxSolutions), maxPerSignature)
     : candidates;
-  const diversityLimited = diverseEnabled && solutions.length < candidates.length;
+  let diversityLimited = diverseEnabled && solutions.length < candidates.length;
+
+  // "Almost valid" fallback: strict rules produced nothing, so drop one must-have
+  // at a time and keep the best results, each marked with one extra soft miss.
+  let softFallback = false;
+  if (!solutions.length && !truncated && (asNumber(config.allowSoftViolations) ?? 0) >= 1) {
+    const seen = new Set();
+    const relaxed = [];
+    for (const dropped of config.checkedCodes || []) {
+      const rest = (config.checkedCodes || []).filter((code) => code !== dropped);
+      if (!rest.length) continue;
+      const attempt = generateSchedules(courses, { ...config, checkedCodes: rest, allowSoftViolations: 0 }, { maxSolutions, maxNodes });
+      for (const sol of attempt.solutions) {
+        const key = stableKey(sol);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        relaxed.push({
+          ...sol,
+          metrics: { ...sol.metrics, softMisses: (sol.metrics.softMisses || 0) + 1, droppedMust: dropped }
+        });
+      }
+    }
+    if (relaxed.length) {
+      relaxed.sort((a, b) => compareSolutions(a, b, config.sortBy, config));
+      solutions = relaxed.slice(0, Math.max(1, maxSolutions));
+      softFallback = true;
+    }
+  }
 
   // A zero-result run with no earlier course-pool error should name the rule
   // that did the rejecting, otherwise the panel only says "0 results".
@@ -704,6 +733,7 @@ export function generateSchedules(courses, config, { maxSolutions = 2500, maxNod
       candidates: candidates.length,
       deduped,
       diversity: { enabled: diverseEnabled, maxPerSignature, limited: diversityLimited },
+      softFallback,
     },
   };
 }
