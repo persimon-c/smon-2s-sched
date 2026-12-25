@@ -1071,9 +1071,11 @@
       return true;
     }
 
-    function toggleSectionSelection(secId) {
+    function toggleSectionSelection(secId, options = {}) {
       const sec = SECTION_MAP.get(secId);
       if (!sec) return;
+      const record = options.record !== false;
+      const priorSnapshot = record ? snapshotSchedule() : null;
       const autoPair = document.getElementById("auto-pair-toggle").checked;
       const adding = !state.selectedSectionIds.has(secId);
       const snapshot = new Set(state.selectedSectionIds);
@@ -1116,6 +1118,7 @@
         }
       }
 
+      if (record) recordHistory(priorSnapshot);
       refreshAll();
     }
 
@@ -1313,13 +1316,23 @@
     }
 
     function removeItemByUid(uid, isCustom) {
+      let label;
+      if (isCustom) {
+        const block = state.customBlocks.find(cb => cb.id === uid);
+        label = block ? (block.title || "custom block") : "custom block";
+      } else {
+        const sec = SECTION_MAP.get(uid);
+        label = sec ? `${sec.courseCode} ${sec.section}` : "section";
+      }
+
+      recordHistory();
       if (isCustom) {
         state.customBlocks = state.customBlocks.filter(cb => cb.id !== uid);
         refreshAll();
-        PlannerToast.push("Removed custom block");
       } else {
-        toggleSectionSelection(uid);
+        toggleSectionSelection(uid, { record: false });
       }
+      PlannerToast.push(`Removed ${label}`, "info", { action: { label: "Undo", onClick: undoSchedule } });
     }
 
     function updateSummaryStatsAndTable(items) {
@@ -1392,13 +1405,87 @@
     }
 
     /*************************************************************************
+     * 6b. UNDO / REDO
+     *
+     * Snapshots cover the schedule selection, custom blocks and the generator
+     * config. Capped so a long session cannot grow memory without bound.
+     *************************************************************************/
+    const HISTORY_LIMIT = 30;
+    const undoHistory = [];
+    const redoHistory = [];
+
+    function snapshotSchedule() {
+      return {
+        selectionIds: Array.from(state.selectedSectionIds),
+        customBlocks: JSON.parse(JSON.stringify(state.customBlocks || [])),
+        generatorConfig: readCurrentGeneratorConfig(),
+      };
+    }
+
+    function recordHistory(snapshot) {
+      undoHistory.push(snapshot || snapshotSchedule());
+      if (undoHistory.length > HISTORY_LIMIT) undoHistory.shift();
+      redoHistory.length = 0;
+    }
+
+    function restoreSnapshot(snapshot) {
+      state.selectedSectionIds = new Set((snapshot.selectionIds || []).filter(id => SECTION_MAP.has(id)));
+      state.customBlocks = JSON.parse(JSON.stringify(snapshot.customBlocks || []));
+      if (snapshot.generatorConfig) applyGeneratorConfig(snapshot.generatorConfig);
+      refreshAll();
+    }
+
+    function undoSchedule() {
+      if (!undoHistory.length) {
+        PlannerToast.push("Nothing to undo", "info");
+        return;
+      }
+      const snapshot = undoHistory.pop();
+      redoHistory.push(snapshotSchedule());
+      restoreSnapshot(snapshot);
+      PlannerToast.push("Undid the last change", "info");
+    }
+
+    function redoSchedule() {
+      if (!redoHistory.length) {
+        PlannerToast.push("Nothing to redo", "info");
+        return;
+      }
+      const snapshot = redoHistory.pop();
+      undoHistory.push(snapshotSchedule());
+      restoreSnapshot(snapshot);
+      PlannerToast.push("Redid the change", "info");
+    }
+
+    function isTypingTarget(target) {
+      if (!target) return false;
+      const tag = (target.tagName || "").toLowerCase();
+      if (tag === "textarea" || tag === "select") return true;
+      if (tag === "input") {
+        const type = (target.getAttribute("type") || "").toLowerCase();
+        return type !== "checkbox" && type !== "radio";
+      }
+      return target.isContentEditable === true;
+    }
+
+    document.addEventListener("keydown", (event) => {
+      if (!(event.metaKey || event.ctrlKey) || event.altKey) return;
+      if ((event.key || "").toLowerCase() !== "z") return;
+      if (isTypingTarget(event.target)) return;
+      event.preventDefault();
+      if (event.shiftKey) redoSchedule();
+      else undoSchedule();
+    });
+
+    /*************************************************************************
      * 7. CUSTOM MANUAL BLOCKS
      *************************************************************************/
     function clearAllSchedule() {
+      recordHistory();
       state.selectedSectionIds.clear();
       state.customBlocks = [];
       refreshAll();
-      PlannerToast.push("Cleared schedule");
+      PlannerToast.push("Cleared schedule", "info", { action: { label: "Undo", onClick: undoSchedule } });
     }
 
     function openCustomModal(defaultDay = null, defaultStartMins = null) {
@@ -1442,6 +1529,7 @@
         return;
       }
 
+      recordHistory();
       state.customBlocks.push({
         id: `CUSTOM-${Date.now()}`,
         title,
