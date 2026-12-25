@@ -1,6 +1,6 @@
 # UI Upgrade Plan — smon's 2nd sem sched
 
-Status: **in progress** — shipped so far: Phase 1, Phase 6.1, Phase 8.1, Phase 8.3
+Status: **in progress** — shipped so far: Phase 1, Phase 2, Phase 6.1, Phase 8.1, Phase 8.3
 Branch: `ui-upgrade` (do **not** push to `main`)
 Surfaces in scope: `index.html` (viewer), `build.html` (builder), `js/viewer.js`, `js/core/app.js`, `js/core/generator.js`, `js/share.js`, `styles/tailwind.css`, `tailwind.config.cjs`, `css/app.css`, `css/viewer.css`
 
@@ -12,8 +12,9 @@ Shipped, in merge order:
 2. **Phase 6.1** — `js/core/toast.js`: polite/assertive live regions, dismissible toasts, 6.5 s errors, reduced-motion guard. Both `showToast` implementations deleted.
 3. **Phase 8.1** — `js/core/empty-state.js`: four state kinds with real actions; viewer `init()` split into `initBootstrap()`/`initEvents()` so a catalog retry cannot double-bind listeners.
 4. **Phase 8.3** — `js/core/shortcuts.js`: overlay built from the same list the handler reads, so it cannot advertise a dead shortcut. Undo/redo row omitted until Phase 4.3 exists.
+5. **Phase 2** — `js/core/grid-model.js` holds the day list, grid bounds and slot size; viewer row scale (30m/1h toggle, `viewer:row-scale`), auto-hide empty days with a Days popover (`viewer:day-visibility`), three card information tiers by height, card `title` tooltips. Column template and grid min-width derive from `--viewer-cols`; the viewer PNG export uses the same visible-day list. The builder keeps all six columns (it is an editor and needs every drop target) and its PNG export now divides by `DAYS.length` instead of a literal 6.
 
-Remaining, in recommended order: 2 → 4 → 3 → 5 → 6.2–6.5 → 7 → 8.2.
+Remaining, in recommended order: 4 → 3 → 5 → 6.2–6.5 → 7 → 8.2.
 
 ---
 
