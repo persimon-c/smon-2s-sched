@@ -990,6 +990,16 @@
       const sec = SECTION_MAP.get(secId);
       if (!sec) return;
 
+      // The ghost already paints rose for a clash; block the drop the same way.
+      const blocked = conflictForDrop(secId);
+      if (blocked) {
+        PlannerToast.push(
+          `Overlaps ${blocked.clash.code} ${blocked.clash.section} (${formatDaysShort(blocked.clash.days)} ${minsToCompact(blocked.clash.start)}–${minsToCompact(blocked.clash.end)}) — drop blocked`,
+          "error"
+        );
+        return;
+      }
+
       if (!state.selectedSectionIds.has(secId)) {
         toggleSectionSelection(secId);
         const bundle = getSectionsToApplyWithPairing(secId);
@@ -1000,8 +1010,32 @@
       }
     }
 
+    /** "Mon Wed" style day list for short conflict messages. */
+    function formatDaysShort(days) {
+      return (days || []).map(d => DAY_NAMES[d] || d).join(" ");
+    }
+
+    /** First clash a pending drop bundle would cause, shared by ghost and drop. */
+    function conflictForDrop(secId) {
+      const bundle = getSectionsToApplyWithPairing(secId);
+      if (bundle.length === 0) return null;
+      const autoPair = document.getElementById("auto-pair-toggle").checked;
+      const existingItems = getActiveItems().filter(it => {
+        if (it.isCustom) return true;
+        if (!autoPair) return it.uid !== secId;
+        return it.code !== bundle[0].courseCode;
+      });
+      for (const sec of bundle) {
+        const clash = existingItems.find(ex =>
+          ex.start < sec.end && sec.start < ex.end && ex.days.some(d => sec.days.includes(d))
+        );
+        if (clash) return { sec, clash };
+      }
+      return null;
+    }
+
     function renderGhostPreviewOnTimetable(secId) {
-      document.querySelectorAll(".ghost-preview").forEach(el => el.remove());
+      document.querySelectorAll(".ghost-preview, .ghost-conflict-pill").forEach(el => el.remove());
       const bundle = getSectionsToApplyWithPairing(secId);
       if (bundle.length === 0) return;
 
@@ -1013,9 +1047,10 @@
       });
 
       bundle.forEach(sec => {
-        const hasConflict = existingItems.some(ex =>
+        const clash = existingItems.find(ex =>
           ex.start < sec.end && sec.start < ex.end && ex.days.some(d => sec.days.includes(d))
         );
+        const hasConflict = Boolean(clash);
 
         sec.days.forEach(day => {
           const overlay = document.getElementById(`grid-events-${day}`);
@@ -1042,13 +1077,22 @@
             <div class="text-2xs font-semibold truncate">${minsToCompact(sec.start)}–${minsToCompact(sec.end)} · ${sec.room}</div>
           `;
           overlay.appendChild(ghost);
+
+          if (hasConflict) {
+            const pill = document.createElement("div");
+            pill.className = "ghost-conflict-pill pointer-events-none absolute z-40 left-3 right-3 truncate rounded-md bg-rose-600 px-2 py-0.5 text-2xs font-bold text-white shadow";
+            // Above the ghost normally; below it when there is no room at the top.
+            pill.style.top = topPx >= 20 ? `${topPx - 18}px` : `${topPx + heightPx + 4}px`;
+            pill.textContent = `Overlaps ${clash.code} ${clash.section} (${formatDaysShort(clash.days)} ${minsToCompact(clash.start)}–${minsToCompact(clash.end)})`;
+            overlay.appendChild(pill);
+          }
         });
       });
     }
 
     function clearGhostPreview() {
       state.draggedSectionId = null;
-      document.querySelectorAll(".ghost-preview").forEach(el => el.remove());
+      document.querySelectorAll(".ghost-preview, .ghost-conflict-pill").forEach(el => el.remove());
       const ttCard = document.getElementById("timetable-card");
       ttCard.classList.remove("border-emerald-600", "dark:border-emerald-500", "ring-2", "ring-emerald-600/20");
       document.getElementById("drop-status-pill").classList.add("hidden");
