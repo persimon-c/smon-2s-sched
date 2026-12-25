@@ -619,6 +619,7 @@
       } catch {}
       applyGeneratorConfig(initialGenCfg);
       setGeneratorMode(getGeneratorMode());
+      scheduleLiveCount();
 
       switchWorkbenchTab("palette");
 
@@ -2169,6 +2170,47 @@
       try {
         localStorage.setItem(STORAGE_KEY_GEN_CONFIG, JSON.stringify(readCurrentGeneratorConfig()));
       } catch {}
+      scheduleLiveCount();
+    }
+
+    let liveCountTimer = null;
+
+    /**
+     * Cheap preview count while filters change: debounced, capped at 200
+     * solutions / 20k nodes so it cannot block typing. The authoritative run
+     * still only happens on an explicit click.
+     */
+    function scheduleLiveCount() {
+      clearTimeout(liveCountTimer);
+      const badge = document.getElementById("gen-live-count");
+      if (badge) badge.textContent = "…";
+      liveCountTimer = setTimeout(runLiveCount, 400);
+    }
+
+    function runLiveCount() {
+      const badge = document.getElementById("gen-live-count");
+      if (!badge) return;
+      if (!GENERATOR || !COURSES_CATALOG.length) {
+        badge.textContent = "";
+        return;
+      }
+      const config = readCurrentGeneratorConfig();
+      if (!config.checkedCodes.length) {
+        badge.textContent = "";
+        return;
+      }
+      try {
+        // maxSolutions / maxNodes are the third options argument, not config fields.
+        const result = GENERATOR.generateSchedules(COURSES_CATALOG, config, {
+          maxSolutions: 200,
+          maxNodes: 20000
+        });
+        const count = result.solutions.length;
+        const capped = Boolean(result.stats?.capped || result.stats?.truncated);
+        badge.textContent = count === 0 ? "0 valid" : `${capped ? "~" : ""}${count} valid`;
+      } catch {
+        badge.textContent = "";
+      }
     }
 
     function onOneLabPerDayToggle(checked) {
