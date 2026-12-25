@@ -13,7 +13,9 @@
     <header class="no-print sticky top-0 z-30 border-b border-planner-pastel/80 bg-white/90 backdrop-blur transition-colors duration-200 dark:border-planner-lilac/30 dark:bg-planner-plum/95">
       <div class="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-5">
         <a href="./" class="flex min-w-0 items-center gap-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-planner-deep" title="View the published schedule">
-          <span class="planner-stamp flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-planner-lilac bg-planner-lavender text-xs font-extrabold tracking-tight text-planner-deep dark:border-planner-lilac/50 dark:bg-planner-plum-surface dark:text-planner-pastel">1262</span>
+          <span class="planner-stamp flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-planner-lilac bg-planner-lavender text-planner-deep dark:border-planner-lilac/50 dark:bg-planner-plum-surface dark:text-planner-pastel" aria-hidden="true">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" /><path stroke-linecap="round" d="M8 3v4m8-4v4M3 10h18" /><path stroke-linecap="round" d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01" /></svg>
+          </span>
           <span class="min-w-0">
             <span class="block truncate text-sm font-bold leading-none tracking-tight text-planner-ink dark:text-planner-paper sm:text-base">UPLB AMIS Schedule Planner</span>
             <span class="mt-1 block truncate text-2xs text-planner-ink/65 dark:text-planner-ink-soft sm:text-xs">smon's 2nd sem sched · weekly timetable &amp; builder</span>
@@ -21,8 +23,6 @@
         </a>
 
         <div class="flex flex-wrap items-center gap-1.5">
-          <span class="hidden items-center rounded-full border border-planner-pastel bg-planner-lavender px-2 py-0.5 text-2xs font-semibold text-planner-deep dark:border-planner-lilac/40 dark:bg-planner-plum-surface dark:text-planner-pastel md:inline-flex">2nd Sem AY 2026–2027</span>
-
           <nav aria-label="Primary" class="flex items-center gap-0.5 rounded-xl border border-planner-pastel bg-white p-0.5 dark:border-planner-lilac/40 dark:bg-planner-plum">
             <a href="./" class="nav-link nav-view rounded-lg px-2.5 py-1.5 text-xs font-bold text-planner-ink transition hover:bg-planner-lavender/70 dark:text-planner-paper dark:hover:bg-planner-plum-elevated">View</a>
             <a href="build.html" class="nav-link nav-build rounded-lg px-2.5 py-1.5 text-xs font-bold text-planner-ink transition hover:bg-planner-lavender/70 dark:text-planner-paper dark:hover:bg-planner-plum-elevated">Build</a>
@@ -37,7 +37,7 @@
             <svg class="hidden h-4 w-4 dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path stroke-linecap="round" d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
           </button>
 
-          <div class="relative">
+          <div class="relative" data-page-only="builder">
             <button id="header-more-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="header-secondary" aria-label="More actions" class="inline-flex items-center gap-1 rounded-xl border border-planner-pastel bg-white px-2.5 py-1.5 text-xs font-semibold text-planner-deep transition hover:bg-planner-lavender/70 dark:border-planner-lilac/40 dark:bg-planner-plum-surface dark:text-planner-pastel dark:hover:bg-planner-plum-elevated">
               <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 12.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 18.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Z" /></svg>
               <span class="sr-only sm:not-sr-only">More</span>
