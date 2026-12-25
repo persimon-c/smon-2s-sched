@@ -462,10 +462,13 @@
 
             <div id="gen-diagnostics" class="hidden text-2xs text-planner-ink/70 dark:text-planner-ink-soft bg-white dark:bg-planner-plum rounded-lg border border-planner-pastel dark:border-planner-lilac/35 p-2 space-y-1"></div>
 
-            <button onclick="runScheduleGenerator()" class="w-full py-2 px-3 rounded-xl bg-planner-deep hover:bg-planner-ink dark:bg-planner-muted dark:text-planner-plum-deep dark:hover:bg-planner-lilac text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-              <span>Generate Schedules</span>
-            </button>
+            <div class="flex items-center gap-2">
+              <button onclick="runScheduleGenerator()" class="flex-1 py-2 px-3 rounded-xl bg-planner-deep hover:bg-planner-ink dark:bg-planner-muted dark:text-planner-plum-deep dark:hover:bg-planner-lilac text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                <span>Generate Schedules</span>
+              </button>
+              <span id="gen-live-count" class="shrink-0 text-2xs font-bold text-planner-muted dark:text-planner-ink-soft"></span>
+            </div>
           </div>
 
           <!-- Right: Generated Results Browser -->
@@ -775,6 +778,6 @@
   <script src="js/core/toast.js?v=20261224e"></script>
   <script src="js/core/empty-state.js?v=20261224d"></script>
   <script src="js/core/shortcuts.js?v=20261224f"></script>
-  <script src="js/core/app.js?v=20261224s" defer></script>
+  <script src="js/core/app.js?v=20261224u" defer></script>
 </body>
 </html>
