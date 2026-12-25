@@ -287,35 +287,44 @@ function overlapsLunch(section) {
   return section.start < LUNCH_END && section.end > LUNCH_START;
 }
 
-function applyGlobalFilters(bundle, code, config) {
+/**
+ * Which global filter rejects this bundle, or null when it passes. The name is
+ * surfaced verbatim in diagnostics so a zero-result run can say which rule
+ * actually removed the candidates.
+ */
+function globalFilterRejection(bundle, code, config) {
   const meetings = bundle.flatMap((section) => sectionMeetings(section));
-  if (config.no7am && meetings.some((meeting) => meeting.start < 8 * 60)) return false;
-  if (config.no4to7pm && meetings.some((meeting) => meeting.start < 19 * 60 && meeting.end > 16 * 60)) return false;
+  if (config.no7am && meetings.some((meeting) => meeting.start < 8 * 60)) return 'no7am';
+  if (config.no4to7pm && meetings.some((meeting) => meeting.start < 19 * 60 && meeting.end > 16 * 60)) return 'no4to7pm';
 
   const earliestStart = asNumber(config.earliestStart);
-  if (earliestStart !== null && meetings.some((meeting) => meeting.start < earliestStart)) return false;
+  if (earliestStart !== null && meetings.some((meeting) => meeting.start < earliestStart)) return 'earliestStart';
   const latestEnd = asNumber(config.latestEnd);
-  if (latestEnd !== null && meetings.some((meeting) => meeting.end > latestEnd)) return false;
-  if (config.lunchBlock && meetings.some(overlapsLunch)) return false;
+  if (latestEnd !== null && meetings.some((meeting) => meeting.end > latestEnd)) return 'latestEnd';
+  if (config.lunchBlock && meetings.some(overlapsLunch)) return 'lunchBlock';
 
   const excludedRooms = asTokenList(config.excludeRooms);
-  if (excludedRooms.length && bundle.some((section) => roomMatches(section.room, excludedRooms))) return false;
+  if (excludedRooms.length && bundle.some((section) => roomMatches(section.room, excludedRooms))) return 'excludeRooms';
 
   const rules = config.facultyRules?.[code];
   if (rules) {
     const exclude = asNameList(rules.exclude);
-    if (exclude.length && bundle.some((section) => facultyMatches(section, exclude))) return false;
+    if (exclude.length && bundle.some((section) => facultyMatches(section, exclude))) return 'facultyExclude';
     const preferOnly = asNameList(rules.prefer);
-    if (rules.preferOnly && preferOnly.length && bundle.some((section) => !facultyMatches(section, preferOnly))) return false;
+    if (rules.preferOnly && preferOnly.length && bundle.some((section) => !facultyMatches(section, preferOnly))) return 'facultyPrefer';
   }
 
   if (code === 'SAS 1') {
-    if (config.sasProf === 'PREFERRED' && bundle.some((section) => !section.preferred)) return false;
+    if (config.sasProf === 'PREFERRED' && bundle.some((section) => !section.preferred)) return 'sasProf';
     if (config.sasProf && config.sasProf !== 'ALL' && config.sasProf !== 'PREFERRED'
-      && bundle.some((section) => !facultyMatches(section, [config.sasProf]))) return false;
+      && bundle.some((section) => !facultyMatches(section, [config.sasProf]))) return 'sasProf';
   }
-  if (config.fixedBlocks && config.fixedBlocks.length && blocksOverlap(bundle, config.fixedBlocks)) return false;
-  return true;
+  if (config.fixedBlocks && config.fixedBlocks.length && blocksOverlap(bundle, config.fixedBlocks)) return 'fixedBlocks';
+  return null;
+}
+
+function applyGlobalFilters(bundle, code, config) {
+  return globalFilterRejection(bundle, code, config) === null;
 }
 
 function scheduleViolation(metrics, config, final = false) {
@@ -366,7 +375,16 @@ export function buildCoursePools(courses, config) {
     const afterCapacity = afterLock.filter((bundle) => !bundle.some(isFullSection));
     const afterConsent = afterCapacity.filter((bundle) => config.allowConsent
       || !bundle.some((section) => isConsentRestricted(section, course)));
-    const bundles = afterConsent.filter((bundle) => applyGlobalFilters(bundle, code, config));
+    // Count which global rule dropped each bundle, for the "why?" panel.
+    const droppedBy = {};
+    const bundles = afterConsent.filter((bundle) => {
+      const reason = globalFilterRejection(bundle, code, config);
+      if (reason) {
+        droppedBy[reason] = (droppedBy[reason] || 0) + 1;
+        return false;
+      }
+      return true;
+    });
 
     if (orphanLabs.length) {
       warnings.push(`${code}: ${orphanLabs.length} lab section(s) have no matching lecture parent.`);
@@ -390,6 +408,7 @@ export function buildCoursePools(courses, config) {
       afterCapacity: afterCapacity.length,
       afterConsent: afterConsent.length,
       afterGlobal: bundles.length,
+      droppedBy,
       dayFilter,
       lock,
       orphanLabs: orphanLabs.map((lab) => lab.section),
@@ -585,6 +604,8 @@ export function generateSchedules(courses, config, { maxSolutions = 2500, maxNod
   let truncated = false;
   let capped = false;
   let deduped = 0;
+  // Violation message -> how many complete combinations it rejected.
+  const rejectionReasons = {};
 
   const needsPartialChecks = Boolean(
     asNumber(config.maxUnits) !== null
@@ -608,7 +629,11 @@ export function generateSchedules(courses, config, { maxSolutions = 2500, maxNod
 
     if (index === pools.length) {
       const metrics = evaluateSchedule(chosenSections, config);
-      if (scheduleViolation(metrics, config, true)) return;
+      const violation = scheduleViolation(metrics, config, true);
+      if (violation) {
+        rejectionReasons[violation] = (rejectionReasons[violation] || 0) + 1;
+        return;
+      }
       const solution = { sections: chosenSections, metrics };
       const key = stableKey(solution);
       if (seenKeys.has(key)) { deduped += 1; return; }
@@ -631,9 +656,20 @@ export function generateSchedules(courses, config, { maxSolutions = 2500, maxNod
     ? selectDiverseSolutions(candidates, Math.max(1, maxSolutions), maxPerSignature)
     : candidates;
   const diversityLimited = diverseEnabled && solutions.length < candidates.length;
+
+  // A zero-result run with no earlier course-pool error should name the rule
+  // that did the rejecting, otherwise the panel only says "0 results".
+  if (!solutions.length && !errors.length && !truncated) {
+    const worst = Object.entries(rejectionReasons).sort((a, b) => b[1] - a[1])[0];
+    if (worst) {
+      errors.push(`No schedule satisfies every rule: ${worst[0]} (rejected ${worst[1]} combination${worst[1] === 1 ? '' : 's'}).`);
+    } else {
+      errors.push('No conflict-free combination found — try relaxing a filter or unlocking a section.');
+    }
+  }
   return {
     solutions,
-    errors: [],
+    errors,
     warnings,
     diagnostics,
     capacity,
