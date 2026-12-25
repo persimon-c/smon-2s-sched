@@ -460,7 +460,10 @@
               </div>
             </details>
 
-            <div id="gen-diagnostics" class="hidden text-2xs text-planner-ink/70 dark:text-planner-ink-soft bg-white dark:bg-planner-plum rounded-lg border border-planner-pastel dark:border-planner-lilac/35 p-2 space-y-1"></div>
+            <details id="gen-diagnostics" class="hidden text-2xs text-planner-ink/70 dark:text-planner-ink-soft bg-white dark:bg-planner-plum rounded-lg border border-planner-pastel dark:border-planner-lilac/35 px-2 py-1.5">
+              <summary class="cursor-pointer select-none font-bold text-planner-ink dark:text-planner-paper">Why these results?</summary>
+              <div id="gen-diagnostics-body" class="mt-1 space-y-1"></div>
+            </details>
 
             <div class="flex items-center gap-2">
               <button onclick="runScheduleGenerator()" class="flex-1 py-2 px-3 rounded-xl bg-planner-deep hover:bg-planner-ink dark:bg-planner-muted dark:text-planner-plum-deep dark:hover:bg-planner-lilac text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5">
@@ -778,6 +781,6 @@
   <script src="js/core/toast.js?v=20261224e"></script>
   <script src="js/core/empty-state.js?v=20261224d"></script>
   <script src="js/core/shortcuts.js?v=20261224f"></script>
-  <script src="js/core/app.js?v=20261224u" defer></script>
+  <script src="js/core/app.js?v=20261224w" defer></script>
 </body>
 </html>
