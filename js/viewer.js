@@ -1,6 +1,6 @@
 import { loadSiteData, resolveSectionMap } from './core/catalog.js?v=20261201i';
 import { facultyInitials } from './normalizer/faculty.js?v=20261224b';
-import { generateSchedules, describeConfig } from './core/generator.js?v=20261224b';
+import { generateSchedules, describeConfig } from './core/generator.js?v=20261224j';
 import { encodeShare, decodeShare, decodeConfig } from './share.js?v=20261201i';
 import {
   DAYS, DAY_NAMES, GRID_START, GRID_END, SLOT_MINS,
