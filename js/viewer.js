@@ -6,7 +6,8 @@ import {
   DAYS, DAY_NAMES, GRID_START, GRID_END, SLOT_MINS,
   ROW_SCALES, defaultRowScale, storedRowScale, loadRowScale, saveRowScale,
   pxPerMinute, gridRows,
-} from './core/grid-model.js?v=20261224e';
+  loadDayVisibility, saveDayVisibility, visibleDaysFor,
+} from './core/grid-model.js?v=20261224g';
 
 const COLOR_STYLES = {
   blue: { bg: 'bg-sky-50/95 dark:bg-sky-950/65', border: 'border-sky-200 border-l-sky-400 dark:border-sky-800 dark:border-l-sky-500', text: 'text-planner-ink dark:text-sky-100', sub: 'text-sky-800/80 dark:text-sky-300' },
@@ -38,6 +39,8 @@ const state = {
   plannerIndex: 0,
   // 30 = half-hour rows, 60 = hour rows. Persisted by grid-model.
   rowScale: loadRowScale(),
+  // { auto, days } — auto hides days with nothing on them.
+  dayVisibility: loadDayVisibility(),
   // Guards initEvents() so a catalog retry cannot double-bind listeners.
   eventsBound: false,
 };
@@ -559,19 +562,29 @@ function renderConflictNote(conflictingUids, messages) {
   }
 }
 
+/** Days currently drawn, from the shared auto/manual rule. */
+function visibleDays() {
+  return visibleDaysFor(state.items, state.dayVisibility);
+}
+
 function renderDayHeaders() {
   const container = $('viewer-day-headers');
   container.innerHTML = '';
+  const days = visibleDays();
+  // Both the header and the grid read --viewer-cols so they cannot disagree.
+  const scroller = document.querySelector('.viewer-scroll');
+  if (scroller) scroller.style.setProperty('--viewer-cols', String(days.length));
   const time = document.createElement('div');
   time.className = 'viewer-day-header py-2 px-2 text-center font-mono text-2xs text-planner-muted dark:text-planner-ink-soft';
   time.textContent = 'TIME';
   container.appendChild(time);
-  for (const day of DAYS) {
+  for (const day of days) {
     const cell = document.createElement('div');
     cell.className = 'viewer-day-header border-l border-planner-pastel py-2 px-2 text-center dark:border-planner-lilac/30';
     cell.textContent = DAY_NAMES[day].toUpperCase();
     container.appendChild(cell);
   }
+  renderDaysMenu();
 }
 
 const ROW_SCALE_ACTIVE = 'rounded-md bg-planner-deep px-2 py-1 text-2xs font-bold text-white transition dark:bg-planner-muted dark:text-planner-plum-deep';
@@ -592,6 +605,65 @@ function setRowScale(scale) {
   state.rowScale = scale;
   saveRowScale(scale);
   renderGrid();
+}
+
+/** Reflect day-visibility prefs in the Days popover. */
+function renderDaysMenu() {
+  const auto = $('days-auto');
+  const list = $('days-list');
+  if (!auto || !list) return;
+  auto.checked = state.dayVisibility.auto;
+  const shown = new Set(visibleDays());
+  list.innerHTML = '';
+  for (const day of DAYS) {
+    const label = document.createElement('label');
+    label.className = 'flex items-center gap-2 text-xs text-planner-ink dark:text-planner-paper';
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.className = 'rounded border-planner-lilac text-planner-deep focus:ring-planner-muted';
+    box.checked = state.dayVisibility.auto ? shown.has(day) : state.dayVisibility.days[day] !== false;
+    box.addEventListener('change', () => setDayVisible(day, box.checked));
+    const text = document.createElement('span');
+    text.textContent = DAY_NAMES[day];
+    label.appendChild(box);
+    label.appendChild(text);
+    list.appendChild(label);
+  }
+}
+
+/**
+ * Ticking a day while auto mode is on switches to manual, seeded from what is
+ * currently on screen, so forcing Saturday back is a single click.
+ */
+function setDayVisible(day, visible) {
+  if (state.dayVisibility.auto) {
+    const shown = new Set(visibleDays());
+    const days = {};
+    for (const key of DAYS) days[key] = shown.has(key);
+    days[day] = visible;
+    state.dayVisibility = { auto: false, days };
+  } else {
+    state.dayVisibility = {
+      ...state.dayVisibility,
+      days: { ...state.dayVisibility.days, [day]: visible },
+    };
+  }
+  saveDayVisibility(state.dayVisibility);
+  renderAll();
+}
+
+function setAutoHideDays(auto) {
+  state.dayVisibility = { ...state.dayVisibility, auto };
+  saveDayVisibility(state.dayVisibility);
+  renderAll();
+}
+
+function setDaysMenuOpen(open) {
+  const menu = $('days-menu');
+  const toggle = $('days-toggle');
+  if (!menu || !toggle) return;
+  menu.classList.toggle('hidden', !open);
+  toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
 }
 
 function renderGrid() {
@@ -624,7 +696,7 @@ function renderGrid() {
   }
   grid.appendChild(timeColumn);
 
-  for (const day of DAYS) {
+  for (const day of visibleDays()) {
     const column = document.createElement('div');
     column.className = 'viewer-day';
     column.style.height = `${totalHeight}px`;
@@ -929,14 +1001,16 @@ function downloadPNG() {
   const marginTop = 94;
   const gridWidth = width - marginLeft - 24;
   const gridHeight = height - marginTop - 24;
-  const columnWidth = gridWidth / 6;
+  // The export must match what is on screen, including hidden days.
+  const days = visibleDays();
+  const columnWidth = gridWidth / days.length;
   const totalMins = GRID_END - GRID_START;
 
   ctx.fillStyle = '#f1f5f9';
   ctx.fillRect(marginLeft, 64, gridWidth, 30);
   ctx.fillStyle = '#1e293b';
   ctx.font = 'bold 12px Inter, sans-serif';
-  DAYS.forEach((day, index) => {
+  days.forEach((day, index) => {
     ctx.fillText(DAY_NAMES[day].toUpperCase(), marginLeft + index * columnWidth + columnWidth / 2 - 14, 83);
   });
 
@@ -954,7 +1028,7 @@ function downloadPNG() {
     }
   }
 
-  DAYS.forEach((_, index) => {
+  days.forEach((_, index) => {
     const x = marginLeft + index * columnWidth;
     ctx.strokeStyle = '#cbd5e1';
     ctx.beginPath();
@@ -965,7 +1039,7 @@ function downloadPNG() {
 
   for (const item of state.items) {
     for (const day of item.days) {
-      const index = DAYS.indexOf(day);
+      const index = days.indexOf(day);
       if (index === -1) continue;
       const x = marginLeft + index * columnWidth + 3;
       const y = marginTop + ((item.start - GRID_START) / totalMins) * gridHeight + 2;
@@ -1140,6 +1214,23 @@ function initEvents() {
     const btn = $(`row-scale-${scale}`);
     if (btn) btn.addEventListener('click', () => setRowScale(scale));
   }
+  $('days-toggle')?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    const menu = $('days-menu');
+    setDaysMenuOpen(menu.classList.contains('hidden'));
+  });
+  $('days-auto')?.addEventListener('change', (event) => setAutoHideDays(event.target.checked));
+  document.addEventListener('click', (event) => {
+    const menu = $('days-menu');
+    if (!menu || menu.classList.contains('hidden')) return;
+    if (menu.contains(event.target) || event.target.closest?.('#days-toggle')) return;
+    setDaysMenuOpen(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const menu = $('days-menu');
+    if (menu && !menu.classList.contains('hidden')) setDaysMenuOpen(false);
+  });
   // Crossing `md` flips the default scale, unless the user chose one explicitly.
   window.matchMedia('(min-width: 768px)').addEventListener('change', () => {
     if (storedRowScale() != null) {
