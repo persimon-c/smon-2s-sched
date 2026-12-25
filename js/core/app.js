@@ -599,6 +599,7 @@
       }
 
       buildGridSkeleton();
+      document.getElementById("timetable-grid-body")?.addEventListener("pointerdown", handleGridPointerDown);
       initModalA11y();
       openHelpOnFirstVisit();
       populateTimeSelects();
@@ -1211,6 +1212,135 @@
       if (first) first.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
     }
 
+    /*************************************************************************
+     * 6c. DIRECT MANIPULATION — CUSTOM BLOCK DRAG / RESIZE
+     *
+     * Course sections stay fixed: they mirror AMIS and moving them would lie
+     * about the real timetable. Only user-made blocks can be moved or resized.
+     *************************************************************************/
+    /** Snap to a quarter hour (SLOT_MINS / 2). Read lazily: SLOT_MINS is only
+     *  assigned when loadCatalog() runs, after this module has evaluated. */
+    function snapToQuarter(mins) {
+      const step = SLOT_MINS / 2;
+      return Math.round(mins / step) * step;
+    }
+
+    /** Day column under a pointer x position, or null when outside the grid. */
+    function dayUnderPointer(clientX) {
+      for (const day of DAYS) {
+        const overlay = document.getElementById(`grid-events-${day}`);
+        if (!overlay) continue;
+        const rect = overlay.getBoundingClientRect();
+        if (clientX >= rect.left && clientX <= rect.right) return day;
+      }
+      return null;
+    }
+
+    /** First course section clashing with a proposed span (custom blocks ignore each other). */
+    function overlappingCourse(days, start, end, ignoreUid) {
+      return getActiveItems().find(it => {
+        if (it.uid === ignoreUid || it.isCustom) return false;
+        if (!it.days.some(d => days.includes(d))) return false;
+        return it.start < end && it.end > start;
+      }) || null;
+    }
+
+    function startBlockDrag(event, block, mode) {
+      event.preventDefault();
+      const before = snapshotSchedule();
+      const originY = event.clientY;
+      const origStart = block.start;
+      const origEnd = block.end;
+      const origDays = [...block.days];
+      const singleDay = origDays.length === 1 ? origDays[0] : null;
+      const duration = origEnd - origStart;
+
+      let ghost = null;
+      let result = null;
+
+      function paintGhost() {
+        if (!result) return;
+        const targetDay = result.days[0];
+        const overlay = document.getElementById(`grid-events-${targetDay}`);
+        if (!overlay) return;
+        if (!ghost) {
+          ghost = document.createElement("div");
+          ghost.className = "cb-drag-ghost pointer-events-none absolute z-40 rounded-[10px] border-2 border-dashed px-2 py-1 text-2xs font-bold";
+        }
+        if (ghost.parentElement !== overlay) overlay.appendChild(ghost);
+        ghost.style.top = `${((result.start - GRID_START) / SLOT_MINS) * ROW_HEIGHT_PX + 1}px`;
+        ghost.style.height = `${Math.max(((result.end - result.start) / SLOT_MINS) * ROW_HEIGHT_PX - 2, 20)}px`;
+        ghost.style.left = "2px";
+        ghost.style.width = "calc(100% - 4px)";
+        const clash = result.clash;
+        ghost.className = `cb-drag-ghost pointer-events-none absolute z-40 rounded-[10px] border-2 border-dashed px-2 py-1 text-2xs font-bold ${clash ? "border-rose-500 bg-rose-500/25 text-rose-900 dark:text-rose-100" : "border-emerald-500 bg-emerald-500/25 text-emerald-900 dark:text-emerald-100"}`;
+        ghost.textContent = clash
+          ? `Overlaps ${clash.code} ${clash.section}`
+          : `${minsToCompact(result.start)}–${minsToCompact(result.end)}`;
+      }
+
+      function onMove(moveEvent) {
+        const dy = moveEvent.clientY - originY;
+        const deltaMins = snapToQuarter((dy / ROW_HEIGHT_PX) * SLOT_MINS);
+        let start = origStart;
+        let end = origEnd;
+        let days = origDays;
+
+        if (mode === "resize") {
+          end = Math.max(origStart + SLOT_MINS, Math.min(GRID_END, origEnd + deltaMins));
+        } else {
+          start = Math.max(GRID_START, Math.min(GRID_END - duration, origStart + deltaMins));
+          end = start + duration;
+          if (singleDay) {
+            const day = dayUnderPointer(moveEvent.clientX);
+            if (day) days = [day];
+          }
+        }
+
+        result = {
+          start,
+          end,
+          days,
+          clash: overlappingCourse(days, start, end, block.id)
+        };
+        paintGhost();
+      }
+
+      function finish() {
+        document.removeEventListener("pointermove", onMove);
+        document.removeEventListener("pointerup", finish);
+        if (ghost && ghost.isConnected) ghost.remove();
+        if (!result) return;
+        if (result.clash) {
+          PlannerToast.push(`Overlaps ${result.clash.code} ${result.clash.section} — block not moved`, "error");
+          return;
+        }
+        const changed = result.start !== origStart || result.end !== origEnd || result.days.join() !== origDays.join();
+        if (!changed) return;
+        recordHistory(before);
+        block.start = result.start;
+        block.end = result.end;
+        block.days = result.days;
+        refreshAll();
+        PlannerToast.push(`Moved "${block.title}" to ${result.days.join(" ")} ${minsToCompact(result.start)}–${minsToCompact(result.end)}`, "success");
+      }
+
+      document.addEventListener("pointermove", onMove);
+      document.addEventListener("pointerup", finish);
+    }
+
+    function handleGridPointerDown(event) {
+      if (event.button != null && event.button !== 0) return;
+      const card = event.target.closest("[data-uid]");
+      if (!card) return;
+      // The remove button lives inside the card; let it click through.
+      if (event.target.closest("button")) return;
+      const block = state.customBlocks.find(cb => cb.id === card.dataset.uid);
+      if (!block) return; // course sections are not draggable
+      const mode = event.target.closest(".cb-resize-handle") ? "resize" : "move";
+      startBlockDrag(event, block, mode);
+    }
+
     function computeScheduleMetrics(items) {
       const seenCourses = new Set();
       let totalUnits = 0;
@@ -1365,7 +1495,9 @@
               </button>
             </div>
             ${heightPx >= 64 ? `<div class="text-2xs opacity-80 truncate">${ev.type} · ${ev.faculty}</div>` : ""}
+            ${ev.isCustom ? `<span class="cb-resize-handle absolute inset-x-0 bottom-0 h-2 cursor-ns-resize" title="Drag to resize" aria-hidden="true"></span>` : ""}
           `;
+          if (ev.isCustom) card.style.cursor = "grab";
           overlay.appendChild(card);
         });
       });
