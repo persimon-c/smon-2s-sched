@@ -2371,9 +2371,23 @@
       `).join("");
     }
 
+    const GEN_FILTER_LABELS = {
+      no7am: "No 7 AM",
+      no4to7pm: "No 4–7 PM",
+      earliestStart: "Earliest start",
+      latestEnd: "Latest end",
+      lunchBlock: "Lunch block",
+      excludeRooms: "Excluded rooms",
+      facultyExclude: "Excluded faculty",
+      facultyPrefer: "Preferred faculty only",
+      sasProf: "SAS 1 prof filter",
+      fixedBlocks: "Custom blocks"
+    };
+
     function renderGeneratorDiagnostics(result) {
-      const el = document.getElementById("gen-diagnostics");
-      if (!el) return;
+      const wrapper = document.getElementById("gen-diagnostics");
+      const el = document.getElementById("gen-diagnostics-body");
+      if (!wrapper || !el) return;
       const diagnostics = result.diagnostics || [];
       const rows = [];
       diagnostics.forEach(d => {
@@ -2383,7 +2397,16 @@
         if (d.afterLock !== d.afterDay) steps.push(`${d.afterLock} after lock`);
         if (d.afterCapacity != null && d.afterCapacity !== d.afterLock) steps.push(`${d.afterCapacity} after capacity`);
         if (d.afterConsent != null && d.afterConsent !== d.afterCapacity) steps.push(`${d.afterConsent} after consent`);
-        if (d.afterGlobal !== (d.afterConsent ?? d.afterLock)) steps.push(`${d.afterGlobal} after global filters`);
+        const beforeGlobal = d.afterConsent ?? d.afterLock;
+        if (d.afterGlobal !== beforeGlobal) {
+          const drops = Object.entries(d.droppedBy || {});
+          if (drops.length) {
+            const named = drops.map(([key, n]) => `${GEN_FILTER_LABELS[key] || key} (removes ${n})`).join(", ");
+            steps.push(`${d.afterGlobal} after ${named}`);
+          } else {
+            steps.push(`${d.afterGlobal} after global filters`);
+          }
+        }
         rows.push(`<div><strong>${escapeHtml(d.code)}</strong>: ${steps.join(" → ")}${d.orphanLabs.length ? ` · orphan lab(s): ${escapeHtml(d.orphanLabs.join(", "))}` : ""}</div>`);
       });
       (result.warnings || []).forEach(w => rows.push(`<div class="text-amber-600 dark:text-amber-400">${escapeHtml(w)}</div>`));
@@ -2397,12 +2420,15 @@
         rows.push(`<div class="text-amber-600 dark:text-amber-400">More than ${result.stats.kept.toLocaleString()} valid schedules — showing only the best.</div>`);
       }
       if (!rows.length) {
-        el.classList.add("hidden");
+        wrapper.classList.add("hidden");
+        wrapper.open = false;
         el.innerHTML = "";
         return;
       }
       el.innerHTML = rows.join("");
-      el.classList.remove("hidden");
+      wrapper.classList.remove("hidden");
+      // Expanded automatically only when there is nothing to show and the user needs a reason.
+      wrapper.open = (result.solutions || []).length === 0;
     }
 
     function runScheduleGenerator(silent = false, autoApplyFirst = true) {
