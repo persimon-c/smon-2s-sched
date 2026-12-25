@@ -37,6 +37,8 @@ const state = {
   plannerConfig: null,
   plannerSolutions: [],
   plannerIndex: 0,
+  // Guards initEvents() so a catalog retry cannot double-bind listeners.
+  eventsBound: false,
 };
 
 const PLANNER_STORAGE = 'smon1262:planner-config';
@@ -676,10 +678,31 @@ function renderCourseList() {
   }
 
   if (!grouped.size) {
-    const empty = document.createElement('div');
-    empty.className = 'rounded-2xl border border-dashed border-planner-lilac bg-white px-4 py-8 text-center text-sm text-planner-muted dark:border-planner-lilac/40 dark:bg-planner-plum dark:text-planner-ink-soft sm:col-span-2';
-    empty.textContent = 'No courses on this schedule yet ( ´ ▽ ` )ﾉ';
-    container.appendChild(empty);
+    PlannerEmptyState.render(container, {
+      kind: 'empty',
+      title: 'No courses on this schedule yet',
+      body: 'Open the planner to pick your subjects, or start from a preset combination.',
+      className: 'sm:col-span-2',
+      actions: [
+        {
+          label: 'Choose courses',
+          primary: true,
+          onClick: () => {
+            setPlannerOpen(true);
+            $('planner-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        },
+        {
+          label: 'Load defaults',
+          onClick: () => {
+            writePlannerConfig(defaultPlannerConfig());
+            state.plannerConfig = defaultPlannerConfig();
+            renderPlannerSummary();
+            runPlanner();
+          }
+        }
+      ]
+    });
     return;
   }
 
@@ -1038,11 +1061,15 @@ async function loadFromHash() {
   else autoOpenCombinations();
 }
 
-async function init() {
+/**
+ * Data/bootstrap half of startup. Safe to re-run: the retry action on the
+ * catalog-error state calls exactly this, and nothing below re-binds listeners.
+ */
+async function initBootstrap() {
   try {
     state.data = await loadSiteData();
   } catch (err) {
-    PlannerToast.push(`Could not load the schedule data: ${err.message}`, 'error');
+    renderCatalogError(err);
     return;
   }
   state.colorByCode = new Map((state.data.courses || []).map((course) => [course.code, course.color]));
@@ -1054,6 +1081,34 @@ async function init() {
   writePlannerConfig(savedConfig && Array.isArray(savedConfig.checkedCodes) ? savedConfig : defaultPlannerConfig());
 
   await loadFromHash();
+}
+
+/**
+ * Raised when the catalog cannot be fetched. Without this the page was simply
+ * blank: one toast, then nothing. The retry path re-runs only the bootstrap half
+ * so listeners are never bound twice.
+ */
+function renderCatalogError(err) {
+  const grid = $('viewer-grid');
+  if (!grid) return;
+  const headers = $('viewer-day-headers');
+  if (headers) headers.innerHTML = '';
+
+  const node = PlannerEmptyState.render(grid, {
+    kind: 'error',
+    title: 'The schedule data did not load',
+    body: `The catalog could not be fetched (${err && err.message ? err.message : 'unknown error'}). This is usually a network hiccup or a stale cached copy.`,
+    actions: [
+      { label: 'Try again', primary: true, onClick: () => { grid.innerHTML = ''; initBootstrap(); } },
+      { label: 'Reload page', onClick: () => location.reload() }
+    ]
+  });
+  if (node) node.style.gridColumn = '1 / -1';
+}
+
+function initEvents() {
+  if (state.eventsBound) return;
+  state.eventsBound = true;
 
   $('copy-share').addEventListener('click', copyShareLink);
   $('download-png').addEventListener('click', downloadPNG);
@@ -1091,6 +1146,11 @@ async function init() {
   });
   window.addEventListener('resize', debounce(renderGrid, 150));
   window.addEventListener('hashchange', loadFromHash);
+}
+
+async function init() {
+  await initBootstrap();
+  initEvents();
 }
 
 if (document.readyState === 'loading') {
