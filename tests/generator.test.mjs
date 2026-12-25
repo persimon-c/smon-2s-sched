@@ -97,7 +97,7 @@ test('evaluateSchedule: gaps, longest day, span, days used', () => {
   assert.deepEqual(metrics, {
     gapMins: 60, longestGapMins: 60, maxDayMins: 120, earliestStart: 480, latestEnd: 660,
     daysUsed: 2, busyDays: ['M', 'W'], fridayStart: 0, fridayEnd: 0, fridaySpan: 0, fridayMins: 0,
-    totalUnits: 0, wantMisses: 0, roomMisses: 0, facultyPrefMisses: 0,
+    totalUnits: 0, wantMisses: 0, roomMisses: 0, softMisses: 0, facultyPrefMisses: 0,
   });
 });
 
@@ -485,4 +485,21 @@ test('generateSchedules: want courses are optional and rank below complete sched
   assert.ok(withWant.length > 0, 'complete schedules should exist');
   assert.ok(withoutWant.length > 0, 'schedules missing the want should still be offered');
   assert.equal(result.solutions[0].metrics.wantMisses, 0, 'complete schedules rank first');
+});
+
+test('generateSchedules: allowSoftViolations falls back to almost-valid schedules', () => {
+  const courses = [
+    { code: 'AAA', sections: [section('A1', 'A', 'LEC', ['M'], 480, 540, { courseCode: 'AAA' })] },
+    { code: 'BBB', sections: [section('B1', 'B', 'LEC', ['M'], 480, 540, { courseCode: 'BBB' })] },
+  ];
+  const strict = generateSchedules(courses, config({ checkedCodes: ['AAA', 'BBB'] }));
+  assert.equal(strict.solutions.length, 0);
+
+  const relaxed = generateSchedules(courses, config({ checkedCodes: ['AAA', 'BBB'], allowSoftViolations: 1 }));
+  assert.ok(relaxed.solutions.length > 0, 'almost-valid schedules should be offered');
+  assert.ok(relaxed.solutions.every((sol) => (sol.metrics.softMisses || 0) >= 1));
+  assert.equal(relaxed.stats.softFallback, true);
+
+  const off = generateSchedules(courses, config({ checkedCodes: ['AAA', 'BBB'], allowSoftViolations: 0 }));
+  assert.equal(off.solutions.length, 0);
 });
