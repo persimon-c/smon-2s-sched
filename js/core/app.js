@@ -2680,6 +2680,16 @@
       PlannerToast.push("Applied pinned schedule.", "success");
     }
 
+    /** Most lab blocks landing on any single day. */
+    function maxLabsPerDay(sections) {
+      const counts = {};
+      (sections || []).forEach(s => {
+        if (s.type !== "LAB") return;
+        (s.days || []).forEach(day => { counts[day] = (counts[day] || 0) + 1; });
+      });
+      return Math.max(0, ...Object.values(counts));
+    }
+
     function renderPinnedCompare() {
       const box = document.getElementById("gen-compare-box");
       if (!box) return;
@@ -2689,27 +2699,69 @@
         box.innerHTML = "";
         return;
       }
-      const rows = pins.map((p, i) => {
-        const m = p.metrics;
+
+      // Column = pinned schedule, row = metric. `better` decides which cell wins
+      // the row; `diff` is how the delta against pin #1 is shown.
+      const metricRows = [
+        { label: "Units", value: p => p.metrics.totalUnits, format: v => `${v}`, better: null, diff: "plain" },
+        { label: "Class days", value: p => p.metrics.daysUsed, format: v => `${v}`, better: "min", diff: "plain" },
+        { label: "Gap hours", value: p => p.metrics.gapMins / 60, format: v => `${v.toFixed(1)}h`, better: "min", diff: "hours" },
+        { label: "Longest day", value: p => p.metrics.maxDayMins / 60, format: v => `${v.toFixed(1)}h`, better: "min", diff: "hours" },
+        { label: "Earliest", value: p => p.metrics.earliestStart, format: v => minsToCompact(v), better: "max", diff: "minutes" },
+        { label: "Latest", value: p => p.metrics.latestEnd, format: v => minsToCompact(v), better: "min", diff: "minutes" },
+        { label: "Friday end", value: p => p.metrics.fridayEnd || null, format: v => (v == null ? "—" : minsToCompact(v)), better: "min", diff: "minutes" },
+        { label: "Labs/day", value: p => maxLabsPerDay((p.sectionIds || []).map(id => SECTION_MAP.get(id)).filter(Boolean)), format: v => `${v}`, better: "min", diff: "plain" }
+      ];
+
+      const formatDelta = (delta, kind) => {
+        if (delta === 0) return "";
+        const sign = delta > 0 ? "+" : "−";
+        const size = Math.abs(delta);
+        if (kind === "hours") return `${sign}${size.toFixed(1)}h`;
+        if (kind === "minutes") return `${sign}${Math.round(size)}m`;
+        return `${sign}${size}`;
+      };
+
+      const headerCells = pins.map((_, i) => `
+        <th class="whitespace-nowrap py-0.5 pl-2 text-right font-semibold text-planner-ink dark:text-planner-paper">
+          #${i + 1}
+          <button type="button" onclick="applyPinnedSchedule(${i})" class="ml-1 rounded bg-planner-deep px-1.5 py-0.5 text-2xs font-bold text-white transition hover:bg-planner-ink dark:bg-planner-muted dark:text-planner-plum-deep">Apply</button>
+          <button type="button" onclick="unpinPinnedSchedule(${i})" class="rounded px-1 py-0.5 text-2xs font-bold text-rose-600" aria-label="Unpin schedule ${i + 1}">✕</button>
+        </th>`).join("");
+
+      const bodyRows = metricRows.map(row => {
+        const values = pins.map(row.value);
+        const usable = values.filter(v => v != null);
+        let best = null;
+        if (row.better && usable.length > 1) {
+          const target = row.better === "min" ? Math.min(...usable) : Math.max(...usable);
+          // Only call it a winner when it actually differs from another pin.
+          if (usable.some(v => v !== target)) best = target;
+        }
+        const cells = values.map((v, i) => {
+          const isBest = best != null && v === best;
+          const delta = i === 0 || v == null || values[0] == null ? 0 : v - values[0];
+          const deltaText = formatDelta(delta, row.diff);
+          return `
+            <td class="whitespace-nowrap py-1 pl-2 text-right ${isBest ? "font-extrabold text-emerald-600 dark:text-emerald-400" : ""}">
+              ${row.format(v)}${deltaText ? `<span class="ml-1 text-planner-muted dark:text-planner-ink-soft">${deltaText}</span>` : ""}
+            </td>`;
+        }).join("");
         return `
           <tr class="border-t border-planner-lavender dark:border-planner-plum-elevated">
-            <td class="py-1 pr-1 font-bold">${i + 1}</td>
-            <td class="py-1 pr-1 text-right">${m.totalUnits}</td>
-            <td class="py-1 pr-1 text-right">${(m.gapMins / 60).toFixed(1)}h</td>
-            <td class="py-1 pr-1 text-right">${(m.maxDayMins / 60).toFixed(1)}h</td>
-            <td class="py-1 pr-1 text-right">${m.daysUsed}</td>
-            <td class="py-1 text-right whitespace-nowrap">
-              <button type="button" onclick="applyPinnedSchedule(${i})" class="px-1.5 py-0.5 rounded bg-planner-deep hover:bg-planner-ink dark:bg-planner-muted dark:text-planner-plum-deep text-white text-2xs font-bold transition">Apply</button>
-              <button type="button" onclick="unpinPinnedSchedule(${i})" class="px-1 py-0.5 rounded text-rose-600 text-2xs font-bold">✕</button>
-            </td>
+            <td class="py-1 pr-2 font-semibold text-planner-ink/80 dark:text-planner-ink-soft">${row.label}</td>
+            ${cells}
           </tr>`;
       }).join("");
+
       box.innerHTML = `
         <div class="text-2xs font-bold uppercase text-planner-muted dark:text-planner-ink-soft">Compare pinned</div>
-        <table class="w-full text-2xs mt-1">
-          <thead><tr class="text-planner-muted dark:text-planner-ink-soft"><th class="text-left font-semibold py-0.5">#</th><th class="text-right font-semibold py-0.5">Units</th><th class="text-right font-semibold py-0.5">Gap</th><th class="text-right font-semibold py-0.5">Day</th><th class="text-right font-semibold py-0.5">Days</th><th></th></tr></thead>
-          <tbody>${rows}</tbody>
-        </table>`;
+        <div class="mt-1 overflow-x-auto">
+          <table class="w-full text-2xs">
+            <thead><tr><th class="text-left font-semibold py-0.5">Metric</th>${headerCells}</tr></thead>
+            <tbody>${bodyRows}</tbody>
+          </table>
+        </div>`;
       box.classList.remove("hidden");
     }
 
