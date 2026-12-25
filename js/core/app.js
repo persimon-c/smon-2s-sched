@@ -478,6 +478,7 @@
       if (genList) genList.innerHTML = "";
       const genTotal = document.getElementById("gen-total-count");
       if (genTotal) genTotal.textContent = "0";
+      hideComboRail();
       populateSasProfSelect(document.getElementById("palette-sas-prof"), "All SAS 1 Profs");
       renderSubjectFilterPills();
       renderCompactPalette();
@@ -2487,6 +2488,36 @@
       wrapper.open = (result.solutions || []).length === 0;
     }
 
+    let comboRailCollapsed = false;
+
+    function showComboRail() {
+      const rail = document.getElementById("combo-rail");
+      if (rail) rail.hidden = false;
+    }
+
+    function hideComboRail() {
+      const rail = document.getElementById("combo-rail");
+      if (rail) rail.hidden = true;
+    }
+
+    function setComboRailCollapsed(collapsed) {
+      const rail = document.getElementById("combo-rail");
+      const toggle = document.getElementById("combo-rail-toggle");
+      if (!rail) return;
+      comboRailCollapsed = Boolean(collapsed);
+      rail.classList.toggle("is-collapsed", comboRailCollapsed);
+      if (toggle) {
+        const label = comboRailCollapsed ? "Expand combinations" : "Collapse combinations";
+        toggle.setAttribute("aria-expanded", String(!comboRailCollapsed));
+        toggle.setAttribute("aria-label", label);
+        toggle.setAttribute("title", label);
+      }
+    }
+
+    function toggleComboRail() {
+      setComboRailCollapsed(!comboRailCollapsed);
+    }
+
     function runScheduleGenerator(silent = false, autoApplyFirst = true) {
       persistActiveGeneratorConfig();
       const config = readCurrentGeneratorConfig();
@@ -2507,8 +2538,9 @@
         return;
       }
       if (solutions.length === 0) {
-        clearGeneratedResults();
+        clearGeneratedResults({ keepRail: true });
         renderGeneratorEmptyState();
+        showComboRail();
         if (!silent) PlannerToast.push("0 conflict-free combinations found. Try relaxing filters or locks.", "error");
         return;
       }
@@ -2524,6 +2556,7 @@
       renderPinnedCompare();
       document.getElementById("gen-empty-hint").classList.add("hidden");
       document.getElementById("gen-results-box").classList.remove("hidden");
+      showComboRail();
 
       if (autoApplyFirst) {
         applyGeneratedSchedule(0);
@@ -2540,7 +2573,7 @@
       }
     }
 
-    function clearGeneratedResults() {
+    function clearGeneratedResults({ keepRail = false } = {}) {
       state.generatedSchedules = [];
       state.generatedIndex = 0;
       state.pinnedSchedules = [];
@@ -2548,6 +2581,7 @@
       document.getElementById("gen-results-box")?.classList.add("hidden");
       resetGenEmptyHint();
       document.getElementById("gen-empty-hint")?.classList.remove("hidden");
+      if (!keepRail) hideComboRail();
     }
 
     /** Restore the stock "Ready to solve" hint after a failed run replaced it. */
@@ -2577,6 +2611,7 @@
             onClick: () => {
               resetGenEmptyHint();
               switchWorkbenchTab("generator");
+              document.getElementById("wb-panel-generator")?.scrollIntoView({ behavior: "smooth", block: "start" });
               const noLate = document.getElementById("gen-no-4to7pm");
               if (noLate) noLate.checked = false;
               persistActiveGeneratorConfig();
@@ -2587,6 +2622,7 @@
             onClick: () => {
               resetGenEmptyHint();
               switchWorkbenchTab("generator");
+              document.getElementById("wb-panel-generator")?.scrollIntoView({ behavior: "smooth", block: "start" });
             }
           }
         ]
