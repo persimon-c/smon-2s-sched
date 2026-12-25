@@ -54,6 +54,8 @@
 
     const STORAGE_KEY_SCHEDULE = "uplb_active_schedule_v2";
     const STORAGE_KEY_DRAFTS = "uplb_saved_drafts";
+    const STORAGE_KEY_AUTOSAVE = "smon1262:autosave";
+    let autosaveTimer = null;
     const STORAGE_KEY_GEN_CONFIG = "uplb_gen_active_config_v1";
     const STORAGE_KEY_GEN_DRAFTS = "uplb_saved_gen_choices_v1";
     const STORAGE_KEY_IMPORTED_CATALOG = "smon1262:imported-catalog";
@@ -666,7 +668,7 @@
       }
 
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_SCHEDULE) || "null");
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_SCHEDULE) || "null") || getAutosave();
         if (saved && (Array.isArray(saved.sectionIds) || Array.isArray(saved.customBlocks))) {
           state.selectedSectionIds = new Set((saved.sectionIds || []).filter(id => SECTION_MAP.has(id)));
           state.customBlocks = saved.customBlocks || [];
@@ -1402,6 +1404,33 @@
         sectionIds: Array.from(state.selectedSectionIds),
         customBlocks: state.customBlocks
       }));
+      scheduleAutosave();
+    }
+
+    function scheduleAutosave() {
+      clearTimeout(autosaveTimer);
+      autosaveTimer = setTimeout(writeAutosave, 300);
+    }
+
+    function writeAutosave() {
+      try {
+        localStorage.setItem(STORAGE_KEY_AUTOSAVE, JSON.stringify({
+          id: "autosave",
+          name: "Autosave",
+          savedAt: new Date().toLocaleString(),
+          sectionIds: Array.from(state.selectedSectionIds),
+          customBlocks: state.customBlocks
+        }));
+      } catch {}
+      renderDraftSwitcher();
+    }
+
+    function getAutosave() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY_AUTOSAVE) || "null");
+        if (raw && Array.isArray(raw.sectionIds)) return raw;
+      } catch {}
+      return null;
     }
 
     /*************************************************************************
@@ -2280,6 +2309,65 @@
     function updateDraftBadge() {
       const el = document.getElementById("draft-count");
       if (el) el.textContent = getSavedDrafts().length;
+      renderDraftSwitcher();
+    }
+
+    /**
+     * Header switcher: Autosave, every saved draft, and a "New draft"
+     * affordance that opens the modal where naming, renaming and deleting live.
+     */
+    function renderDraftSwitcher() {
+      const select = document.getElementById("draft-switcher");
+      if (!select) return;
+      const previous = select.value || "autosave";
+      const drafts = getSavedDrafts();
+      select.innerHTML = "";
+      select.add(new Option("Autosave", "autosave"));
+      drafts.forEach(d => select.add(new Option(d.name, String(d.id))));
+      select.add(new Option("＋ New draft…", "__new"));
+      const values = Array.from(select.options).map(o => o.value);
+      select.value = values.includes(previous) ? previous : "autosave";
+    }
+
+    function loadSavedSnapshot(entry, label) {
+      recordHistory();
+      state.selectedSectionIds = new Set((entry.sectionIds || []).filter(sid => SECTION_MAP.has(sid)));
+      state.customBlocks = JSON.parse(JSON.stringify(entry.customBlocks || []));
+      refreshAll();
+      PlannerToast.push(`Loaded ${label}`, "success");
+    }
+
+    function onDraftSwitcherChange(event) {
+      const value = event.target.value;
+      if (value === "__new") {
+        event.target.value = "autosave";
+        openDraftsModal();
+        return;
+      }
+      if (value === "autosave") {
+        const autosave = getAutosave();
+        if (!autosave) {
+          PlannerToast.push("Nothing autosaved yet", "info");
+          return;
+        }
+        loadSavedSnapshot(autosave, "autosave");
+        return;
+      }
+      const draft = getSavedDrafts().find(d => String(d.id) === value);
+      if (!draft) return;
+      loadSavedSnapshot(draft, draft.name);
+    }
+
+    function renameDraft(id) {
+      const drafts = getSavedDrafts();
+      const draft = drafts.find(d => d.id === id);
+      if (!draft) return;
+      const next = window.prompt("Rename draft", draft.name);
+      if (!next || !next.trim()) return;
+      draft.name = next.trim();
+      localStorage.setItem(STORAGE_KEY_DRAFTS, JSON.stringify(drafts));
+      renderDraftsList();
+      renderDraftSwitcher();
     }
 
     function openDraftsModal() {
@@ -2306,17 +2394,18 @@
       nameInput.value = "";
       updateDraftBadge();
       renderDraftsList();
+      const switcher = document.getElementById("draft-switcher");
+      if (switcher) switcher.value = String(drafts[0].id);
       PlannerToast.push(`Saved draft "${name}"`, "success");
     }
 
     function loadDraft(id) {
       const draft = getSavedDrafts().find(d => d.id === id);
       if (!draft) return;
-      state.selectedSectionIds = new Set((draft.sectionIds || []).filter(sid => SECTION_MAP.has(sid)));
-      state.customBlocks = draft.customBlocks || [];
-      refreshAll();
+      loadSavedSnapshot(draft, draft.name);
+      const select = document.getElementById("draft-switcher");
+      if (select) select.value = String(draft.id);
       closeDraftsModal();
-      PlannerToast.push(`Loaded "${draft.name}"`, "success");
     }
 
     function deleteDraft(id) {
@@ -2341,6 +2430,7 @@
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button onclick="loadDraft(${d.id})" class="px-2.5 py-1 rounded-lg bg-planner-deep hover:bg-planner-ink dark:bg-planner-muted dark:text-planner-plum-deep text-white font-semibold text-xs transition">Load</button>
+            <button onclick="renameDraft(${d.id})" class="px-2 py-1 rounded-lg text-planner-ink hover:bg-planner-lavender dark:text-planner-paper dark:hover:bg-planner-plum-elevated font-semibold text-xs">Rename</button>
             <button onclick="deleteDraft(${d.id})" class="px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 font-semibold text-xs">Del</button>
           </div>
         </div>
