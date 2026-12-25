@@ -140,6 +140,21 @@
       }
     },
     {
+      keys: ["Ctrl/Cmd+Z"],
+      keysLabel: "Ctrl/⌘ Z",
+      label: "Undo last change",
+      pages: "builder",
+      // Handled by js/core/app.js alongside the other modified-key shortcuts.
+      run: function () {}
+    },
+    {
+      keys: ["Shift+Ctrl/Cmd+Z"],
+      keysLabel: "Shift+Ctrl/⌘ Z",
+      label: "Redo",
+      pages: "builder",
+      run: function () {}
+    },
+    {
       keys: ["g b"],
       keysLabel: "G then B",
       label: "Go to the builder",
