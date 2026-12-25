@@ -225,6 +225,13 @@ export function evaluateSchedule(sections, config = {}) {
     if (dayGap > longestGapMins) longestGapMins = dayGap;
   }
 
+  const wantCodes = Array.isArray(config.wantCodes) ? config.wantCodes : [];
+  let wantMisses = 0;
+  if (wantCodes.length) {
+    const present = new Set(sections.map((section) => section.courseCode || section.code));
+    wantMisses = wantCodes.filter((code) => !present.has(code)).length;
+  }
+
   const preferredRooms = asTokenList(config.preferRooms);
   let roomMisses = 0;
   if (preferredRooms.length) {
@@ -246,6 +253,7 @@ export function evaluateSchedule(sections, config = {}) {
     fridaySpan: fridayEnd > fridayStart ? fridayEnd - fridayStart : 0,
     fridayMins,
     totalUnits,
+    wantMisses,
     roomMisses,
     facultyPrefMisses: facultyPrefMisses(sections, config),
   };
@@ -437,6 +445,7 @@ function resolvedWeights(config = {}) {
     startEnd: asNumber(weights.startEnd) ?? DEFAULT_WEIGHTS.startEnd,
     room: asNumber(weights.room) ?? DEFAULT_WEIGHTS.room,
     faculty: asNumber(weights.faculty) ?? DEFAULT_WEIGHTS.faculty,
+    wantMissPenalty: asNumber(weights.wantMissPenalty) ?? 0.8,
   };
 }
 
@@ -449,7 +458,8 @@ export function scoreSolution(metrics, config = {}) {
     + metrics.daysUsed * weights.days
     + (startPenalty + endPenalty) * weights.startEnd
     + (metrics.roomMisses || 0) * weights.room
-    + (metrics.facultyPrefMisses || 0) * weights.faculty;
+    + (metrics.facultyPrefMisses || 0) * weights.faculty
+    + (metrics.wantMisses || 0) * weights.wantMissPenalty;
 }
 
 function stableKey(solution) {
@@ -459,6 +469,9 @@ function stableKey(solution) {
 export function compareSolutions(a, b, sortBy = 'min-max-day', config = {}) {
   const ma = a.metrics;
   const mb = b.metrics;
+  // Schedules missing a "want" course always rank below complete ones.
+  const wantDiff = (ma.wantMisses || 0) - (mb.wantMisses || 0);
+  if (wantDiff !== 0) return wantDiff;
   const shortestFriday = Boolean(config.shortestFriday ?? config.earlyFriday);
   let result = 0;
   if (shortestFriday) {
@@ -590,9 +603,19 @@ export function generateSchedules(courses, config, { maxSolutions = 2500, maxNod
     return { solutions: [], errors: ['Select at least one course to generate schedules.'], warnings: [], diagnostics: [], capacity: null, stats: { nodes: 0, truncated: false } };
   }
 
-  const { pools, errors, warnings, diagnostics, capacity } = buildCoursePools(courses, config);
+  const { pools: mustPools, errors, warnings, diagnostics, capacity } = buildCoursePools(courses, config);
   if (errors.length) {
     return { solutions: [], errors, warnings, diagnostics, capacity, stats: { nodes: 0, truncated: false } };
+  }
+
+  // "Want" courses are optional: each gets a pool that also offers an empty
+  // choice so a schedule may omit it, at the cost of a wantMisses penalty.
+  const wantCodes = (Array.isArray(config.wantCodes) ? config.wantCodes : [])
+    .filter((code) => !(config.checkedCodes || []).includes(code));
+  let pools = mustPools;
+  if (wantCodes.length) {
+    const wantResult = buildCoursePools(courses, { ...config, checkedCodes: wantCodes });
+    pools = mustPools.concat(wantResult.pools.map((pool) => [...pool, []]));
   }
 
   const diverseEnabled = config.diverseResults !== false;
