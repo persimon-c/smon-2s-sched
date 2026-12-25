@@ -61,14 +61,11 @@
         </button>
 
         <div id="header-secondary" class="hidden absolute right-0 top-[calc(100%+6px)] z-40 w-48 space-y-1 rounded-xl border border-planner-pastel bg-white p-1.5 shadow-lg dark:border-planner-lilac/40 dark:bg-planner-plum sm:static sm:z-auto sm:flex sm:w-auto sm:flex-row sm:items-center sm:gap-1.5 sm:space-y-0 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none">
+          <select id="draft-switcher" onchange="onDraftSwitcherChange(event)" aria-label="Schedule draft" title="Switch draft" class="w-full sm:w-auto sm:max-w-[170px] text-xs font-semibold rounded-xl border border-planner-pastel dark:border-planner-lilac/40 bg-white dark:bg-planner-plum-surface text-planner-ink dark:text-planner-paper px-2.5 py-1.5 outline-none focus:border-planner-deep"></select>
+
           <button onclick="closeHeaderMenu(); openImportModal()" class="inline-flex w-full items-center justify-start gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-planner-lavender/70 dark:bg-planner-plum-surface dark:hover:bg-planner-plum-elevated border border-planner-lilac/60 dark:border-planner-lilac/40 transition sm:w-auto">
             <svg class="w-3.5 h-3.5 text-planner-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0 4 4m-4-4L8 8M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
             <span>Import JSON</span>
-          </button>
-
-          <button onclick="closeHeaderMenu(); openDraftsModal()" class="inline-flex w-full items-center justify-start gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-planner-lavender/70 dark:bg-planner-plum-surface dark:hover:bg-planner-plum-elevated border border-planner-lilac/60 dark:border-planner-lilac/40 transition sm:w-auto">
-            <svg class="w-3.5 h-3.5 text-planner-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
-            <span>Drafts (<span id="draft-count">0</span>)</span>
           </button>
 
           <button onclick="closeHeaderMenu(); exportSchedulePNG()" class="inline-flex w-full items-center justify-start gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-planner-lavender/70 dark:bg-planner-plum-surface dark:hover:bg-planner-plum-elevated border border-planner-lilac/60 dark:border-planner-lilac/40 transition sm:w-auto" title="Download timetable as PNG">
@@ -763,6 +760,6 @@
   <script src="js/core/toast.js?v=20261224e"></script>
   <script src="js/core/empty-state.js?v=20261224d"></script>
   <script src="js/core/shortcuts.js?v=20261224f"></script>
-  <script src="js/core/app.js?v=20261224j" defer></script>
+  <script src="js/core/app.js?v=20261224k" defer></script>
 </body>
 </html>
