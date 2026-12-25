@@ -99,6 +99,66 @@
   }
 }
 
+/* Touch targets: compact controls keep their visual size but expose at least
+   a 44x44 CSS pixel hit area on touch devices (WCAG 2.5.5 / Apple HIG). */
+@media (pointer: coarse) {
+  :is(
+    #timetable-prev,
+    #timetable-next,
+    #planner-prev,
+    #planner-next,
+    #days-toggle,
+    #row-scale-30,
+    #row-scale-60,
+    #sheet-close,
+    #help-btn,
+    #shortcuts-trigger,
+    #theme-toggle,
+    #header-more-btn,
+    #palette-no-4to7-btn,
+    #palette-early-fri-btn,
+    #sas-pref-btn,
+    #gen-mode-quick,
+    #gen-mode-advanced,
+    .paper-tab,
+    .draggable-card button,
+    label:has(input[type="checkbox"])
+  ) {
+    position: relative;
+  }
+
+  :is(
+    #timetable-prev,
+    #timetable-next,
+    #planner-prev,
+    #planner-next,
+    #days-toggle,
+    #row-scale-30,
+    #row-scale-60,
+    #sheet-close,
+    #help-btn,
+    #shortcuts-trigger,
+    #theme-toggle,
+    #header-more-btn,
+    #palette-no-4to7-btn,
+    #palette-early-fri-btn,
+    #sas-pref-btn,
+    #gen-mode-quick,
+    #gen-mode-advanced,
+    .paper-tab,
+    .draggable-card button,
+    label:has(input[type="checkbox"])
+  )::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+    transform: translate(-50%, -50%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
