@@ -16,9 +16,14 @@
  *  - auto-dismiss pauses while an item is hovered or focused
  *  - items are dismissible by click or Delete/Backspace
  *  - identical messages refresh in place instead of stacking
+ *  - optional action button (e.g. Undo) via the third argument
  *  - no motion under prefers-reduced-motion
  *
- * Usage: PlannerToast.push("Share link copied", "success");
+ * Usage:
+ *   PlannerToast.push("Share link copied", "success");
+ *   PlannerToast.push("Removed CMSC 128 A", "info", {
+ *     action: { label: "Undo", onClick: undo },
+ *   });
  */
 (function (global) {
   "use strict";
@@ -102,13 +107,16 @@
     }, 220);
   }
 
-  function push(message, type) {
+  function push(message, type, options) {
     var text = String(message == null ? "" : message).trim();
     if (!text) return;
     var tone = normaliseTone(type);
     var container = stack();
+    var action = options && options.action && options.action.label ? options.action : null;
+    // An action needs enough time on screen to actually be clicked.
+    var duration = action ? Math.max(DURATION[tone], 6500) : DURATION[tone];
 
-    announce(text, tone);
+    announce(action ? text + ". " + action.label + " available" : text, tone);
     if (!container) return;
 
     // Refresh in place when the same message is already on screen.
@@ -116,7 +124,7 @@
     for (var i = 0; i < children.length; i++) {
       if (children[i].dataset.message === text) {
         children[i].dataset.tone = tone;
-        startTimer(children[i], DURATION[tone]);
+        startTimer(children[i], duration);
         return;
       }
     }
@@ -135,7 +143,26 @@
       TONE[tone] +
       " pointer-events-auto max-w-[min(22rem,calc(100vw-2rem))] rounded-xl px-3.5 py-2 text-xs font-semibold shadow-lg transition-all duration-200";
     if (!reducedMotion()) el.className += " translate-y-2 opacity-0";
-    el.textContent = text;
+
+    if (action) {
+      el.className += " flex items-center gap-3";
+      var label = document.createElement("span");
+      label.textContent = text;
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className =
+        "shrink-0 rounded-lg bg-white/25 px-2 py-0.5 text-2xs font-bold underline-offset-2 transition hover:bg-white/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white";
+      button.textContent = action.label;
+      button.addEventListener("click", function (event) {
+        event.stopPropagation();
+        dismiss(el);
+        if (typeof action.onClick === "function") action.onClick();
+      });
+      el.appendChild(label);
+      el.appendChild(button);
+    } else {
+      el.textContent = text;
+    }
 
     el.addEventListener("mouseenter", function () {
       stopTimer(el);
@@ -160,7 +187,7 @@
     });
 
     container.appendChild(el);
-    timers.set(el, { timer: null, remaining: DURATION[tone], startedAt: 0 });
+    timers.set(el, { timer: null, remaining: duration, startedAt: 0 });
 
     if (!reducedMotion()) {
       global.requestAnimationFrame(function () {
@@ -168,7 +195,7 @@
       });
     }
 
-    startTimer(el, DURATION[tone]);
+    startTimer(el, duration);
   }
 
   global.PlannerToast = { push: push, dismiss: dismiss };
