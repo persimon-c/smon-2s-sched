@@ -152,6 +152,16 @@
       </div>
     </section>
 
+    <details id="rhythm-details" class="no-print mb-3 rounded-2xl border border-planner-pastel bg-white dark:border-planner-lilac/35 dark:bg-planner-plum">
+      <summary class="cursor-pointer list-none rounded-2xl px-4 py-3 text-sm font-extrabold text-planner-ink transition hover:bg-planner-lavender/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-planner-deep dark:text-planner-paper dark:hover:bg-planner-plum-surface/70">
+        Weekly rhythm
+        <span class="ml-1 text-xs font-normal text-planner-ink/65 dark:text-planner-ink-soft">how concentrated is my week?</span>
+      </summary>
+      <div class="border-t border-planner-pastel px-3 py-3 dark:border-planner-lilac/35">
+        <div data-rhythm-heatmap id="viewer-rhythm-heatmap"></div>
+      </div>
+    </details>
+
     <section class="no-print mb-3 overflow-hidden rounded-2xl border border-planner-pastel bg-white dark:border-planner-lilac/35 dark:bg-planner-plum">
       <button id="planner-toggle" type="button" class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-planner-lavender/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-planner-deep dark:hover:bg-planner-plum-surface/70" aria-expanded="false" aria-controls="planner-panel">
         <span class="flex items-center gap-2.5">

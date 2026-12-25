@@ -2,6 +2,7 @@ import { loadSiteData, resolveSectionMap } from './core/catalog.js?v=20261201i';
 import { facultyInitials } from './normalizer/faculty.js?v=20261224b';
 import { generateSchedules, describeConfig } from './core/generator.js?v=20261225b';
 import { encodeShare, decodeShare, decodeConfig } from './share.js?v=20261201i';
+import { buildHeatmap, renderHeatmap } from './core/rhythm.js?v=20261225a';
 import {
   DAYS, DAY_NAMES, GRID_START, GRID_END, SLOT_MINS,
   ROW_SCALES, defaultRowScale, storedRowScale, loadRowScale, saveRowScale,
@@ -953,10 +954,17 @@ function renderTimetable() {
   renderGrid();
 }
 
+function renderRhythm() {
+  const container = document.querySelector('[data-rhythm-heatmap]');
+  if (!container) return;
+  container.innerHTML = renderHeatmap(buildHeatmap(state.items), { idPrefix: 'viewer-rhythm' });
+}
+
 function renderAll() {
   renderStats();
   renderTimetable();
   renderCourseList();
+  renderRhythm();
   renderPreviewBanner();
   renderTimetableNav();
   renderUpdatedAt();

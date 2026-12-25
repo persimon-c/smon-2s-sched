@@ -512,17 +512,20 @@
     let CATALOG_SECTIONS = [];
     let PRESETS = null;
     let GENERATOR = null;
+    let RHYTHM = null;
 
     async function loadCatalog() {
       const [remoteCatalog, presets] = await Promise.all([
         fetch("./data/catalog.1262.json").then(r => { if (!r.ok) throw new Error(`catalog ${r.status}`); return r.json(); }),
         fetch("./presets/smon.json").then(r => { if (!r.ok) throw new Error(`presets ${r.status}`); return r.json(); })
       ]);
-      const [normalizer, generator, gridModel] = await Promise.all([
+      const [normalizer, generator, gridModel, rhythm] = await Promise.all([
         import(assetUrl("../normalizer/index.js")),
         import(assetUrl("./generator.js")),
-        import(assetUrl("./grid-model.js"))
+        import(assetUrl("./grid-model.js")),
+        import(assetUrl("./rhythm.js"))
       ]);
+      RHYTHM = rhythm;
       ({ DAYS, DAY_NAMES, GRID_START, GRID_END, SLOT_MINS } = gridModel);
       NORMALIZER = normalizer;
       const { toLegacyCatalog } = normalizer;
@@ -1684,6 +1687,12 @@
       PlannerToast.push(`Removed ${label}`, "info", { action: { label: "Undo", onClick: undoSchedule } });
     }
 
+    function renderRhythmHeatmap(items) {
+      const container = document.querySelector("[data-rhythm-heatmap]");
+      if (!container || !RHYTHM) return;
+      container.innerHTML = RHYTHM.renderHeatmap(RHYTHM.buildHeatmap(items), { idPrefix: "builder-rhythm" });
+    }
+
     function updateSummaryStatsAndTable(items) {
       const metrics = computeScheduleMetrics(items);
 
@@ -1703,6 +1712,8 @@
 
       const badge = document.getElementById("enlisted-count-badge");
       if (badge) badge.textContent = items.length;
+
+      renderRhythmHeatmap(items);
 
       const tbody = document.getElementById("summary-table-body");
       if (items.length === 0) {
