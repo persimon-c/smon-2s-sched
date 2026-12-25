@@ -97,7 +97,7 @@ test('evaluateSchedule: gaps, longest day, span, days used', () => {
   assert.deepEqual(metrics, {
     gapMins: 60, longestGapMins: 60, maxDayMins: 120, earliestStart: 480, latestEnd: 660,
     daysUsed: 2, busyDays: ['M', 'W'], fridayStart: 0, fridayEnd: 0, fridaySpan: 0, fridayMins: 0,
-    totalUnits: 0, roomMisses: 0, facultyPrefMisses: 0,
+    totalUnits: 0, wantMisses: 0, roomMisses: 0, facultyPrefMisses: 0,
   });
 });
 
@@ -454,4 +454,35 @@ test('default preset reproduces the published schedule', () => {
     && solution.sections.every((section) => publishedSet.has(section.id))
   ));
   assert.ok(match, 'published combination should be among preset-generated solutions');
+});
+
+test('evaluateSchedule: counts missing want courses', () => {
+  const aaa = section('A1', 'A', 'LEC', ['M'], 480, 540, { courseCode: 'AAA' });
+  const bbb = section('B1', 'C', 'LEC', ['M'], 540, 600, { courseCode: 'BBB' });
+  assert.equal(evaluateSchedule([aaa], { wantCodes: ['BBB'] }).wantMisses, 1);
+  assert.equal(evaluateSchedule([aaa, bbb], { wantCodes: ['BBB'] }).wantMisses, 0);
+  assert.equal(evaluateSchedule([aaa], {}).wantMisses, 0);
+});
+
+test('generateSchedules: want courses are optional and rank below complete schedules', () => {
+  const courses = [
+    {
+      code: 'AAA',
+      sections: [
+        section('A1', 'A', 'LEC', ['M'], 480, 540, { courseCode: 'AAA' }),
+        section('A2', 'B', 'LEC', ['T'], 480, 540, { courseCode: 'AAA' }),
+      ],
+    },
+    {
+      code: 'BBB',
+      sections: [section('B1', 'C', 'LEC', ['W'], 480, 540, { courseCode: 'BBB' })],
+    },
+  ];
+  const result = generateSchedules(courses, config({ checkedCodes: ['AAA'], wantCodes: ['BBB'] }));
+  assert.ok(result.solutions.length > 0);
+  const withWant = result.solutions.filter((s) => s.metrics.wantMisses === 0);
+  const withoutWant = result.solutions.filter((s) => s.metrics.wantMisses === 1);
+  assert.ok(withWant.length > 0, 'complete schedules should exist');
+  assert.ok(withoutWant.length > 0, 'schedules missing the want should still be offered');
+  assert.equal(result.solutions[0].metrics.wantMisses, 0, 'complete schedules rank first');
 });
