@@ -735,20 +735,25 @@ function renderGrid() {
       const style = COLOR_STYLES[event.color] || COLOR_STYLES.slate;
 
       const isConflict = conflictingUids.has(event.uid);
+      // Three tiers, driven by the card's own height: a 30-minute block has room
+      // for code and section, an hour adds time + room, taller still adds faculty.
+      const showDetails = height >= 34;
+      const showFaculty = height >= 58;
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = `viewer-card ${style.bg} ${style.border} ${style.text}${height < 42 ? ' compact' : ''}${isConflict ? ' viewer-card-conflict' : ''}`;
+      card.className = `viewer-card ${style.bg} ${style.border} ${style.text}${showDetails ? '' : ' compact'}${isConflict ? ' viewer-card-conflict' : ''}`;
       card.style.top = `${top + 1}px`;
       card.style.height = `${height}px`;
       card.style.left = `calc(${leftPercent}% + 2px)`;
       card.style.width = `calc(${widthPercent}% - 4px)`;
-      card.setAttribute('aria-label', `${event.code} ${event.section}, ${formatDays(event.days)} ${minsToTime(event.start)} to ${minsToTime(event.end)}, ${event.room}${isConflict ? ', scheduling conflict' : ''}`);
+      const label = `${event.code} ${event.section}, ${formatDays(event.days)} ${minsToTime(event.start)} to ${minsToTime(event.end)}, ${event.room}${isConflict ? ', scheduling conflict' : ''}`;
+      card.setAttribute('aria-label', label);
       card.innerHTML = `
         <span class="viewer-card-head">
           <span class="viewer-card-code">${escapeHtml(event.code)} <span>${escapeHtml(event.section)}</span></span>
-          <span class="viewer-card-details ${style.sub}">${minsToCompact(event.start)}–${minsToCompact(event.end)} · ${escapeHtml(event.room)}</span>
+          ${showDetails ? `<span class="viewer-card-details ${style.sub}">${minsToCompact(event.start)}–${minsToCompact(event.end)} · ${escapeHtml(event.room)}</span>` : ''}
         </span>
-        ${height >= 64 ? `<span class="viewer-card-faculty">${escapeHtml(event.type)} · ${escapeHtml(event.faculty)}</span>` : ''}
+        ${showFaculty ? `<span class="viewer-card-faculty">${escapeHtml(event.type)} · ${escapeHtml(event.faculty)}</span>` : ''}
         ${isConflict ? '<span class="viewer-card-flag" aria-hidden="true">!</span>' : ''}
       `;
       card.addEventListener('click', () => openSheet(event));
