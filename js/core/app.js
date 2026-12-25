@@ -563,7 +563,12 @@
     }
 
     async function init() {
-      try { await loadCatalog(); } catch (err) { PlannerToast.push(`Could not load catalog: ${err.message}`, "error"); return; }
+      try {
+        await loadCatalog();
+      } catch (err) {
+        renderCatalogError(err);
+        return;
+      }
       const savedTheme = localStorage.getItem("smon1262:theme") || localStorage.getItem("uplb_theme");
       if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
         document.documentElement.classList.add("dark");
@@ -751,6 +756,27 @@
       renderCompactPalette();
     }
 
+    /**
+     * Clears every palette filter at once. Offered by the "no sections match"
+     * state so an over-filtered palette is never a dead end.
+     */
+    function resetPaletteFilters() {
+      state.paletteNo4to7Only = false;
+      state.paletteEarlyFridayOnly = false;
+      state.sasProfFilter = "ALL";
+      state.activeCourseFilter = COURSES_CATALOG[0] ? COURSES_CATALOG[0].code : "CMSC 128";
+
+      const search = document.getElementById("palette-search");
+      if (search) search.value = "";
+      const dayFilter = document.getElementById("palette-day-filter");
+      if (dayFilter) dayFilter.value = "ALL";
+      const sasSelect = document.getElementById("palette-sas-prof");
+      if (sasSelect) sasSelect.value = "ALL";
+
+      renderSubjectFilterPills();
+      renderCompactPalette();
+    }
+
     function renderSubjectFilterPills() {
       const container = document.getElementById("subject-filter-pills");
       const filters = ["ALL", ...COURSES_CATALOG.map(c => c.code)];
@@ -832,7 +858,15 @@
       });
 
       if (sections.length === 0) {
-        grid.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-planner-muted dark:text-planner-ink-soft">No matching sections found. Try clearing your filter ( ´ ▽ \` )ﾉ</div>`;
+        PlannerEmptyState.render(grid, {
+          kind: "filter",
+          title: "No sections match those filters",
+          body: "Widen the day, time or search filters to see the available sections again.",
+          className: "col-span-full",
+          actions: [
+            { label: "Clear filters", primary: true, onClick: () => resetPaletteFilters() }
+          ]
+        });
         return;
       }
 
@@ -1860,6 +1894,7 @@
       }
       if (solutions.length === 0) {
         clearGeneratedResults();
+        renderGeneratorEmptyState();
         if (!silent) PlannerToast.push("0 conflict-free combinations found. Try relaxing filters or locks.", "error");
         return;
       }
@@ -1897,7 +1932,74 @@
       state.pinnedSchedules = [];
       renderPinnedCompare();
       document.getElementById("gen-results-box")?.classList.add("hidden");
+      resetGenEmptyHint();
       document.getElementById("gen-empty-hint")?.classList.remove("hidden");
+    }
+
+    /** Restore the stock "Ready to solve" hint after a failed run replaced it. */
+    function resetGenEmptyHint() {
+      const hint = document.getElementById("gen-empty-hint");
+      if (!hint) return;
+      hint.innerHTML =
+        '<p class="font-semibold text-planner-ink dark:text-planner-paper">Ready to Solve Combinations (｡•̀ᴗ-)✧</p>' +
+        '<p class="text-xs mt-1">Click <strong>Generate Schedules</strong> to find conflict-free timetables and apply them directly to the top grid.</p>';
+    }
+
+    /**
+     * Shown when the generator proves there are zero valid timetables. Leaves the
+     * previous results hidden and puts recovery actions where the hint was.
+     */
+    function renderGeneratorEmptyState() {
+      const hint = document.getElementById("gen-empty-hint");
+      if (!hint) return;
+      PlannerEmptyState.render(hint, {
+        kind: "generator",
+        title: "No conflict-free combination exists",
+        body: "Every combination of the checked courses clashes under the current filters. Loosen a constraint, unlock a section, or drop a course.",
+        actions: [
+          {
+            label: "Relax time filters",
+            primary: true,
+            onClick: () => {
+              resetGenEmptyHint();
+              switchWorkbenchTab("generator");
+              const noLate = document.getElementById("gen-no-4to7pm");
+              if (noLate) noLate.checked = false;
+              persistActiveGeneratorConfig();
+            }
+          },
+          {
+            label: "Back to filters",
+            onClick: () => {
+              resetGenEmptyHint();
+              switchWorkbenchTab("generator");
+            }
+          }
+        ]
+      });
+      hint.classList.remove("hidden");
+    }
+
+    /**
+     * The catalog never loaded, so there is no grid to draw. Replaces the old
+     * behaviour of logging a toast and leaving the page permanently blank.
+     */
+    function renderCatalogError(err) {
+      const body = document.getElementById("timetable-grid-body");
+      if (!body) {
+        PlannerToast.push(`Could not load catalog: ${err && err.message ? err.message : "unknown error"}`, "error");
+        return;
+      }
+      PlannerEmptyState.render(body, {
+        kind: "error",
+        title: "The catalog did not load",
+        body: `Could not fetch the course catalog (${err && err.message ? err.message : "unknown error"}). Check your connection, then try again.`,
+        className: "col-span-full py-10",
+        actions: [
+          { label: "Try again", primary: true, onClick: () => location.reload() },
+          { label: "Open the viewer", onClick: () => { location.href = "index.html"; } }
+        ]
+      });
     }
 
     function stepGeneratedSchedule(delta) {
