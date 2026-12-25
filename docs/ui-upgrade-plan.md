@@ -1,6 +1,6 @@
 # UI Upgrade Plan — smon's 2nd sem sched
 
-Status: **in progress** — shipped so far: Phase 1, Phase 2, Phase 3, Phase 4 (except 4.1, rejected), Phase 5, Phase 6.1, Phase 8.1, Phase 8.3
+Status: **in progress** — shipped so far: Phase 1, Phase 2, Phase 3, Phase 4 (except 4.1, rejected), Phase 5, Phase 6, Phase 8.1, Phase 8.3
 Branch: `ui-upgrade` (do **not** push to `main`)
 Surfaces in scope: `index.html` (viewer), `build.html` (builder), `js/viewer.js`, `js/core/app.js`, `js/core/generator.js`, `js/share.js`, `styles/tailwind.css`, `tailwind.config.cjs`, `css/app.css`, `css/viewer.css`
 
@@ -20,7 +20,9 @@ Shipped, in merge order:
 
 8. **Phase 5** — generator UX: Quick/Advanced filter disclosure (`smon1262:gen-mode`); debounced live result count beside Generate (capped at 200 solutions / 20k nodes); always-present collapsible "Why these results?" diagnostics that name the dropping filter and expand on zero results; per-metric pinned compare table with winners and deltas; Must/Want/Skip course control with `wantCodes` soft scoring; "Allow almost-valid schedules" fallback that drops one must-have and badges `⚠ N soft miss`; thumbnail result cards with a mini timetable scroller.
 
-Remaining, in recommended order: 6.2–6.5 → 7 → 8.2.
+9. **Phase 6** — accessibility, mobile & touch: detail sheet swipes down to dismiss on mobile; below `sm` the timetable shows one day at a time with a day strip (counts + tap) and horizontal swipe (monkey-patched swipe guard keeps card taps working), grid fits 390px with no horizontal scroll; 44px touch hit areas on compact controls (chips, prev/next arrows, checkboxes, palette-card buttons); builder sticky bottom action bar on `<sm` with units/hours/gaps + Generate, safe-area padding, keyboard auto-hide, and matching bottom padding on `<main>` so no content hides behind it.
+
+Remaining, in recommended order: 7 → 8.2.
 
 ---
 
