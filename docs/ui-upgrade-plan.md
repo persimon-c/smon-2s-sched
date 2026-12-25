@@ -1,6 +1,6 @@
 # UI Upgrade Plan — smon's 2nd sem sched
 
-Status: **in progress** — shipped so far: Phase 1, Phase 2, Phase 3, Phase 4 (except 4.1, rejected), Phase 6.1, Phase 8.1, Phase 8.3
+Status: **in progress** — shipped so far: Phase 1, Phase 2, Phase 3, Phase 4 (except 4.1, rejected), Phase 5, Phase 6.1, Phase 8.1, Phase 8.3
 Branch: `ui-upgrade` (do **not** push to `main`)
 Surfaces in scope: `index.html` (viewer), `build.html` (builder), `js/viewer.js`, `js/core/app.js`, `js/core/generator.js`, `js/share.js`, `styles/tailwind.css`, `tailwind.config.cjs`, `css/app.css`, `css/viewer.css`
 
@@ -18,7 +18,9 @@ Shipped, in merge order:
 
 7. **Phase 3** — direct manipulation in the builder: custom blocks can be dragged (pointer events, 15-minute snap, live ghost, clamped to the grid, overlap refused) and resized from a bottom handle (30-minute minimum), each move pushing an undo entry; drag on empty grid draws a range that pre-fills the custom-block modal; clashing drops show an "Overlaps …" pill and are blocked.
 
-Remaining, in recommended order: 5 → 6.2–6.5 → 7 → 8.2.
+8. **Phase 5** — generator UX: Quick/Advanced filter disclosure (`smon1262:gen-mode`); debounced live result count beside Generate (capped at 200 solutions / 20k nodes); always-present collapsible "Why these results?" diagnostics that name the dropping filter and expand on zero results; per-metric pinned compare table with winners and deltas; Must/Want/Skip course control with `wantCodes` soft scoring; "Allow almost-valid schedules" fallback that drops one must-have and badges `⚠ N soft miss`; thumbnail result cards with a mini timetable scroller.
+
+Remaining, in recommended order: 6.2–6.5 → 7 → 8.2.
 
 ---
 
