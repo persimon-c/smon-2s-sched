@@ -2381,7 +2381,7 @@
       const marginTop = 94;
       const gridW = width - marginLeft - 24;
       const gridH = height - marginTop - 24;
-      const colW = gridW / 6;
+      const colW = gridW / DAYS.length;
       const totalMins = GRID_END - GRID_START;
 
       ctx.fillStyle = isDark ? "#1e293b" : "#f1f5f9";
