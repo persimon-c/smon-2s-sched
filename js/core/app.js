@@ -1173,6 +1173,8 @@
     function detectConflicts(items) {
       const conflictingUids = new Set();
       const messages = [];
+      // Structured twin of `messages`, so the banner rows can point at cards.
+      const conflicts = [];
 
       for (let i = 0; i < items.length; i++) {
         for (let j = i + 1; j < items.length; j++) {
@@ -1184,13 +1186,29 @@
             conflictingUids.add(b.uid);
             const overlapStart = Math.max(a.start, b.start);
             const overlapEnd = Math.min(a.end, b.end);
-            messages.push(
-              `${a.code} (${a.section}) overlaps with ${b.code} (${b.section}) on ${sharedDays.join(", ")} (${minsToCompact(overlapStart)}–${minsToCompact(overlapEnd)})`
-            );
+            const text = `${a.code} (${a.section}) overlaps with ${b.code} (${b.section}) on ${sharedDays.join(", ")} (${minsToCompact(overlapStart)}–${minsToCompact(overlapEnd)})`;
+            messages.push(text);
+            conflicts.push({ text, uids: [a.uid, b.uid] });
           }
         }
       }
-      return { conflictingUids, messages };
+      return { conflictingUids, messages, conflicts };
+    }
+
+    /** Clicking a conflict row scrolls its cards into view and pulses them. */
+    function focusConflict(button) {
+      const uids = (button.dataset.uids || "").split(",").filter(Boolean);
+      if (!uids.length) return;
+      let first = null;
+      uids.forEach(uid => {
+        document.querySelectorAll(`[data-uid="${CSS.escape(uid)}"]`).forEach(card => {
+          if (!first) first = card;
+          card.classList.add("conflict-pulse");
+          clearTimeout(card._conflictPulseTimer);
+          card._conflictPulseTimer = setTimeout(() => card.classList.remove("conflict-pulse"), 2000);
+        });
+      });
+      if (first) first.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
     }
 
     function computeScheduleMetrics(items) {
@@ -1276,13 +1294,17 @@
 
     function renderTimetable() {
       const items = getActiveItems();
-      const { conflictingUids, messages } = detectConflicts(items);
+      const { conflictingUids, messages, conflicts } = detectConflicts(items);
 
       const banner = document.getElementById("conflict-banner");
       const details = document.getElementById("conflict-details");
       if (messages.length > 0) {
         banner.classList.remove("hidden");
-        details.innerHTML = messages.map(m => `<li>${m}</li>`).join("");
+        details.innerHTML = conflicts.map(c => `
+          <li>
+            <button type="button" data-uids="${escapeHtml(c.uids.join(","))}" onclick="focusConflict(this)" class="text-left underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-none">${escapeHtml(c.text)}</button>
+          </li>
+        `).join("");
       } else {
         banner.classList.add("hidden");
         details.innerHTML = "";
@@ -1320,6 +1342,7 @@
           const isConflict = conflictingUids.has(ev.uid);
 
           const card = document.createElement("div");
+          card.dataset.uid = ev.uid;
           card.style.top = `${topPx + 1}px`;
           card.style.height = `${heightPx}px`;
           card.style.left = `calc(${leftPct}% + 2px)`;
