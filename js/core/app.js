@@ -28,6 +28,7 @@
 
     let DEFAULT_GENERATOR_CONFIG = {
       checkedCodes: ["CMSC 128", "CMSC 137", "CMSC 142", "CMSC 180", "SAS 1", "JAP 10"],
+      wantCodes: [],
       dayFilters: {},
       locks: {
         "CMSC 128": "ANY",
@@ -1948,10 +1949,14 @@
           .join("");
         row.innerHTML = `
           <div class="flex items-center justify-between gap-1">
-            <label class="flex items-center gap-1.5 text-xs font-bold cursor-pointer select-none min-w-0">
-              <input type="checkbox" onchange="persistActiveGeneratorConfig()" class="gen-course-cb rounded border-planner-lilac text-planner-deep focus:ring-planner-muted" data-code="${course.code}" ${course.defaultChecked ? "checked" : ""} />
-              <span class="truncate">${course.code}</span>
-            </label>
+            <div class="flex items-center gap-1.5 min-w-0">
+              <select onchange="persistActiveGeneratorConfig()" class="gen-course-state text-2xs font-bold rounded-lg border border-planner-pastel dark:border-planner-lilac/40 bg-planner-paper dark:bg-planner-plum-surface px-1 py-0.5 outline-none" data-code="${course.code}" title="Must / Want / Skip ${course.code}" aria-label="${course.code} priority">
+                <option value="must" ${course.defaultChecked ? "selected" : ""}>Must</option>
+                <option value="want">Want</option>
+                <option value="skip" ${course.defaultChecked ? "" : "selected"}>Skip</option>
+              </select>
+              <span class="truncate text-xs font-bold">${course.code}</span>
+            </div>
             <select onchange="persistActiveGeneratorConfig()" class="gen-course-day text-2xs font-semibold rounded-lg border border-planner-pastel dark:border-planner-lilac/40 bg-planner-paper dark:bg-planner-plum-surface px-1.5 py-0.5 outline-none" data-code="${course.code}" title="Filter meeting days for ${course.code}">
               <option value="ANY">Any Days</option>
               <option value="TTH">TTh Only</option>
@@ -2021,7 +2026,12 @@
     }
 
     function readCurrentGeneratorConfig() {
-      const checkedCodes = Array.from(document.querySelectorAll(".gen-course-cb:checked")).map(cb => cb.dataset.code);
+      const checkedCodes = [];
+      const wantCodes = [];
+      document.querySelectorAll(".gen-course-state").forEach(sel => {
+        if (sel.value === "must") checkedCodes.push(sel.dataset.code);
+        else if (sel.value === "want") wantCodes.push(sel.dataset.code);
+      });
       const dayFilters = {};
       document.querySelectorAll(".gen-course-day").forEach(sel => {
         dayFilters[sel.dataset.code] = sel.value;
@@ -2040,6 +2050,7 @@
       const sasProf = document.getElementById("gen-sas-prof")?.value || (document.getElementById("gen-sas-preferred")?.checked ? "PREFERRED" : "ALL");
       return {
         checkedCodes,
+        wantCodes,
         dayFilters,
         locks,
         facultyRules,
@@ -2111,8 +2122,10 @@
     function applyGeneratorConfig(cfg) {
       if (!cfg) return;
       const checkedSet = new Set(cfg.checkedCodes || []);
-      document.querySelectorAll(".gen-course-cb").forEach(cb => {
-        cb.checked = checkedSet.has(cb.dataset.code);
+      const wantSet = new Set(cfg.wantCodes || []);
+      document.querySelectorAll(".gen-course-state").forEach(sel => {
+        const code = sel.dataset.code;
+        sel.value = wantSet.has(code) ? "want" : (checkedSet.has(code) ? "must" : "skip");
       });
       document.querySelectorAll(".gen-course-day").forEach(sel => {
         const val = cfg.dayFilters?.[sel.dataset.code] || "ANY";
