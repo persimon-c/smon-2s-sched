@@ -1208,6 +1208,43 @@ function renderCatalogError(err) {
   if (node) node.style.gridColumn = '1 / -1';
 }
 
+function initSheetSwipe() {
+  const sheet = $('detail-sheet');
+  const header = $('sheet-header');
+  if (!sheet || !header) return;
+  const narrow = window.matchMedia('(max-width: 639px)');
+  let drag = null;
+
+  sheet.addEventListener('pointerdown', (event) => {
+    if (!narrow.matches || !sheetOpen) return;
+    if (!event.target.closest('#sheet-header, .sheet-grab')) return;
+    if (event.target.closest('button, a, input, select, textarea')) return;
+    drag = { id: event.pointerId, startY: event.clientY, startT: performance.now(), moved: 0 };
+    sheet.style.transition = 'none';
+    try { header.setPointerCapture(event.pointerId); } catch (_) {}
+  });
+
+  sheet.addEventListener('pointermove', (event) => {
+    if (!drag || event.pointerId !== drag.id) return;
+    drag.moved = Math.max(0, event.clientY - drag.startY);
+    if (drag.moved > 0) sheet.style.transform = `translateY(${drag.moved}px)`;
+  });
+
+  const endDrag = (event) => {
+    if (!drag || event.pointerId !== drag.id) return;
+    const elapsed = Math.max(1, performance.now() - drag.startT);
+    const velocity = drag.moved / elapsed;
+    const dismiss = drag.moved > 80 || (drag.moved > 24 && velocity > 0.5);
+    drag = null;
+    sheet.style.transition = '';
+    sheet.style.transform = '';
+    if (dismiss) closeSheet();
+  };
+
+  sheet.addEventListener('pointerup', endDrag);
+  sheet.addEventListener('pointercancel', endDrag);
+}
+
 function initEvents() {
   if (state.eventsBound) return;
   state.eventsBound = true;
@@ -1267,6 +1304,7 @@ function initEvents() {
   });
   $('sheet-close').addEventListener('click', closeSheet);
   $('sheet-backdrop').addEventListener('click', closeSheet);
+  initSheetSwipe();
   $('owner-signin').addEventListener('click', (event) => {
     event.preventDefault();
     PlannerToast.push('Owner sign-in will be enabled after Firebase setup.', 'info');

@@ -211,6 +211,31 @@
   backdrop-filter: blur(2px);
 }
 
+.sheet-grab {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--planner-pastel);
+}
+
+/* The centred desktop dialog has no grab handle to drag. */
+@media (min-width: 640px) {
+  .sheet-grab {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+  #sheet-header,
+  .sheet-grab {
+    touch-action: none;
+  }
+}
+
 .detail-sheet {
   position: fixed;
   z-index: 61;
