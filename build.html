@@ -23,8 +23,12 @@
 </head>
 <body class="bg-planner-paper text-planner-ink dark:bg-planner-plum-deep dark:text-planner-paper min-h-screen flex flex-col transition-colors duration-200">
 
-  <!-- Toast Notification Banner -->
-  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <!-- Toast regions. Polite/assertive are announced by the screen reader; the
+       visible stack lives in #toast-container and is aria-hidden so the same
+       message is never read twice. -->
+  <div id="toast-live-polite" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="toast-live-assertive" class="sr-only" role="alert" aria-live="assertive" aria-atomic="true"></div>
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none" aria-hidden="true"></div>
 
   <!-- Top Navigation Header -->
   <header class="no-print sticky top-0 z-30 bg-white/90 dark:bg-planner-plum/95 backdrop-blur border-b border-planner-pastel/80 dark:border-planner-lilac/30 px-3 sm:px-5 py-2">
@@ -755,6 +759,8 @@
     </div>
   </div>
 
-  <script src="js/core/app.js?v=20261224c" defer></script>
+  <!-- Blocking so PlannerToast exists before app.js boots and calls it. -->
+  <script src="js/core/toast.js?v=20261224d"></script>
+  <script src="js/core/app.js?v=20261224d" defer></script>
 </body>
 </html>
