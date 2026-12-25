@@ -143,7 +143,9 @@ The dark `--planner-muted` is fine; **the dark-mode failure is `--planner-dusty`
 
 ## Phase 4 — Builder layout & state
 
-### 4.1 Left rail (palette) + right inspector (filters) `[L]`
+### 4.1 Left rail (palette) + right inspector (filters) `[L]` — **rejected**
+- **Decision (user)**: the three-column layout was built and then rejected — the old full-width timetable on top with the tab switcher below is preferred. Do not retry this item; leave the `palette | generator | summary` tabs as they are.
+- Original notes kept for reference:
 - **Problem**: three top tabs (`palette | generator | summary`) hide work behind navigation; on desktop there is 1600px of width unused.
 - **Change** (`build.html`):
   - `≥lg`: 3-column CSS grid — `280px palette | timetable (flex) | 340px inspector`. Tabs stay as section *headers*, not switchers.
