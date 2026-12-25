@@ -748,6 +748,8 @@ function renderGrid() {
       card.style.width = `calc(${widthPercent}% - 4px)`;
       const label = `${event.code} ${event.section}, ${formatDays(event.days)} ${minsToTime(event.start)} to ${minsToTime(event.end)}, ${event.room}${isConflict ? ', scheduling conflict' : ''}`;
       card.setAttribute('aria-label', label);
+      // Native tooltip mirrors the accessible name, so clipped cards explain themselves.
+      card.title = label;
       card.innerHTML = `
         <span class="viewer-card-head">
           <span class="viewer-card-code">${escapeHtml(event.code)} <span>${escapeHtml(event.section)}</span></span>
