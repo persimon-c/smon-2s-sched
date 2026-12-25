@@ -47,6 +47,8 @@ const state = {
   eventsBound: false,
   // Decoded share payload waiting for the user to press Open.
   pendingShare: null,
+  // Deep-link params (day/course/combo) deferred until a shared preview opens.
+  pendingDeep: null,
 };
 
 const PLANNER_STORAGE = 'smon1262:planner-config';
@@ -872,6 +874,7 @@ function renderCourseList() {
     }
 
     const article = document.createElement('article');
+    article.dataset.courseCode = code;
     article.className = 'rounded-2xl border border-planner-pastel bg-white p-3 dark:border-planner-lilac/35 dark:bg-planner-plum';
     const sectionRows = [...sectionMap.entries()].map(([section, meetings]) => {
       const first = meetings[0];
@@ -983,11 +986,12 @@ function showShared(shared) {
   renderAll();
 }
 
-async function showSharePreview(shared) {
+async function showSharePreview(shared, deep = null) {
   const items = resolveItems(shared.sectionIds || [], shared.customBlocks || [], shared.sections || []);
   const metrics = computeMetrics(items);
   const daysUsed = DAYS.filter((day) => items.some((item) => item.days.includes(day)));
   state.pendingShare = shared;
+  state.pendingDeep = deep;
   const panel = $('share-preview');
   if (!panel) {
     showShared(shared);
@@ -1021,11 +1025,134 @@ async function showSharePreview(shared) {
 function openPendingShare() {
   if (!state.pendingShare) return;
   const shared = state.pendingShare;
+  const deep = state.pendingDeep;
   const panel = $('share-preview');
   if (panel) panel.classList.add('hidden');
+  state.pendingDeep = null;
   showShared(shared);
+  if (deep) applyDeepLinks(deep);
   $('timetable-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
   PlannerToast.push('Shared schedule opened', 'success');
+}
+
+function parseDeepLinks() {
+  const query = new URLSearchParams(location.search);
+  const hash = String(location.hash || '').replace(/^#/, '');
+  const hashParams = new URLSearchParams(hash);
+  const get = (key) => (hashParams.has(key) ? hashParams.get(key) : query.get(key));
+  const rawDay = (get('day') || '').trim();
+  let day = null;
+  if (rawDay) {
+    const lower = rawDay.toLowerCase();
+    day = DAYS.find((code) => code.toLowerCase() === lower)
+      || DAYS.find((code) => DAY_NAMES[code].toLowerCase().startsWith(lower) || lower.startsWith(DAY_NAMES[code].toLowerCase()))
+      || null;
+  }
+  const course = (get('course') || '').trim();
+  const rawIndex = get('i');
+  const comboIndex = rawIndex != null && /^\d+$/.test(String(rawIndex).trim()) ? Number(String(rawIndex).trim()) : null;
+  return { day, course, comboIndex };
+}
+
+function isDeepOnlyHash(hash) {
+  const raw = String(hash || '').replace(/^#/, '');
+  if (!raw) return false;
+  const params = new URLSearchParams(raw);
+  const keys = [...params.keys()];
+  return keys.length > 0 && keys.every((key) => key === 'day' || key === 'course' || key === 'i');
+}
+
+function highlightDay(day) {
+  const days = displayedDays();
+  const index = days.indexOf(day);
+  if (index < 0) return;
+  const headers = [...($('viewer-day-headers')?.children || [])].slice(1);
+  const columns = [...($('viewer-grid')?.children || [])].slice(1);
+  const targets = [headers[index], columns[index]].filter(Boolean);
+  for (const el of targets) {
+    el.style.boxShadow = 'inset 0 0 0 2px #7b1113';
+    el.style.borderRadius = '12px';
+    setTimeout(() => {
+      el.style.boxShadow = '';
+      el.style.borderRadius = '';
+    }, 2400);
+  }
+  const stripButton = $('viewer-day-strip')?.querySelector(`[data-day="${day}"]`);
+  (stripButton || headers[index])?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+}
+
+function applyDayDeepLink(day) {
+  if (!day) return;
+  let changed = false;
+  if (!visibleDays().includes(day)) {
+    if (state.dayVisibility.auto) {
+      const shown = new Set(visibleDays());
+      const days = {};
+      for (const key of DAYS) days[key] = shown.has(key);
+      days[day] = true;
+      state.dayVisibility = { auto: false, days };
+    } else {
+      state.dayVisibility = {
+        ...state.dayVisibility,
+        days: { ...state.dayVisibility.days, [day]: true },
+      };
+    }
+    saveDayVisibility(state.dayVisibility);
+    changed = true;
+  }
+  state.mobileDay = day;
+  if (changed) renderAll();
+  else if (isMobile()) renderTimetable();
+  highlightDay(day);
+}
+
+function applyComboDeepLink(index) {
+  if (index == null) return;
+  if (!state.plannerSolutions.length) {
+    setPlannerOpen(true);
+    runPlanner();
+  }
+  const total = state.plannerSolutions.length;
+  if (!total) return;
+  if (index < 0 || index >= total) {
+    PlannerToast.push(`Combination index ${index} is out of range`, 'info');
+    return;
+  }
+  setPlannerOpen(true);
+  previewPlannerSolution(index);
+  $('timetable-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function applyCourseDeepLink(rawCode) {
+  const wanted = String(rawCode || '').trim().toLowerCase().replace(/\s+/g, '');
+  if (!wanted) return;
+  const codes = [...new Set(state.items.filter((item) => !item.isCustom).map((item) => item.code))];
+  const code = codes.find((entry) => entry.toLowerCase().replace(/\s+/g, '') === wanted)
+    || codes.find((entry) => entry.toLowerCase().replace(/\s+/g, '').includes(wanted));
+  if (!code) {
+    PlannerToast.push(`Course "${rawCode}" is not on this schedule`, 'info');
+    return;
+  }
+  const card = [...document.querySelectorAll('#course-list [data-course-code]')]
+    .find((el) => el.dataset.courseCode === code);
+  if (card) {
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    card.style.outline = '2px solid #7b1113';
+    card.style.outlineOffset = '2px';
+    setTimeout(() => {
+      card.style.outline = '';
+      card.style.outlineOffset = '';
+    }, 2400);
+  }
+  const item = state.items.find((entry) => entry.code === code);
+  if (item) openSheet(item);
+}
+
+function applyDeepLinks(deep) {
+  if (!deep) return;
+  applyComboDeepLink(deep.comboIndex);
+  applyDayDeepLink(deep.day);
+  applyCourseDeepLink(deep.course);
 }
 
 function renderInvalidHash() {
@@ -1291,26 +1418,30 @@ function autoOpenCombinations() {
 
 async function loadFromHash() {
   const hash = location.hash;
+  const deep = parseDeepLinks();
   const config = await decodeConfig(hash);
   if (config) {
     writePlannerConfig(config);
     setPlannerOpen(true);
     runPlanner();
     PlannerToast.push('Loaded shared generator settings', 'success');
+    applyDeepLinks(deep);
     return;
   }
   const shared = await decodeShare(hash);
   if (shared) {
     showPublished();
-    showSharePreview(shared);
+    await showSharePreview(shared, deep);
+    applyDayDeepLink(deep.day);
     return;
   }
-  if (hash && hash.length > 1) {
+  if (hash && hash.length > 1 && !isDeepOnlyHash(hash)) {
     showPublished();
     renderInvalidHash();
     return;
   }
   autoOpenCombinations();
+  applyDeepLinks(deep);
 }
 
 /**
