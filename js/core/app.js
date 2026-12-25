@@ -1241,6 +1241,39 @@
       };
     }
 
+    /**
+     * When the timetable is empty, offer the first three conflict-free solutions
+     * as one-click starters instead of leaving a blank grid.
+     */
+    function renderStarterCoaching() {
+      const panel = document.getElementById("starter-coaching");
+      const list = document.getElementById("starter-coaching-list");
+      if (!panel || !list) return;
+      const empty = state.selectedSectionIds.size === 0 && (state.customBlocks || []).length === 0;
+      const starters = (state.generatedSchedules || []).slice(0, 3);
+      if (!empty || !starters.length) {
+        panel.classList.add("hidden");
+        list.innerHTML = "";
+        return;
+      }
+      panel.classList.remove("hidden");
+      list.innerHTML = starters.map((sol, idx) => {
+        const m = sol.metrics || {};
+        const units = m.totalUnits != null ? `${m.totalUnits}u` : "";
+        const days = (m.busyDays || []).map(d => DAY_NAMES[d] || d).join(" ");
+        const courses = (sol.sections || []).map(s => `${s.courseCode} ${s.section}`).join(", ");
+        return `
+          <div class="flex flex-col justify-between gap-2 rounded-xl border border-planner-pastel bg-planner-paper/70 p-2.5 dark:border-planner-lilac/35 dark:bg-planner-plum-surface/50">
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-planner-ink dark:text-planner-paper">Starter ${idx + 1}${units ? ` · ${units}` : ""}</div>
+              <div class="text-2xs font-semibold text-planner-ink-soft dark:text-planner-ink-soft">${escapeHtml(days)}</div>
+              <div class="truncate text-2xs text-planner-ink/70 dark:text-planner-ink-soft" title="${escapeHtml(courses)}">${escapeHtml(courses)}</div>
+            </div>
+            <button type="button" onclick="applyGeneratedSchedule(${idx})" class="rounded-lg bg-planner-deep px-2.5 py-1 text-xs font-bold text-white transition hover:bg-planner-ink dark:bg-planner-muted dark:text-planner-plum-deep dark:hover:bg-planner-lilac">Use starter ${idx + 1}</button>
+          </div>`;
+      }).join("");
+    }
+
     function renderTimetable() {
       const items = getActiveItems();
       const { conflictingUids, messages } = detectConflicts(items);
@@ -1400,6 +1433,7 @@
       renderSubjectFilterPills();
       renderCompactPalette();
       renderTimetable();
+      renderStarterCoaching();
       localStorage.setItem(STORAGE_KEY_SCHEDULE, JSON.stringify({
         sectionIds: Array.from(state.selectedSectionIds),
         customBlocks: state.customBlocks
