@@ -614,6 +614,11 @@
       }
       syncStickyHeaderOffset();
       initMobileActionBar();
+      const themeBtn = document.getElementById("theme-toggle");
+      if (themeBtn) {
+        themeBtn.setAttribute("aria-pressed", String(document.documentElement.classList.contains("dark")));
+        themeBtn.addEventListener("click", toggleDarkMode);
+      }
       window.addEventListener("resize", syncStickyHeaderOffset);
       if (typeof ResizeObserver === "function") {
         const header = document.querySelector("header");
@@ -3215,7 +3220,12 @@
 
     function toggleDarkMode() {
       const isDark = document.documentElement.classList.toggle("dark");
-      localStorage.setItem("uplb_theme", isDark ? "dark" : "light");
+      try {
+        localStorage.setItem("smon1262:theme", isDark ? "dark" : "light");
+        localStorage.setItem("uplb_theme", isDark ? "dark" : "light");
+      } catch {}
+      const button = document.getElementById("theme-toggle");
+      if (button) button.setAttribute("aria-pressed", String(isDark));
     }
 
     window.addEventListener("DOMContentLoaded", init);
