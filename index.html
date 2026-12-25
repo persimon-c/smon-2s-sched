@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/tailwind.css?v=20261224c" />
   <link rel="stylesheet" href="css/app.css?v=20261224c" />
-  <link rel="stylesheet" href="css/viewer.css?v=20261224c" />
+  <link rel="stylesheet" href="css/viewer.css?v=20261224f" />
 </head>
 <body class="bg-planner-paper text-planner-ink dark:bg-planner-plum-deep dark:text-planner-paper min-h-screen flex flex-col">
 
@@ -100,6 +100,10 @@
           <span class="hidden sm:inline font-hand text-sm text-planner-muted dark:text-planner-lilac select-none" aria-hidden="true">· let's organize this</span>
         </div>
         <div class="flex items-center gap-2">
+          <div id="row-scale-toggle" role="group" aria-label="Timetable row scale" class="flex items-center gap-0.5 rounded-lg border border-planner-pastel bg-white p-0.5 dark:border-planner-lilac/40 dark:bg-planner-plum">
+            <button id="row-scale-30" type="button" aria-pressed="false" aria-label="Half-hour rows">30m</button>
+            <button id="row-scale-60" type="button" aria-pressed="false" aria-label="Hour rows">1h</button>
+          </div>
           <div id="timetable-nav" class="hidden items-center gap-1">
             <button id="timetable-prev" type="button" class="rounded-lg border border-planner-lilac/70 bg-white px-2 py-1 text-xs font-bold text-planner-ink transition hover:bg-planner-lavender dark:border-planner-lilac/40 dark:bg-planner-plum dark:text-planner-paper dark:hover:bg-planner-plum-elevated" aria-label="Previous combination" aria-keyshortcuts="ArrowLeft">←</button>
             <span id="timetable-index" class="min-w-[52px] text-center font-mono text-xs font-semibold text-planner-deep dark:text-planner-pastel">0 / 0</span>
@@ -114,7 +118,7 @@
       </div>
 
       <div class="viewer-scroll rounded-b-2xl">
-        <div class="select-none min-w-[640px] sm:min-w-[820px]">
+        <div class="select-none viewer-grid-wrap">
           <div class="viewer-day-headers border-b border-planner-pastel bg-planner-lavender/45 text-xs font-bold text-planner-ink dark:border-planner-lilac/30 dark:bg-planner-plum-surface/75 dark:text-planner-paper" id="viewer-day-headers"></div>
           <div id="viewer-grid" class="viewer-grid"></div>
         </div>
@@ -335,6 +339,6 @@
   <script src="js/core/toast.js?v=20261224d"></script>
   <script src="js/core/empty-state.js?v=20261224d"></script>
   <script src="js/core/shortcuts.js?v=20261224e"></script>
-  <script type="module" src="js/viewer.js?v=20261224e"></script>
+  <script type="module" src="js/viewer.js?v=20261224f"></script>
 </body>
 </html>
