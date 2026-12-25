@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/tailwind.css?v=20261224c" />
-  <link rel="stylesheet" href="css/app.css?v=20261224c" />
+  <link rel="stylesheet" href="css/app.css?v=20261224e" />
 </head>
 <body class="bg-planner-paper text-planner-ink dark:bg-planner-plum-deep dark:text-planner-paper min-h-screen flex flex-col transition-colors duration-200">
 
@@ -45,29 +45,6 @@
             </span>
           </div>
           <p class="text-xs text-planner-ink/65 dark:text-planner-ink-soft mt-0.5">Top Timetable + Drag-and-Drop Course Workbench &amp; Conflict-Free Solver</p>
-        </div>
-      </div>
-
-      <!-- Compact Live Metrics Pill Strip (Desktop) -->
-      <div class="hidden xl:flex items-center gap-3 bg-planner-lavender/70 dark:bg-planner-plum-surface/90 px-3 py-1.5 rounded-xl border border-planner-pastel dark:border-planner-lilac/35 text-xs">
-        <div class="flex items-baseline gap-1">
-          <span class="text-2xs uppercase font-bold text-planner-muted dark:text-planner-ink-soft">Units:</span>
-          <span id="stat-units-top" class="font-extrabold text-planner-deep dark:text-planner-pastel">0</span>
-        </div>
-        <span class="text-planner-lilac dark:text-planner-lilac/40">|</span>
-        <div class="flex items-baseline gap-1">
-          <span class="text-2xs uppercase font-bold text-planner-muted dark:text-planner-ink-soft">Hrs/Wk:</span>
-          <span id="stat-hours-top" class="font-extrabold">0.0</span>
-        </div>
-        <span class="text-planner-lilac dark:text-planner-lilac/40">|</span>
-        <div class="flex items-baseline gap-1">
-          <span class="text-2xs uppercase font-bold text-planner-muted dark:text-planner-ink-soft">Max Day:</span>
-          <span id="stat-longest-top" class="font-extrabold">—</span>
-        </div>
-        <span class="text-planner-lilac dark:text-planner-lilac/40">|</span>
-        <div class="flex items-baseline gap-1">
-          <span class="text-2xs uppercase font-bold text-planner-muted dark:text-planner-ink-soft">Gaps:</span>
-          <span id="stat-gaps-top" class="font-extrabold">0.0h</span>
         </div>
       </div>
 
@@ -123,6 +100,25 @@
 
   <!-- Main Vertical Stack: 1. TOP WEEKLY TIMETABLE -> 2. COMPACT BOTTOM WORKBENCH -->
   <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-3 space-y-3.5">
+
+    <!-- Sticky live metrics + quick generate. Pins under the sticky header
+         (--builder-header-h is set from JS) so it stays visible while a
+         25-row timetable scrolls past. -->
+    <div id="mini-summary" class="no-print sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-planner-pastel bg-planner-lavender/95 px-3 py-1.5 text-xs shadow-xs backdrop-blur dark:border-planner-lilac/35 dark:bg-planner-plum-surface/95">
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-semibold text-planner-ink dark:text-planner-paper">
+        <span><strong id="stat-units-top" class="text-planner-deep dark:text-planner-pastel">0</strong>u</span>
+        <span aria-hidden="true" class="text-planner-lilac dark:text-planner-lilac/40">·</span>
+        <span><strong id="stat-hours-top">0.0</strong>h/wk</span>
+        <span aria-hidden="true" class="text-planner-lilac dark:text-planner-lilac/40">·</span>
+        <span>max <strong id="stat-longest-top">—</strong></span>
+        <span aria-hidden="true" class="text-planner-lilac dark:text-planner-lilac/40">·</span>
+        <span><strong id="stat-gaps-top">0.0</strong>h gap</span>
+      </div>
+      <button type="button" onclick="runScheduleGenerator(); switchWorkbenchTab('generator')" class="inline-flex items-center gap-1 rounded-lg bg-planner-deep px-2.5 py-1 text-xs font-bold text-white shadow-2xs transition hover:bg-planner-ink dark:bg-planner-muted dark:text-planner-plum-deep dark:hover:bg-planner-lilac">
+        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        <span>Generate</span>
+      </button>
+    </div>
 
     <!-- Real-Time Conflict Warning Banner -->
     <div id="conflict-banner" class="hidden bg-rose-50 dark:bg-rose-950/75 border border-rose-300 dark:border-rose-800 rounded-2xl px-4 py-2.5 flex items-start gap-3 shadow-xs">
@@ -767,6 +763,6 @@
   <script src="js/core/toast.js?v=20261224d"></script>
   <script src="js/core/empty-state.js?v=20261224d"></script>
   <script src="js/core/shortcuts.js?v=20261224e"></script>
-  <script src="js/core/app.js?v=20261224g" defer></script>
+  <script src="js/core/app.js?v=20261224i" defer></script>
 </body>
 </html>
