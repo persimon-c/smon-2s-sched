@@ -566,12 +566,30 @@
       }
     }
 
+    /**
+     * The sticky mini-summary pins directly under the sticky header, so it needs
+     * the header's rendered height. Kept in a custom property so it survives
+     * header wrapping at narrow widths.
+     */
+    function syncStickyHeaderOffset() {
+      const header = document.querySelector("header");
+      if (!header) return;
+      const height = Math.round(header.getBoundingClientRect().height);
+      document.documentElement.style.setProperty("--builder-header-h", `${height}px`);
+    }
+
     async function init() {
       try {
         await loadCatalog();
       } catch (err) {
         renderCatalogError(err);
         return;
+      }
+      syncStickyHeaderOffset();
+      window.addEventListener("resize", syncStickyHeaderOffset);
+      if (typeof ResizeObserver === "function") {
+        const header = document.querySelector("header");
+        if (header) new ResizeObserver(syncStickyHeaderOffset).observe(header);
       }
       const savedTheme = localStorage.getItem("smon1262:theme") || localStorage.getItem("uplb_theme");
       if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
@@ -1315,7 +1333,8 @@
         if (uEl) uEl.textContent = metrics.totalUnits;
         if (hEl) hEl.textContent = metrics.weeklyHours;
         if (lEl) lEl.textContent = metrics.longestDayHours;
-        if (gEl) gEl.textContent = suffix === "-top" ? `${metrics.totalGapHours}h` : metrics.totalGapHours;
+        // Units live in the markup for both strips, so the value stays a plain number.
+        if (gEl) gEl.textContent = metrics.totalGapHours;
       });
       const ldEl = document.getElementById("stat-longest-day");
       if (ldEl) ldEl.textContent = metrics.longestDayName;
