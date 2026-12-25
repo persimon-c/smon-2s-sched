@@ -511,13 +511,13 @@ function runPlanner() {
   $('planner-results').classList.remove('hidden');
   previewPlannerSolution(0);
   const capped = result.stats?.capped || result.stats?.truncated;
-  showToast(`Found ${solutions.length.toLocaleString()}${capped ? '+' : ''} conflict-free combinations`, 'success');
+  PlannerToast.push(`Found ${solutions.length.toLocaleString()}${capped ? '+' : ''} conflict-free combinations`, 'success');
 }
 
 function resetPlanner() {
   writePlannerConfig(defaultPlannerConfig());
   runPlanner();
-  showToast("Loaded Smon's default choices", 'success');
+  PlannerToast.push("Loaded Smon's default choices", 'success');
 }
 
 function detectConflicts(items) {
@@ -802,30 +802,15 @@ function showShared(shared) {
   renderAll();
 }
 
-function showToast(message, type = 'info') {
-  const container = $('toast-container');
-  if (!container) return;
-  const toast = document.createElement('div');
-  const tone = type === 'success'
-    ? 'bg-emerald-600 text-white'
-    : type === 'error'
-      ? 'bg-rose-600 text-white'
-      : 'bg-planner-ink text-white dark:bg-planner-plum-elevated dark:border dark:border-planner-lilac/40';
-  toast.className = `${tone} px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg transition-all duration-200`;
-  toast.textContent = message;
-  container.appendChild(toast);
-  setTimeout(() => toast.remove(), 3200);
-}
-
 async function copyShareLink() {
   try {
     const hash = await encodeShare(state.selection);
     const url = new URL('./', location.href);
     url.hash = hash;
     await navigator.clipboard.writeText(url.href);
-    showToast('Share link copied', 'success');
+    PlannerToast.push('Share link copied', 'success');
   } catch (err) {
-    showToast(`Could not copy link: ${err.message}`, 'error');
+    PlannerToast.push(`Could not copy link: ${err.message}`, 'error');
   }
 }
 
@@ -835,7 +820,7 @@ function icsEscape(value) {
 
 function downloadICS() {
   if (!state.items.length) {
-    showToast('Nothing to export yet.', 'error');
+    PlannerToast.push('Nothing to export yet.', 'error');
     return;
   }
   const dayToRRule = { M: 'MO', T: 'TU', W: 'WE', Th: 'TH', F: 'FR', S: 'SA' };
@@ -871,12 +856,12 @@ function downloadICS() {
   link.download = 'smon_2nd_sem_sched.ics';
   link.click();
   URL.revokeObjectURL(url);
-  showToast('Exported .ics calendar file', 'success');
+  PlannerToast.push('Exported .ics calendar file', 'success');
 }
 
 function downloadPNG() {
   if (!state.items.length) {
-    showToast('Nothing to export yet.', 'error');
+    PlannerToast.push('Nothing to export yet.', 'error');
     return;
   }
   const scale = 2;
@@ -964,7 +949,7 @@ function downloadPNG() {
   link.download = 'smon_2nd_sem_sched.png';
   link.href = canvas.toDataURL('image/png');
   link.click();
-  showToast('Downloaded PNG timetable', 'success');
+  PlannerToast.push('Downloaded PNG timetable', 'success');
 }
 
 let sheetOpen = false;
@@ -1045,7 +1030,7 @@ async function loadFromHash() {
     writePlannerConfig(config);
     setPlannerOpen(true);
     runPlanner();
-    showToast('Loaded shared generator settings', 'success');
+    PlannerToast.push('Loaded shared generator settings', 'success');
     return;
   }
   const shared = await decodeShare(location.hash);
@@ -1057,7 +1042,7 @@ async function init() {
   try {
     state.data = await loadSiteData();
   } catch (err) {
-    showToast(`Could not load the schedule data: ${err.message}`, 'error');
+    PlannerToast.push(`Could not load the schedule data: ${err.message}`, 'error');
     return;
   }
   state.colorByCode = new Map((state.data.courses || []).map((course) => [course.code, course.color]));
@@ -1086,7 +1071,7 @@ async function init() {
     previewPlannerSolution(state.plannerIndex);
     setPlannerOpen(false);
     $('timetable-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    showToast('Combination applied', 'success');
+    PlannerToast.push('Combination applied', 'success');
   });
   $('planner-panel').addEventListener('change', () => {
     persistPlannerConfig();
@@ -1097,7 +1082,7 @@ async function init() {
   $('sheet-backdrop').addEventListener('click', closeSheet);
   $('owner-signin').addEventListener('click', (event) => {
     event.preventDefault();
-    showToast('Owner sign-in will be enabled after Firebase setup.', 'info');
+    PlannerToast.push('Owner sign-in will be enabled after Firebase setup.', 'info');
   });
   document.addEventListener('keydown', (event) => {
     if (!sheetOpen) return;
