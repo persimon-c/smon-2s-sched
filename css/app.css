@@ -48,10 +48,10 @@
       .washi-tape::before { display: none !important; }
     }
 
-    /* Sticky mini-summary bar: pins directly under the sticky header. The
-       offset is measured from the header in JS (--builder-header-h). */
+    /* Sticky mini-summary bar: pins just below the sticky header with a
+       little breathing room. The offset is measured in JS (--builder-header-h). */
     #mini-summary {
-      top: var(--builder-header-h, 0px);
+      top: calc(var(--builder-header-h, 0px) + 0.5rem);
     }
 
     /* Mobile action bar: fixed bottom bar on <sm. Clear the safe-area inset and
