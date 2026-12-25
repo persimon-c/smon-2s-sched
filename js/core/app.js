@@ -2582,6 +2582,55 @@
       applyGeneratedSchedule(nextIdx);
     }
 
+    const SCHEDULE_PALETTE_HEX = {
+      blue: "#5b8def", emerald: "#439a78", purple: "#704C96", amber: "#c98528",
+      rose: "#b25bb5", teal: "#2e938a", pink: "#d16496", indigo: "#6a67ce",
+      cyan: "#3a97b3", slate: "#7C5A9F"
+    };
+
+    /** Mini 6-day x 12-hour grid used by the result thumbnails. */
+    function thumbnailGridHTML(sections) {
+      const rows = 12; // 07:00–19:00
+      const bars = [];
+      (sections || []).forEach(sec => {
+        (sec.days || []).forEach(day => {
+          const dayIdx = DAYS.indexOf(day);
+          if (dayIdx === -1) return;
+          const top = Math.max(0, Math.min(100, ((sec.start - GRID_START) / (rows * 60)) * 100));
+          const height = Math.max(2, ((sec.end - sec.start) / (rows * 60)) * 100);
+          const left = (dayIdx / DAYS.length) * 100;
+          const color = SCHEDULE_PALETTE_HEX[sec.color] || SCHEDULE_PALETTE_HEX.slate;
+          bars.push(`<span style="position:absolute;top:${top}%;left:calc(${left}% + 0.5px);width:calc(${100 / DAYS.length}% - 1px);height:${height}%;background:${color}" class="rounded-[1px]"></span>`);
+        });
+      });
+      return `<span class="relative block h-12 w-16 overflow-hidden rounded-md border border-planner-pastel bg-planner-paper dark:border-planner-lilac/30 dark:bg-planner-plum-deep" aria-hidden="true">${bars.join("")}</span>`;
+    }
+
+    function renderThumbStrip(activeIdx) {
+      const strip = document.getElementById("gen-thumb-strip");
+      if (!strip) return;
+      const total = state.generatedSchedules.length;
+      if (!total) {
+        strip.innerHTML = "";
+        return;
+      }
+      const count = Math.min(total, 40);
+      strip.innerHTML = state.generatedSchedules.slice(0, count).map((sol, i) => `
+        <button type="button" onclick="applyGeneratedSchedule(${i})" aria-label="Preview schedule ${i + 1}" class="shrink-0 rounded-lg border p-1 transition ${
+          i === activeIdx
+            ? "border-planner-deep ring-2 ring-planner-deep/30 dark:border-planner-muted dark:ring-planner-muted/30"
+            : "border-planner-pastel hover:border-planner-deep dark:border-planner-lilac/40"
+        }">
+          ${thumbnailGridHTML(sol.sections)}
+          <span class="mt-1 block text-2xs font-bold">#${i + 1}</span>
+          <span class="block text-2xs text-planner-muted dark:text-planner-ink-soft">${(sol.metrics.gapMins / 60).toFixed(1)}h</span>
+        </button>`).join("");
+      const active = strip.children[activeIdx];
+      if (active && typeof active.scrollIntoView === "function") {
+        active.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
+    }
+
     function renderGeneratedResultsUI(idx) {
       const total = state.generatedSchedules.length;
       if (total === 0 || !state.generatedSchedules[idx]) return;
@@ -2590,6 +2639,7 @@
 
       document.getElementById("gen-total-count").textContent = `${total.toLocaleString()}${state.generatorTruncated ? "+" : ""}`;
       document.getElementById("gen-current-index").textContent = `${idx + 1} / ${total}`;
+      renderThumbStrip(idx);
 
       const m = chosen.metrics;
       document.getElementById("gen-preview-metrics").innerHTML = `
