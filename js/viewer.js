@@ -2,12 +2,11 @@ import { loadSiteData, resolveSectionMap } from './core/catalog.js?v=20261201i';
 import { facultyInitials } from './normalizer/faculty.js?v=20261224b';
 import { generateSchedules, describeConfig } from './core/generator.js?v=20261224b';
 import { encodeShare, decodeShare, decodeConfig } from './share.js?v=20261201i';
-
-const DAYS = ['M', 'T', 'W', 'Th', 'F', 'S'];
-const DAY_NAMES = { M: 'Mon', T: 'Tue', W: 'Wed', Th: 'Thu', F: 'Fri', S: 'Sat' };
-const GRID_START = 7 * 60;
-const GRID_END = 19 * 60 + 30;
-const SLOT_MINS = 30;
+import {
+  DAYS, DAY_NAMES, GRID_START, GRID_END, SLOT_MINS,
+  ROW_SCALES, defaultRowScale, storedRowScale, loadRowScale, saveRowScale,
+  pxPerMinute, gridRows,
+} from './core/grid-model.js?v=20261224e';
 
 const COLOR_STYLES = {
   blue: { bg: 'bg-sky-50/95 dark:bg-sky-950/65', border: 'border-sky-200 border-l-sky-400 dark:border-sky-800 dark:border-l-sky-500', text: 'text-planner-ink dark:text-sky-100', sub: 'text-sky-800/80 dark:text-sky-300' },
@@ -37,6 +36,8 @@ const state = {
   plannerConfig: null,
   plannerSolutions: [],
   plannerIndex: 0,
+  // 30 = half-hour rows, 60 = hour rows. Persisted by grid-model.
+  rowScale: loadRowScale(),
   // Guards initEvents() so a catalog retry cannot double-bind listeners.
   eventsBound: false,
 };
@@ -46,11 +47,6 @@ const THEME_STORAGE = 'smon1262:theme';
 
 const $ = (id) => document.getElementById(id);
 
-const ROW_HEIGHT = 24;
-
-function getRowHeight() {
-  return isMobile() ? 28 : ROW_HEIGHT;
-}
 
 function minsToTime(mins) {
   const h24 = Math.floor(mins / 60);
@@ -578,12 +574,37 @@ function renderDayHeaders() {
   }
 }
 
+const ROW_SCALE_ACTIVE = 'rounded-md bg-planner-deep px-2 py-1 text-2xs font-bold text-white transition dark:bg-planner-muted dark:text-planner-plum-deep';
+const ROW_SCALE_IDLE = 'rounded-md px-2 py-1 text-2xs font-bold text-planner-ink transition hover:bg-planner-lavender/70 dark:text-planner-paper dark:hover:bg-planner-plum-elevated';
+
+function renderRowScaleToggle() {
+  for (const scale of ROW_SCALES) {
+    const btn = $(`row-scale-${scale}`);
+    if (!btn) continue;
+    const active = state.rowScale === scale;
+    btn.className = active ? ROW_SCALE_ACTIVE : ROW_SCALE_IDLE;
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  }
+}
+
+function setRowScale(scale) {
+  if (!ROW_SCALES.includes(scale)) return;
+  state.rowScale = scale;
+  saveRowScale(scale);
+  renderGrid();
+}
+
 function renderGrid() {
   const grid = $('viewer-grid');
   grid.innerHTML = '';
-  const rowHeight = getRowHeight();
-  const rowCount = (GRID_END - GRID_START) / SLOT_MINS;
-  const totalHeight = rowCount * rowHeight;
+  const scale = state.rowScale;
+  const rows = gridRows(scale);
+  const perMin = pxPerMinute(scale);
+  const totalHeight = (GRID_END - GRID_START) * perMin;
+  // Drives the compact-scale min-width rule in css/viewer.css.
+  const scroll = document.querySelector('.viewer-scroll');
+  if (scroll) scroll.dataset.rowScale = String(scale);
+  renderRowScaleToggle();
   const { conflictingUids, messages } = detectConflicts(state.items);
   const compactLabels = isMobile();
   renderConflictNote(conflictingUids, messages);
@@ -591,13 +612,13 @@ function renderGrid() {
   const timeColumn = document.createElement('div');
   timeColumn.className = 'viewer-time';
   timeColumn.style.height = `${totalHeight}px`;
-  for (let i = 0; i < rowCount; i++) {
-    const mins = GRID_START + i * SLOT_MINS;
+  for (const row of rows) {
+    const mins = row.start;
     const cell = document.createElement('div');
     cell.className = `viewer-time-cell ${mins % 60 === 0
       ? 'flex items-start justify-end border-t border-planner-pastel px-1.5 pt-1 font-mono text-2xs font-semibold leading-none text-planner-deep dark:border-planner-lilac/30 dark:text-planner-pastel'
       : 'flex items-start justify-end border-t border-dashed border-planner-pastel/45 px-1.5 pt-1 font-mono text-2xs leading-none text-transparent dark:border-planner-lilac/15'}`;
-    cell.style.height = `${rowHeight}px`;
+    cell.style.height = `${row.minutes * perMin}px`;
     cell.textContent = mins % 60 === 0 ? (compactLabels ? minsToHourShort(mins) : minsToTime(mins)) : '';
     timeColumn.appendChild(cell);
   }
@@ -608,11 +629,11 @@ function renderGrid() {
     column.className = 'viewer-day';
     column.style.height = `${totalHeight}px`;
 
-    for (let i = 0; i < rowCount; i++) {
-      const mins = GRID_START + i * SLOT_MINS;
+    for (const row of rows) {
+      const mins = row.start;
       const slot = document.createElement('div');
       slot.className = `viewer-slot${mins % 60 === 0 ? ' hour' : ''}`;
-      slot.style.height = `${rowHeight}px`;
+      slot.style.height = `${row.minutes * perMin}px`;
       column.appendChild(slot);
     }
 
@@ -635,8 +656,8 @@ function renderGrid() {
       const concurrent = Math.max(1, placements
         .filter((other) => other.event.start < event.end && event.start < other.event.end)
         .reduce((max, other) => Math.max(max, other.columnIndex + 1), 1));
-      const top = ((event.start - GRID_START) / SLOT_MINS) * rowHeight;
-      const height = Math.max(((event.end - event.start) / SLOT_MINS) * rowHeight - 2, 20);
+      const top = (event.start - GRID_START) * perMin;
+      const height = Math.max((event.end - event.start) * perMin - 2, 20);
       const widthPercent = 100 / concurrent;
       const leftPercent = columnIndex * widthPercent;
       const style = COLOR_STYLES[event.color] || COLOR_STYLES.slate;
@@ -1115,6 +1136,19 @@ function initEvents() {
   $('download-ics').addEventListener('click', downloadICS);
   $('back-to-published').addEventListener('click', showPublished);
   $('theme-toggle').addEventListener('click', toggleTheme);
+  for (const scale of ROW_SCALES) {
+    const btn = $(`row-scale-${scale}`);
+    if (btn) btn.addEventListener('click', () => setRowScale(scale));
+  }
+  // Crossing `md` flips the default scale, unless the user chose one explicitly.
+  window.matchMedia('(min-width: 768px)').addEventListener('change', () => {
+    if (storedRowScale() != null) {
+      renderGrid();
+      return;
+    }
+    state.rowScale = defaultRowScale();
+    renderGrid();
+  });
   $('planner-toggle').addEventListener('click', () => setPlannerOpen($('planner-panel').classList.contains('hidden')));
   $('planner-run').addEventListener('click', runPlanner);
   $('planner-reset').addEventListener('click', resetPlanner);
