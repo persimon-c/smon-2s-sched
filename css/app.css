@@ -40,3 +40,9 @@
       #print-area { width: 100% !important; max-width: 100% !important; overflow: visible !important; }
       .washi-tape::before { display: none !important; }
     }
+
+    /* Sticky mini-summary bar: pins directly under the sticky header. The
+       offset is measured from the header in JS (--builder-header-h). */
+    #mini-summary {
+      top: var(--builder-header-h, 0px);
+    }
