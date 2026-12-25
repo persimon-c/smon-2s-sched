@@ -78,6 +78,21 @@
       </div>
     </section>
 
+    <section id="share-preview" class="mb-3 hidden rounded-2xl border border-planner-lilac/70 bg-planner-lavender/60 px-4 py-3 dark:border-planner-lilac/40 dark:bg-planner-plum-surface/70">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-2xs font-bold uppercase tracking-wider text-planner-deep dark:text-planner-pastel">Shared schedule preview</p>
+          <h2 id="share-preview-title" class="mt-0.5 text-sm font-extrabold text-planner-ink dark:text-planner-paper">Shared schedule</h2>
+          <p id="share-preview-metrics" class="mt-0.5 text-xs text-planner-ink/70 dark:text-planner-ink-soft"></p>
+          <div id="share-preview-days" class="mt-2 flex flex-wrap gap-1" role="list" aria-label="Class days"></div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <a id="share-preview-edit" href="build.html" class="rounded-xl border border-planner-lilac/70 bg-white px-3 py-2 text-xs font-semibold text-planner-ink transition hover:bg-planner-lavender/70 dark:border-planner-lilac/40 dark:bg-planner-plum-surface dark:text-planner-paper dark:hover:bg-planner-plum-elevated">Edit in builder</a>
+          <button id="share-preview-open" type="button" class="rounded-xl bg-planner-deep px-3 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-planner-ink dark:bg-planner-muted dark:text-planner-plum-deep dark:hover:bg-planner-lilac">Open</button>
+        </div>
+      </div>
+    </section>
+
     <div id="preview-banner" class="mb-3 hidden items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200">
       <span id="preview-banner-text"></span>
       <button id="back-to-published" type="button" class="shrink-0 rounded-lg bg-amber-900 px-2.5 py-1 text-xs font-bold text-white dark:bg-amber-200 dark:text-amber-950">Back to published</button>

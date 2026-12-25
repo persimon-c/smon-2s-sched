@@ -45,6 +45,8 @@ const state = {
   mobileDay: null,
   // Guards initEvents() so a catalog retry cannot double-bind listeners.
   eventsBound: false,
+  // Decoded share payload waiting for the user to press Open.
+  pendingShare: null,
 };
 
 const PLANNER_STORAGE = 'smon1262:planner-config';
@@ -971,6 +973,7 @@ function showPublished() {
 
 function showShared(shared) {
   state.active = 'shared';
+  state.pendingShare = null;
   state.selection = {
     sectionIds: shared.sectionIds || [],
     customBlocks: shared.customBlocks || [],
@@ -978,6 +981,71 @@ function showShared(shared) {
   };
   state.items = resolveItems(state.selection.sectionIds, state.selection.customBlocks, state.selection.sections);
   renderAll();
+}
+
+async function showSharePreview(shared) {
+  const items = resolveItems(shared.sectionIds || [], shared.customBlocks || [], shared.sections || []);
+  const metrics = computeMetrics(items);
+  const daysUsed = DAYS.filter((day) => items.some((item) => item.days.includes(day)));
+  state.pendingShare = shared;
+  const panel = $('share-preview');
+  if (!panel) {
+    showShared(shared);
+    return;
+  }
+  panel.classList.remove('hidden');
+  $('share-preview-title').textContent = state.data?.published?.title || 'Shared schedule';
+  $('share-preview-metrics').textContent = `${metrics.totalUnits} units · ${daysUsed.length} day${daysUsed.length === 1 ? '' : 's'} · ${metrics.weeklyHours}h/wk · gaps ${metrics.totalGapHours}h`;
+  const chips = $('share-preview-days');
+  chips.innerHTML = '';
+  for (const day of DAYS) {
+    const count = items.filter((item) => item.days.includes(day)).length;
+    const chip = document.createElement('span');
+    chip.setAttribute('role', 'listitem');
+    chip.className = count
+      ? 'rounded-full bg-planner-deep px-2 py-0.5 text-2xs font-bold text-white dark:bg-planner-muted dark:text-planner-plum-deep'
+      : 'rounded-full border border-planner-pastel px-2 py-0.5 text-2xs font-semibold text-planner-muted dark:border-planner-lilac/40 dark:text-planner-ink-soft';
+    chip.textContent = `${DAY_NAMES[day]}${count ? ` · ${count}` : ''}`;
+    chips.appendChild(chip);
+  }
+  try {
+    const hash = await encodeShare({
+      sectionIds: shared.sectionIds || [],
+      customBlocks: shared.customBlocks || [],
+      sections: shared.sections || [],
+    });
+    if (state.pendingShare === shared) $('share-preview-edit').href = `build.html#${hash}`;
+  } catch {}
+}
+
+function openPendingShare() {
+  if (!state.pendingShare) return;
+  const shared = state.pendingShare;
+  const panel = $('share-preview');
+  if (panel) panel.classList.add('hidden');
+  showShared(shared);
+  $('timetable-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  PlannerToast.push('Shared schedule opened', 'success');
+}
+
+function renderInvalidHash() {
+  const grid = $('viewer-grid');
+  const headers = $('viewer-day-headers');
+  if (headers) headers.innerHTML = '';
+  if (!grid) return;
+  const node = PlannerEmptyState.render(grid, {
+    kind: 'error',
+    title: 'This link is broken or from an older version.',
+    body: 'The shared link could not be decoded. View the published schedule or open the builder to start your own.',
+    actions: [
+      { label: 'View published schedule', primary: true, onClick: () => {
+        history.replaceState(null, '', location.pathname + location.search);
+        showPublished();
+      } },
+      { label: 'Open builder', onClick: () => { location.href = 'build.html'; } }
+    ]
+  });
+  if (node) node.style.gridColumn = '1 / -1';
 }
 
 async function copyShareLink() {
@@ -1222,7 +1290,8 @@ function autoOpenCombinations() {
 }
 
 async function loadFromHash() {
-  const config = await decodeConfig(location.hash);
+  const hash = location.hash;
+  const config = await decodeConfig(hash);
   if (config) {
     writePlannerConfig(config);
     setPlannerOpen(true);
@@ -1230,9 +1299,18 @@ async function loadFromHash() {
     PlannerToast.push('Loaded shared generator settings', 'success');
     return;
   }
-  const shared = await decodeShare(location.hash);
-  if (shared) showShared(shared);
-  else autoOpenCombinations();
+  const shared = await decodeShare(hash);
+  if (shared) {
+    showPublished();
+    showSharePreview(shared);
+    return;
+  }
+  if (hash && hash.length > 1) {
+    showPublished();
+    renderInvalidHash();
+    return;
+  }
+  autoOpenCombinations();
 }
 
 /**
@@ -1357,6 +1435,7 @@ function initEvents() {
   $('download-png').addEventListener('click', downloadPNG);
   $('download-ics').addEventListener('click', downloadICS);
   $('copy-summary')?.addEventListener('click', copySummaryText);
+  $('share-preview-open')?.addEventListener('click', openPendingShare);
   $('back-to-published').addEventListener('click', showPublished);
   $('theme-toggle').addEventListener('click', toggleTheme);
   for (const scale of ROW_SCALES) {
