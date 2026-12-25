@@ -111,4 +111,32 @@
       if (trigger) trigger.click();
     });
   }
+
+  function initPopovers() {
+    var triggers = document.querySelectorAll("[data-popover-trigger]");
+    Array.prototype.forEach.call(triggers, function (btn) {
+      var menu = document.getElementById(btn.getAttribute("aria-controls"));
+      if (!menu) return;
+      function setOpen(open) {
+        menu.classList.toggle("hidden", !open);
+        btn.setAttribute("aria-expanded", String(open));
+      }
+      btn.addEventListener("click", function (event) {
+        event.stopPropagation();
+        setOpen(menu.classList.contains("hidden"));
+      });
+      menu.addEventListener("click", function (event) {
+        if (event.target.closest('[role="menuitem"]')) setOpen(false);
+      });
+      document.addEventListener("click", function (event) {
+        if (menu.classList.contains("hidden")) return;
+        if (!menu.contains(event.target) && !btn.contains(event.target)) setOpen(false);
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") setOpen(false);
+      });
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initPopovers);
+  else initPopovers();
 })();

@@ -116,6 +116,49 @@
   body[data-page="builder"] [data-page-only="viewer"] {
     display: none;
   }
+
+  /* Shared popover menus (share sheet, etc.). */
+  .popover-menu {
+    position: absolute;
+    z-index: 40;
+    min-width: 13rem;
+    padding: 0.375rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--planner-pastel);
+    background: #FFFFFF;
+    box-shadow: 0 10px 15px -3px rgb(48 38 61 / 0.12), 0 4px 6px -4px rgb(48 38 61 / 0.1);
+  }
+
+  .dark .popover-menu {
+    border-color: rgba(185, 154, 217, 0.4);
+    background: #30263D;
+  }
+
+  .popover-item {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    padding: 0.375rem 0.625rem;
+    text-align: left;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--planner-ink);
+    transition: background-color 120ms ease;
+  }
+
+  .popover-item:hover {
+    background: var(--planner-lavender);
+  }
+
+  .dark .popover-item {
+    color: #F2EAF9;
+  }
+
+  .dark .popover-item:hover {
+    background: #453759;
+  }
 }
 
 /* Touch targets: compact controls keep their visual size but expose at least

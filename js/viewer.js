@@ -992,6 +992,23 @@ async function copyShareLink() {
   }
 }
 
+async function copySummaryText() {
+  if (!state.items.length) {
+    PlannerToast.push('Nothing to copy yet.', 'error');
+    return;
+  }
+  const lines = ["smon's 2nd sem sched — 2nd Sem AY 2026–2027:"];
+  state.items.forEach((item) => {
+    lines.push(`- ${item.code} ${item.section} (${item.type}) | ${formatDays(item.days)} ${minsToCompact(item.start)}-${minsToCompact(item.end)} | ${item.room}`);
+  });
+  try {
+    await navigator.clipboard.writeText(lines.join('\n'));
+    PlannerToast.push('Schedule summary copied', 'success');
+  } catch (err) {
+    PlannerToast.push(`Could not copy summary: ${err.message}`, 'error');
+  }
+}
+
 function icsEscape(value) {
   return String(value ?? '').replace(/\\/g, '\\\\').replace(/,/g, '\\,').replace(/;/g, '\\;').replace(/\n/g, '\\n');
 }
@@ -1339,6 +1356,7 @@ function initEvents() {
   $('copy-share').addEventListener('click', copyShareLink);
   $('download-png').addEventListener('click', downloadPNG);
   $('download-ics').addEventListener('click', downloadICS);
+  $('copy-summary')?.addEventListener('click', copySummaryText);
   $('back-to-published').addEventListener('click', showPublished);
   $('theme-toggle').addEventListener('click', toggleTheme);
   for (const scale of ROW_SCALES) {

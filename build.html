@@ -461,18 +461,19 @@
             <p class="text-xs text-planner-ink/65 dark:text-planner-ink-soft">Review selected sections, copy enlistment list, or export calendar files (.ICS / .CSV / .JSON / .PNG)</p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <button onclick="copySummaryText()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-planner-plum-surface hover:bg-planner-lavender dark:hover:bg-planner-plum-elevated border border-planner-lilac/60 dark:border-planner-lilac/40 transition">
-              Copy List
-            </button>
-            <button onclick="exportICS()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-planner-deep hover:bg-planner-ink dark:bg-planner-muted dark:text-planner-plum-deep text-white transition">
-              Export .ICS
-            </button>
-            <button onclick="exportCSV()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-planner-plum-surface hover:bg-planner-lavender dark:hover:bg-planner-plum-elevated border border-planner-lilac/60 dark:border-planner-lilac/40 transition">
-              Export CSV
-            </button>
-            <button onclick="exportJSON()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-planner-plum-surface hover:bg-planner-lavender dark:hover:bg-planner-plum-elevated border border-planner-lilac/60 dark:border-planner-lilac/40 transition">
-              Export JSON
-            </button>
+            <div class="relative">
+              <button id="builder-share-toggle" type="button" data-popover-trigger aria-haspopup="menu" aria-expanded="false" aria-controls="builder-share-menu" class="inline-flex items-center gap-1.5 rounded-xl bg-planner-deep px-3 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-planner-ink dark:bg-planner-muted dark:text-planner-plum-deep dark:hover:bg-planner-lilac">
+                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 15V3m0 0L8 7m4-4 4 4"/></svg>
+                <span>Share</span>
+              </button>
+              <div id="builder-share-menu" role="menu" aria-labelledby="builder-share-toggle" class="popover-menu right-0 top-[calc(100%+6px)] hidden">
+                <button type="button" role="menuitem" onclick="copySummaryText()" class="popover-item">Copy list as text</button>
+                <button type="button" role="menuitem" onclick="exportICS()" class="popover-item">Export .ics</button>
+                <button type="button" role="menuitem" onclick="exportCSV()" class="popover-item">Export CSV</button>
+                <button type="button" role="menuitem" onclick="exportJSON()" class="popover-item">Export JSON</button>
+                <button type="button" role="menuitem" onclick="exportSchedulePNG()" class="popover-item">Download PNG</button>
+              </div>
+            </div>
             <button onclick="window.print()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-planner-plum-surface hover:bg-planner-lavender dark:hover:bg-planner-plum-elevated border border-planner-lilac/60 dark:border-planner-lilac/40 transition">
               Print
             </button>

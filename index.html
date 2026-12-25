@@ -62,9 +62,18 @@
       </div>
 
       <div class="mt-4 flex flex-wrap items-center gap-2">
-        <button id="copy-share" type="button" class="rounded-xl bg-planner-deep px-3.5 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-planner-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-planner-deep focus-visible:ring-offset-1 dark:bg-planner-muted dark:text-planner-plum-deep dark:hover:bg-planner-lilac">Copy share link</button>
-        <button id="download-png" type="button" class="rounded-xl border border-planner-lilac/70 bg-white px-3.5 py-2 text-xs font-semibold text-planner-ink transition hover:bg-planner-lavender/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-planner-deep dark:border-planner-lilac/40 dark:bg-planner-plum-surface dark:text-planner-paper dark:hover:bg-planner-plum-elevated">Download PNG</button>
-        <button id="download-ics" type="button" class="rounded-xl border border-planner-lilac/70 bg-white px-3.5 py-2 text-xs font-semibold text-planner-ink transition hover:bg-planner-lavender/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-planner-deep dark:border-planner-lilac/40 dark:bg-planner-plum-surface dark:text-planner-paper dark:hover:bg-planner-plum-elevated">Download .ics</button>
+        <div class="relative">
+          <button id="share-toggle" type="button" data-popover-trigger aria-haspopup="menu" aria-expanded="false" aria-controls="share-menu" class="inline-flex items-center gap-1.5 rounded-xl bg-planner-deep px-3.5 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-planner-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-planner-deep focus-visible:ring-offset-1 dark:bg-planner-muted dark:text-planner-plum-deep dark:hover:bg-planner-lilac">
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 15V3m0 0L8 7m4-4 4 4"/></svg>
+            <span>Share</span>
+          </button>
+          <div id="share-menu" role="menu" aria-labelledby="share-toggle" class="popover-menu left-0 top-[calc(100%+6px)] hidden">
+            <button id="copy-share" type="button" role="menuitem" class="popover-item">Copy link</button>
+            <button id="download-png" type="button" role="menuitem" class="popover-item">Download PNG</button>
+            <button id="download-ics" type="button" role="menuitem" class="popover-item">Download .ics</button>
+            <button id="copy-summary" type="button" role="menuitem" class="popover-item">Copy summary as text</button>
+          </div>
+        </div>
         <a id="open-builder" href="build.html" class="rounded-xl border border-planner-lilac/70 bg-white px-3.5 py-2 text-xs font-semibold text-planner-ink transition hover:bg-planner-lavender/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-planner-deep dark:border-planner-lilac/40 dark:bg-planner-plum-surface dark:text-planner-paper dark:hover:bg-planner-plum-elevated">Open in builder</a>
       </div>
     </section>
