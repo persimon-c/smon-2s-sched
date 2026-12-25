@@ -96,12 +96,12 @@
   </header>
 
   <!-- Main Vertical Stack: 1. TOP WEEKLY TIMETABLE -> 2. COMPACT BOTTOM WORKBENCH -->
-  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-3 space-y-3.5">
+  <main class="has-mobile-action-bar flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-3 space-y-3.5">
 
     <!-- Sticky live metrics + quick generate. Pins under the sticky header
          (--builder-header-h is set from JS) so it stays visible while a
          25-row timetable scrolls past. -->
-    <div id="mini-summary" class="no-print sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-planner-pastel bg-planner-lavender/95 px-3 py-1.5 text-xs shadow-xs backdrop-blur dark:border-planner-lilac/35 dark:bg-planner-plum-surface/95">
+    <div id="mini-summary" class="no-print sticky top-0 z-20 hidden sm:flex flex-wrap items-center justify-between gap-2 rounded-xl border border-planner-pastel bg-planner-lavender/95 px-3 py-1.5 text-xs shadow-xs backdrop-blur dark:border-planner-lilac/35 dark:bg-planner-plum-surface/95">
       <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-semibold text-planner-ink dark:text-planner-paper">
         <span><strong id="stat-units-top" class="text-planner-deep dark:text-planner-pastel">0</strong>u</span>
         <span aria-hidden="true" class="text-planner-lilac dark:text-planner-lilac/40">·</span>
@@ -781,6 +781,23 @@
           <button id="import-apply" type="button" disabled onclick="applyImport()" class="px-4 py-2 rounded-xl text-xs font-bold bg-planner-deep hover:bg-planner-ink dark:bg-planner-muted dark:text-planner-plum-deep text-white shadow-xs transition disabled:opacity-40 disabled:cursor-not-allowed">Apply catalog</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Mobile action bar (<sm): sticky bottom summary with quick generate. -->
+  <div id="mobile-action-bar" role="region" aria-label="Schedule summary and generate" class="no-print fixed inset-x-0 bottom-0 z-20 border-t border-planner-pastel bg-white/95 px-3 pt-2 pb-safe shadow-[0_-6px_20px_rgba(48,38,61,0.14)] backdrop-blur sm:hidden dark:border-planner-lilac/35 dark:bg-planner-plum/95">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex min-w-0 flex-wrap items-center gap-x-1.5 text-xs font-semibold text-planner-ink dark:text-planner-paper">
+        <span><strong id="stat-units-bottom" class="text-planner-deep dark:text-planner-pastel">0</strong>u</span>
+        <span aria-hidden="true" class="text-planner-lilac dark:text-planner-lilac/40">·</span>
+        <span><strong id="stat-hours-bottom">0.0</strong>h/wk</span>
+        <span aria-hidden="true" class="text-planner-lilac dark:text-planner-lilac/40">·</span>
+        <span>gaps <strong id="stat-gaps-bottom">0.0</strong>h</span>
+      </div>
+      <button type="button" onclick="runScheduleGenerator(); switchWorkbenchTab('generator')" class="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xl bg-planner-deep px-3 text-xs font-bold text-white shadow-2xs transition hover:bg-planner-ink dark:bg-planner-muted dark:text-planner-plum-deep dark:hover:bg-planner-lilac">
+        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        <span>Generate</span>
+      </button>
     </div>
   </div>
 

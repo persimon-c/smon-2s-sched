@@ -570,6 +570,30 @@
     }
 
     /**
+     * Hide the mobile action bar while the on-screen keyboard is up: any
+     * text-entry focus plus a visualViewport height collapse counts.
+     */
+    function initMobileActionBar() {
+      const bar = document.getElementById("mobile-action-bar");
+      if (!bar) return;
+      const textEntry = 'input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="button"]):not([type="submit"]):not([type="reset"]), select, textarea';
+      const isEditing = (el) => !!el && (el.isContentEditable || (el.matches && el.matches(textEntry)));
+      const sync = () => {
+        const vv = window.visualViewport;
+        const shrunk = vv ? (window.innerHeight - vv.height > 120) : false;
+        bar.classList.toggle("is-keyboard-open", isEditing(document.activeElement) || shrunk);
+      };
+      document.addEventListener("focusin", sync);
+      document.addEventListener("focusout", () => requestAnimationFrame(sync));
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", sync);
+        window.visualViewport.addEventListener("scroll", sync);
+      }
+      window.addEventListener("resize", sync);
+      sync();
+    }
+
+    /**
      * The sticky mini-summary pins directly under the sticky header, so it needs
      * the header's rendered height. Kept in a custom property so it survives
      * header wrapping at narrow widths.
@@ -589,6 +613,7 @@
         return;
       }
       syncStickyHeaderOffset();
+      initMobileActionBar();
       window.addEventListener("resize", syncStickyHeaderOffset);
       if (typeof ResizeObserver === "function") {
         const header = document.querySelector("header");
@@ -1657,7 +1682,7 @@
     function updateSummaryStatsAndTable(items) {
       const metrics = computeScheduleMetrics(items);
 
-      ["", "-top"].forEach(suffix => {
+      ["", "-top", "-bottom"].forEach(suffix => {
         const uEl = document.getElementById(`stat-units${suffix}`);
         const hEl = document.getElementById(`stat-hours${suffix}`);
         const lEl = document.getElementById(`stat-longest${suffix}`);
