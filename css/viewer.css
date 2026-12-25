@@ -8,6 +8,24 @@
   scrollbar-gutter: stable;
 }
 
+/* Minimum width of the grid itself. Below `md` the 6 day columns get cramped,
+   so the grid keeps a floor and scrolls inside .viewer-scroll instead. */
+.viewer-grid-wrap {
+  min-width: 640px;
+}
+
+@media (min-width: 640px) {
+  .viewer-grid-wrap {
+    min-width: 820px;
+  }
+}
+
+/* Hour rows (the narrow-viewport default) halve the line count, so the grid can
+   fit a 375px viewport with no horizontal scroll at all. */
+.viewer-scroll[data-row-scale="60"] .viewer-grid-wrap {
+  min-width: 0;
+}
+
 .viewer-day-headers {
   display: grid;
   grid-template-columns: 64px repeat(6, minmax(0, 1fr));
