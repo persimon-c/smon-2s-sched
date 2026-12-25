@@ -1,6 +1,9 @@
 import { facultyMatchKey, facultyInitials } from '../normalizer/faculty.js?v=20261224b';
+import { DAYS } from './grid-model.js?v=20261224g';
 
-export const DAYS = ['M', 'T', 'W', 'Th', 'F', 'S'];
+// Re-exported so existing `import { DAYS } from './generator.js'` keeps working;
+// grid-model.js is the single source of truth.
+export { DAYS };
 
 const DAY_ALIASES = new Set(DAYS);
 const LUNCH_START = 12 * 60;
