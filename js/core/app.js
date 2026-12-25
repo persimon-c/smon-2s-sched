@@ -186,27 +186,6 @@
       ].join("");
     }
 
-    function showToast(msg, type = "info") {
-      const container = document.getElementById("toast-container");
-      if (!container) return;
-      const el = document.createElement("div");
-      const bg = type === "success"
-        ? "bg-emerald-600 text-white"
-        : type === "error"
-          ? "bg-rose-600 text-white"
-          : "bg-planner-ink dark:bg-planner-plum-elevated text-white border border-planner-lilac/40";
-      el.className = `${bg} px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg transition-all duration-200 transform translate-y-2 opacity-0`;
-      el.textContent = msg;
-      container.appendChild(el);
-      requestAnimationFrame(() => {
-        el.classList.remove("translate-y-2", "opacity-0");
-      });
-      setTimeout(() => {
-        el.classList.add("opacity-0", "translate-y-2");
-        setTimeout(() => el.remove(), 220);
-      }, 2800);
-    }
-
     const MODAL_IDS = ["custom-modal", "drafts-modal", "gen-drafts-modal", "import-modal", "help-modal"];
     const modalRestoreFocus = new Map();
 
@@ -467,7 +446,7 @@
       if (!pendingImport || !pendingImport.report.ok) return;
       applyImportedCatalog(pendingImport.file);
       closeImportModal();
-      showToast(`Imported ${pendingImport.report.totals.courses} courses. Saved in this browser.`, "success");
+      PlannerToast.push(`Imported ${pendingImport.report.totals.courses} courses. Saved in this browser.`, "success");
       pendingImport = null;
     }
 
@@ -484,7 +463,7 @@
       indexCatalog();
       state.catalogIssues = GENERATOR ? GENERATOR.validateCatalog(COURSES_CATALOG) : [];
       if (state.catalogIssues.some(i => i.level === "error")) {
-        showToast(`Imported catalog has ${state.catalogIssues.filter(i => i.level === "error").length} validation error(s).`, "error");
+        PlannerToast.push(`Imported catalog has ${state.catalogIssues.filter(i => i.level === "error").length} validation error(s).`, "error");
       }
       state.selectedSectionIds = new Set([...prevSelected].filter(id => SECTION_MAP.has(id)));
       state.activeCourseFilter = COURSES_CATALOG[0] ? COURSES_CATALOG[0].code : null;
@@ -579,12 +558,12 @@
       const catalogErrors = state.catalogIssues.filter(i => i.level === "error");
       if (catalogErrors.length) {
         console.warn("Catalog validation errors", catalogErrors);
-        showToast(`Catalog check found ${catalogErrors.length} error(s) — see the import report.`, "error");
+        PlannerToast.push(`Catalog check found ${catalogErrors.length} error(s) — see the import report.`, "error");
       }
     }
 
     async function init() {
-      try { await loadCatalog(); } catch (err) { showToast(`Could not load catalog: ${err.message}`, "error"); return; }
+      try { await loadCatalog(); } catch (err) { PlannerToast.push(`Could not load catalog: ${err.message}`, "error"); return; }
       const savedTheme = localStorage.getItem("smon1262:theme") || localStorage.getItem("uplb_theme");
       if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
         document.documentElement.classList.add("dark");
@@ -629,7 +608,7 @@
         applyGeneratorConfig(sharedConfig);
         persistActiveGeneratorConfig();
         runScheduleGenerator(true, true);
-        showToast("Loaded shared preferences. Tweak or build your own.", "success");
+        PlannerToast.push("Loaded shared preferences. Tweak or build your own.", "success");
         return;
       }
 
@@ -645,9 +624,9 @@
         state.customBlocks = shared.customBlocks || [];
         refreshAll();
         if ((shared.sections || []).length) {
-          showToast("Custom sections from this link aren't supported in the builder yet.", "error");
+          PlannerToast.push("Custom sections from this link aren't supported in the builder yet.", "error");
         } else {
-          showToast("Loaded the shared schedule. Tweak it or save your own copy.", "success");
+          PlannerToast.push("Loaded the shared schedule. Tweak it or save your own copy.", "success");
         }
         return;
       }
@@ -952,9 +931,9 @@
         toggleSectionSelection(secId);
         const bundle = getSectionsToApplyWithPairing(secId);
         const names = bundle.map(b => `${b.courseCode} ${b.section}`).join(" + ");
-        showToast(`Dropped ${names} onto timetable`, "success");
+        PlannerToast.push(`Dropped ${names} onto timetable`, "success");
       } else {
-        showToast(`${sec.courseCode} ${sec.section} is already on your timetable`);
+        PlannerToast.push(`${sec.courseCode} ${sec.section} is already on your timetable`);
       }
     }
 
@@ -1028,11 +1007,11 @@
       if (!conflicts.length) return false;
       const days = describeLabConflicts(conflicts);
       if (!state.generatedSchedules.length) {
-        if (announce) showToast(`One lab per day is on, but no compliant schedule was found (2 labs on ${days}).`, "error");
+        if (announce) PlannerToast.push(`One lab per day is on, but no compliant schedule was found (2 labs on ${days}).`, "error");
         return false;
       }
       applyGeneratedSchedule(0);
-      if (announce) showToast(`One lab per day is on — switched to a compliant schedule (no double labs on ${days}).`, "info");
+      if (announce) PlannerToast.push(`One lab per day is on — switched to a compliant schedule (no double labs on ${days}).`, "info");
       return true;
     }
 
@@ -1076,7 +1055,7 @@
         const newConflicts = selectedLabConflictDays().filter(([day]) => !beforeConflictDays.has(day));
         if (newConflicts.length) {
           state.selectedSectionIds = snapshot;
-          showToast(`One lab per day is on — ${sec.courseCode} ${sec.section} would be a second lab on ${describeLabConflicts(newConflicts)}.`, "error");
+          PlannerToast.push(`One lab per day is on — ${sec.courseCode} ${sec.section} would be a second lab on ${describeLabConflicts(newConflicts)}.`, "error");
           return;
         }
       }
@@ -1281,7 +1260,7 @@
       if (isCustom) {
         state.customBlocks = state.customBlocks.filter(cb => cb.id !== uid);
         refreshAll();
-        showToast("Removed custom block");
+        PlannerToast.push("Removed custom block");
       } else {
         toggleSectionSelection(uid);
       }
@@ -1362,7 +1341,7 @@
       state.selectedSectionIds.clear();
       state.customBlocks = [];
       refreshAll();
-      showToast("Cleared schedule");
+      PlannerToast.push("Cleared schedule");
     }
 
     function openCustomModal(defaultDay = null, defaultStartMins = null) {
@@ -1398,11 +1377,11 @@
 
       if (!title) return;
       if (days.length === 0) {
-        showToast("Please select at least one day of the week.", "error");
+        PlannerToast.push("Please select at least one day of the week.", "error");
         return;
       }
       if (end <= start) {
-        showToast("End time must be after start time.", "error");
+        PlannerToast.push("End time must be after start time.", "error");
         return;
       }
 
@@ -1420,7 +1399,7 @@
 
       closeCustomModal();
       refreshAll();
-      showToast(`Added "${title}" to timetable`, "success");
+      PlannerToast.push(`Added "${title}" to timetable`, "success");
     }
 
     /*************************************************************************
@@ -1676,9 +1655,9 @@
       const days = describeLabConflicts(conflicts);
       runScheduleGenerator(true, true);
       if (state.generatedSchedules.length) {
-        showToast(`One lab per day is on — replaced the extra lab on ${days} with a compliant schedule.`, "info");
+        PlannerToast.push(`One lab per day is on — replaced the extra lab on ${days} with a compliant schedule.`, "info");
       } else {
-        showToast(`One lab per day is on, but no compliant schedule was found (2 labs on ${days}).`, "error");
+        PlannerToast.push(`One lab per day is on, but no compliant schedule was found (2 labs on ${days}).`, "error");
       }
     }
 
@@ -1686,7 +1665,7 @@
       applyGeneratorConfig(DEFAULT_GENERATOR_CONFIG);
       persistActiveGeneratorConfig();
       runScheduleGenerator(true, true);
-      showToast("Restored default Auto Generator choices", "success");
+      PlannerToast.push("Restored default Auto Generator choices", "success");
     }
 
     async function shareGeneratorConfig() {
@@ -1699,12 +1678,12 @@
         history.replaceState(null, "", `#${hash}`);
         try {
           await navigator.clipboard.writeText(url);
-          showToast("Share link copied — it restores these choices.", "success");
+          PlannerToast.push("Share link copied — it restores these choices.", "success");
         } catch {
-          showToast("Share link is ready in the address bar.", "info");
+          PlannerToast.push("Share link is ready in the address bar.", "info");
         }
       } catch (err) {
-        showToast(`Could not build share link: ${err.message}`, "error");
+        PlannerToast.push(`Could not build share link: ${err.message}`, "error");
       }
     }
 
@@ -1784,7 +1763,7 @@
       nameInput.value = "";
       updateGenDraftBadge();
       renderGenDraftsList();
-      showToast(`Saved generator choices "${name}"`, "success");
+      PlannerToast.push(`Saved generator choices "${name}"`, "success");
     }
 
     function loadGenChoice(id) {
@@ -1794,7 +1773,7 @@
       persistActiveGeneratorConfig();
       closeGenDraftsModal();
       runScheduleGenerator(true, true);
-      showToast(`Loaded "${item.name}"`, "success");
+      PlannerToast.push(`Loaded "${item.name}"`, "success");
     }
 
     function deleteGenChoice(id) {
@@ -1864,7 +1843,7 @@
       persistActiveGeneratorConfig();
       const config = readCurrentGeneratorConfig();
       if (!config.checkedCodes.length) {
-        if (!silent) showToast("Select at least one course to generate schedules.", "error");
+        if (!silent) PlannerToast.push("Select at least one course to generate schedules.", "error");
         return;
       }
       config.fixedBlocks = config.respectCustom
@@ -1876,12 +1855,12 @@
       renderGeneratorDiagnostics(result);
       if (errors.length > 0) {
         clearGeneratedResults();
-        if (!silent) showToast(errors[0], "error");
+        if (!silent) PlannerToast.push(errors[0], "error");
         return;
       }
       if (solutions.length === 0) {
         clearGeneratedResults();
-        if (!silent) showToast("0 conflict-free combinations found. Try relaxing filters or locks.", "error");
+        if (!silent) PlannerToast.push("0 conflict-free combinations found. Try relaxing filters or locks.", "error");
         return;
       }
 
@@ -1905,9 +1884,9 @@
       if (!silent) {
         const count = enrichedSolutions.length.toLocaleString();
         if (result.stats?.truncated || result.stats?.capped) {
-          showToast(`Showing the best ${count} schedules from a larger space.`, "info");
+          PlannerToast.push(`Showing the best ${count} schedules from a larger space.`, "info");
         } else {
-          showToast(`Found ${count} conflict-free schedules!`, "success");
+          PlannerToast.push(`Found ${count} conflict-free schedules!`, "success");
         }
       }
     }
@@ -1998,11 +1977,11 @@
       if (!chosen) return;
       const key = chosen.sections.map(s => s.id).sort().join("|");
       if (state.pinnedSchedules.some(p => p.key === key)) {
-        showToast("That schedule is already pinned.", "info");
+        PlannerToast.push("That schedule is already pinned.", "info");
         return;
       }
       if (state.pinnedSchedules.length >= 4) {
-        showToast("Unpin one first — up to 4 schedules can be compared.", "error");
+        PlannerToast.push("Unpin one first — up to 4 schedules can be compared.", "error");
         return;
       }
       state.pinnedSchedules.push({
@@ -2012,7 +1991,7 @@
         label: scheduleLabel(chosen)
       });
       renderPinnedCompare();
-      showToast("Pinned for comparison.", "success");
+      PlannerToast.push("Pinned for comparison.", "success");
     }
 
     function clearPinnedSchedules() {
@@ -2032,13 +2011,13 @@
       if (document.getElementById("gen-no-two-labs")?.checked && GENERATOR?.labConflictDays) {
         const conflicts = GENERATOR.labConflictDays(ids.map(id => SECTION_MAP.get(id)).filter(Boolean));
         if (conflicts.length) {
-          showToast(`That pinned schedule has 2 labs on ${describeLabConflicts(conflicts)} — one lab per day is on.`, "error");
+          PlannerToast.push(`That pinned schedule has 2 labs on ${describeLabConflicts(conflicts)} — one lab per day is on.`, "error");
           return;
         }
       }
       state.selectedSectionIds = new Set(ids);
       refreshAll();
-      showToast("Applied pinned schedule.", "success");
+      PlannerToast.push("Applied pinned schedule.", "success");
     }
 
     function renderPinnedCompare() {
@@ -2114,7 +2093,7 @@
       nameInput.value = "";
       updateDraftBadge();
       renderDraftsList();
-      showToast(`Saved draft "${name}"`, "success");
+      PlannerToast.push(`Saved draft "${name}"`, "success");
     }
 
     function loadDraft(id) {
@@ -2124,7 +2103,7 @@
       state.customBlocks = draft.customBlocks || [];
       refreshAll();
       closeDraftsModal();
-      showToast(`Loaded "${draft.name}"`, "success");
+      PlannerToast.push(`Loaded "${draft.name}"`, "success");
     }
 
     function deleteDraft(id) {
@@ -2158,7 +2137,7 @@
     function copySummaryText() {
       const items = getActiveItems();
       if (items.length === 0) {
-        showToast("Schedule is empty.", "error");
+        PlannerToast.push("Schedule is empty.", "error");
         return;
       }
       const lines = ["UPLB AMIS Term 1262 Schedule:"];
@@ -2171,13 +2150,13 @@
       ta.select();
       document.execCommand("copy");
       ta.remove();
-      showToast("Copied schedule summary to clipboard!", "success");
+      PlannerToast.push("Copied schedule summary to clipboard!", "success");
     }
 
     function exportCSV() {
       const items = getActiveItems();
       if (items.length === 0) {
-        showToast("Nothing to export yet.", "error");
+        PlannerToast.push("Nothing to export yet.", "error");
         return;
       }
       const headers = ["Course", "Section", "Type", "Days", "Start", "End", "Room", "Faculty/Topic", "Units"];
@@ -2200,7 +2179,7 @@
       a.download = "UPLB_Term1262_Schedule.csv";
       a.click();
       URL.revokeObjectURL(url);
-      showToast("Exported CSV file!", "success");
+      PlannerToast.push("Exported CSV file!", "success");
     }
 
     function exportJSON() {
@@ -2220,13 +2199,13 @@
       a.download = "UPLB_Term1262_Schedule.json";
       a.click();
       URL.revokeObjectURL(url);
-      showToast("Exported JSON schedule!", "success");
+      PlannerToast.push("Exported JSON schedule!", "success");
     }
 
     function exportICS() {
       const items = getActiveItems();
       if (items.length === 0) {
-        showToast("Nothing to export yet.", "error");
+        PlannerToast.push("Nothing to export yet.", "error");
         return;
       }
       const dayToRRule = { M: "MO", T: "TU", W: "WE", Th: "TH", F: "FR", S: "SA" };
@@ -2272,7 +2251,7 @@
       a.download = "UPLB_Term1262_Schedule.ics";
       a.click();
       URL.revokeObjectURL(url);
-      showToast("Exported .ICS calendar file!", "success");
+      PlannerToast.push("Exported .ICS calendar file!", "success");
     }
 
     function exportSchedulePNG() {
@@ -2367,7 +2346,7 @@
       link.download = "UPLB_Term1262_Timetable.png";
       link.href = canvas.toDataURL("image/png");
       link.click();
-      showToast("Downloaded PNG timetable!", "success");
+      PlannerToast.push("Downloaded PNG timetable!", "success");
     }
 
     function toggleDarkMode() {
