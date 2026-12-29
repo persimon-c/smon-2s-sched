@@ -199,7 +199,7 @@
     wrap.setAttribute("aria-modal", "true");
     wrap.setAttribute("aria-labelledby", "shortcuts-title");
     wrap.className =
-      "fixed inset-0 z-[80] hidden items-center justify-center bg-planner-plum-deep/60 p-4 backdrop-blur-xs";
+      "fixed inset-0 z-[80] hidden items-center justify-center bg-planner-plum-deep/60 p-4 backdrop-blur-sm";
 
     var panel = document.createElement("div");
     panel.className =
