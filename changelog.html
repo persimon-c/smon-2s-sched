@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Changelog — smon's 2nd sem sched</title>
+  <meta name="description" content="Notable changes to smon's 2nd sem sched." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <script>
+    try {
+      const savedTheme = localStorage.getItem('smon1262:theme') || localStorage.getItem('uplb_theme');
+      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+    } catch {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tailwind.css?v=20261226b" />
+  <link rel="stylesheet" href="css/app.css?v=20261225e" />
+</head>
+<body class="flex min-h-screen flex-col bg-planner-paper text-planner-ink dark:bg-planner-plum-deep dark:text-planner-paper">
+
+  <!-- Soft colour blobs behind the glass so the blur has something to pick up. -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+    <div class="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-planner-lilac/45 blur-3xl"></div>
+    <div class="absolute -right-24 top-1/4 h-96 w-96 rounded-full bg-planner-pastel/60 blur-3xl dark:bg-planner-deep/25"></div>
+    <div class="absolute -bottom-24 left-1/4 h-80 w-80 rounded-full bg-planner-lavender/80 blur-3xl dark:bg-planner-plum-surface/60"></div>
+  </div>
+
+  <main class="relative z-10 mx-auto w-full max-w-3xl flex-1 px-3 py-5 sm:px-5 sm:py-10">
+    <div class="glass-strong rounded-3xl border p-4 sm:p-6">
+      <div class="mb-5 flex flex-wrap items-center gap-3">
+        <a href="index.html" class="inline-flex items-center gap-1.5 rounded-xl border border-planner-pastel bg-white/70 px-3 py-1.5 text-xs font-bold text-planner-ink transition hover:bg-planner-lavender/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-planner-deep dark:border-planner-lilac/40 dark:bg-planner-plum-surface/70 dark:text-planner-paper dark:hover:bg-planner-plum-elevated">
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+          <span>Back to viewer</span>
+        </a>
+        <h1 class="text-base font-extrabold tracking-tight text-planner-ink sm:text-lg dark:text-planner-paper">Changelog</h1>
+      </div>
+
+      <div id="changelog-body" class="space-y-3">
+        <p class="text-xs text-planner-ink-soft dark:text-planner-ink-soft">Loading changes…</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var body = document.getElementById("changelog-body");
+      var file = "docs/CHANGELOG.md";
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, function (char) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+        });
+      }
+
+      function inline(text) {
+        return escapeHtml(text)
+          .replace(/`([^`]+)`/g, '<code class="rounded bg-planner-lavender/70 px-1 py-0.5 font-mono text-2xs dark:bg-planner-plum-surface">$1</code>')
+          .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      }
+
+      function render(markdown) {
+        var lines = String(markdown).replace(/\r\n?/g, "\n").split("\n");
+        var sections = [];
+        var current = null;
+        var intro = [];
+
+        lines.forEach(function (raw) {
+          var line = raw.trim();
+          if (!line) return;
+          if (line.indexOf("## ") === 0) {
+            current = { title: line.slice(3), items: [] };
+            sections.push(current);
+            return;
+          }
+          if (line.indexOf("# ") === 0) return; // the page already has a title
+          if (line.indexOf("- ") === 0) {
+            if (current) current.items.push(line.slice(2));
+            return;
+          }
+          if (!current) {
+            intro.push(line);
+            return;
+          }
+          // Continuation line for the previous bullet, or a wrapped heading.
+          if (current.items.length) current.items[current.items.length - 1] += " " + line;
+          else current.title += " " + line;
+        });
+
+        var parts = [];
+        if (intro.length) {
+          parts.push('<p class="text-xs text-planner-ink-soft dark:text-planner-ink-soft">' + intro.map(inline).join(" ") + "</p>");
+        }
+        sections.forEach(function (section) {
+          parts.push(
+            '<section class="rounded-2xl border border-planner-pastel/80 bg-white/55 p-3.5 sm:p-4 dark:border-planner-lilac/30 dark:bg-planner-plum/35">' +
+              '<h2 class="text-sm font-extrabold tracking-tight text-planner-ink dark:text-planner-paper">' + inline(section.title) + "</h2>" +
+              '<ul class="mt-2 list-disc space-y-1.5 pl-5 text-sm text-planner-ink/90 marker:text-planner-deep dark:text-planner-paper/90 dark:marker:text-planner-pastel">' +
+                section.items.map(function (item) { return "<li>" + inline(item) + "</li>"; }).join("") +
+              "</ul>" +
+            "</section>"
+          );
+        });
+        return parts.join("");
+      }
+
+      fetch(file, { cache: "no-cache" })
+        .then(function (response) {
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          return response.text();
+        })
+        .then(function (markdown) {
+          body.innerHTML = render(markdown);
+        })
+        .catch(function () {
+          body.innerHTML =
+            '<p class="text-sm text-rose-600 dark:text-rose-300">Could not load the changelog. You can still open ' +
+            '<a class="underline" href="' + file + '">docs/CHANGELOG.md</a>.</p>';
+        });
+    })();
+  </script>
+</body>
+</html>
