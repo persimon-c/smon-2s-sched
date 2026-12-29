@@ -8,6 +8,7 @@ Notable changes to smon's 2nd sem sched. Dates are in Asia/Manila time.
 - Combination previews: a rail of numbered mini timetables beside the timetable in both the builder and the viewer, with click-to-preview, active highlight, collapse-to-header, content-driven width and the same height as the timetable. In the builder the results browser (metrics, thumbnails, list, pins, compare) moved into the generator tab as a third column.
 - Header cleanup: the term stamp is now a calendar mark, the old term badge and the viewer's More button are gone, and the sticky header stays in flow on both pages.
 - Frosted glass chrome: new `.glass` / `.glass-strong` tokens (blur + saturation, translucent borders, inset highlight, light and dark variants, `@supports` fallback). Applied to the top bar, More/Share/Days popovers, builder mini-summary, mobile action bar, preview rails, modal panels, shortcuts overlay, viewer detail sheet, sticky day header / time column and toasts.
+- Changelog page: `changelog.html` renders this file in a frosted-glass card with a back button to the viewer; the footer link now points there.
 - Fixes: PNG exports (viewer and builder) now use the plum palette instead of the old maroon banner and slate greys, deep-link highlight rings follow suit, and modal/popover backdrops use a Tailwind 3.4 blur utility that actually renders.
 
 ## 2026-12-25 — UI upgrade, Phase 7
