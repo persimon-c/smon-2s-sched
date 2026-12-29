@@ -55,8 +55,9 @@
     }
 
     /* Combination previews rail beside the builder timetable. Hidden until the
-       generator runs; on xl+ it sticks beside the grid and can collapse to a
-       slim toggle strip. Below xl it stacks under the timetable. */
+       generator runs; on xl+ it sits beside the grid at the timetable's height
+       and can collapse to a slim toggle strip. Below xl it stacks under the
+       timetable. */
     #combo-preview-rail {
       display: flex;
       flex-direction: column;
@@ -73,11 +74,12 @@
     }
     @media (min-width: 1280px) {
       #combo-preview-rail {
-        position: sticky;
-        top: calc(var(--builder-header-h, 0px) + 0.5rem);
-        max-height: calc(100vh - var(--builder-header-h, 0px) - 1rem);
-        width: 19rem;
-        flex: 0 0 19rem;
+        /* Width follows the content (index + thumbnail); height is matched to
+           the timetable from JS so the two cards line up. */
+        width: auto;
+        flex: 0 0 auto;
+        align-self: flex-start;
+        max-height: none;
       }
       #combo-preview-rail.is-collapsed {
         width: 2.75rem;
