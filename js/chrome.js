@@ -146,7 +146,7 @@
         <p>Schedules shown here are public. Anything you build stays in your own browser.</p>
         <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
           <span id="footer-last-updated" class="cursor-help underline decoration-dotted underline-offset-2" title="Loading data timestamps…"></span>
-          <a href="docs/CHANGELOG.md" class="font-semibold text-planner-deep underline-offset-2 hover:underline dark:text-planner-pastel">Changelog</a>
+          <a href="changelog.html" class="font-semibold text-planner-deep underline-offset-2 hover:underline dark:text-planner-pastel">Changelog</a>
           <a id="footer-report-bug" href="mailto:?subject=Bug%20report" class="font-semibold text-planner-deep underline-offset-2 hover:underline dark:text-planner-pastel">Report a bug</a>
           <a id="owner-signin" href="#" data-page-only="viewer" class="font-semibold text-planner-deep underline-offset-2 hover:underline dark:text-planner-pastel">Owner sign-in</a>
         </div>
