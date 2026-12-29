@@ -2488,34 +2488,72 @@
       wrapper.open = (result.solutions || []).length === 0;
     }
 
-    let comboRailCollapsed = false;
+    let comboPreviewCollapsed = false;
 
     function showComboRail() {
-      const rail = document.getElementById("combo-rail");
+      const rail = document.getElementById("combo-preview-rail");
       if (rail) rail.hidden = false;
     }
 
     function hideComboRail() {
-      const rail = document.getElementById("combo-rail");
+      const rail = document.getElementById("combo-preview-rail");
       if (rail) rail.hidden = true;
     }
 
-    function setComboRailCollapsed(collapsed) {
-      const rail = document.getElementById("combo-rail");
-      const toggle = document.getElementById("combo-rail-toggle");
+    function setComboPreviewCollapsed(collapsed) {
+      const rail = document.getElementById("combo-preview-rail");
+      const toggle = document.getElementById("combo-preview-toggle");
       if (!rail) return;
-      comboRailCollapsed = Boolean(collapsed);
-      rail.classList.toggle("is-collapsed", comboRailCollapsed);
+      comboPreviewCollapsed = Boolean(collapsed);
+      rail.classList.toggle("is-collapsed", comboPreviewCollapsed);
       if (toggle) {
-        const label = comboRailCollapsed ? "Expand combinations" : "Collapse combinations";
-        toggle.setAttribute("aria-expanded", String(!comboRailCollapsed));
+        const label = comboPreviewCollapsed ? "Expand previews" : "Collapse previews";
+        toggle.setAttribute("aria-expanded", String(!comboPreviewCollapsed));
         toggle.setAttribute("aria-label", label);
         toggle.setAttribute("title", label);
       }
     }
 
-    function toggleComboRail() {
-      setComboRailCollapsed(!comboRailCollapsed);
+    function toggleComboPreviewRail() {
+      setComboPreviewCollapsed(!comboPreviewCollapsed);
+    }
+
+    /** Slide-like list of generated combinations in the preview rail. */
+    function renderComboPreviews(activeIdx) {
+      const strip = document.getElementById("combo-preview-strip");
+      if (!strip) return;
+      const total = state.generatedSchedules.length;
+      if (!total) {
+        strip.innerHTML = "";
+        return;
+      }
+      const count = Math.min(total, 30);
+      strip.innerHTML = state.generatedSchedules.slice(0, count).map((sol, i) => {
+        const m = sol.metrics || {};
+        const label = sol.sections
+          .filter(s => s.type === "LAB" || !COURSES_CATALOG.find(c => c.code === s.courseCode)?.sections.some(x => x.type === "LAB"))
+          .map(s => `${s.courseCode.replace("CMSC ", "")}:${s.section}`)
+          .join(" · ");
+        return `
+          <button type="button" onclick="applyGeneratedSchedule(${i})" aria-label="Preview combination ${i + 1}" class="w-full rounded-xl border p-1.5 text-left transition ${
+            i === activeIdx
+              ? "border-planner-deep bg-planner-lavender/60 ring-2 ring-planner-deep/25 dark:border-planner-muted dark:bg-planner-plum-surface"
+              : "border-planner-pastel bg-white hover:border-planner-deep dark:border-planner-lilac/35 dark:bg-planner-plum"
+          }">
+            <span class="flex items-start gap-2">
+              ${thumbnailGridHTML(sol.sections)}
+              <span class="min-w-0 flex-1">
+                <span class="block text-xs font-extrabold text-planner-ink dark:text-planner-paper">#${i + 1}${m.softMisses ? ` ⚠ ${m.softMisses}` : ""}</span>
+                <span class="block text-2xs text-planner-muted dark:text-planner-ink-soft">${m.totalUnits || 0}u · ${((m.gapMins || 0) / 60).toFixed(1)}h gap</span>
+                <span class="block truncate text-2xs text-planner-ink/70 dark:text-planner-ink-soft" title="${escapeHtml(label)}">${escapeHtml(label)}</span>
+              </span>
+            </span>
+          </button>`;
+      }).join("");
+      const active = strip.children[activeIdx];
+      if (active && typeof active.scrollIntoView === "function") {
+        active.scrollIntoView({ block: "nearest" });
+      }
     }
 
     function runScheduleGenerator(silent = false, autoApplyFirst = true) {
@@ -2578,6 +2616,7 @@
       state.generatedIndex = 0;
       state.pinnedSchedules = [];
       renderPinnedCompare();
+      renderComboPreviews(-1);
       document.getElementById("gen-results-box")?.classList.add("hidden");
       resetGenEmptyHint();
       document.getElementById("gen-empty-hint")?.classList.remove("hidden");
@@ -2717,6 +2756,7 @@
       document.getElementById("gen-total-count").textContent = `${total.toLocaleString()}${state.generatorTruncated ? "+" : ""}`;
       document.getElementById("gen-current-index").textContent = `${idx + 1} / ${total}`;
       renderThumbStrip(idx);
+      renderComboPreviews(idx);
 
       const m = chosen.metrics;
       document.getElementById("gen-preview-metrics").innerHTML = `
