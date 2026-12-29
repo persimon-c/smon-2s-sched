@@ -3222,10 +3222,10 @@
       ctx.scale(scale, scale);
 
       const isDark = document.documentElement.classList.contains("dark");
-      ctx.fillStyle = isDark ? "#0f172a" : "#ffffff";
+      ctx.fillStyle = isDark ? "#231B2E" : "#ffffff";
       ctx.fillRect(0, 0, width, height);
 
-      ctx.fillStyle = "#7b1113";
+      ctx.fillStyle = "#704C96";
       ctx.fillRect(0, 0, width, 58);
       ctx.fillStyle = "#ffffff";
       ctx.font = "bold 18px Inter, sans-serif";
@@ -3238,9 +3238,9 @@
       const colW = gridW / DAYS.length;
       const totalMins = GRID_END - GRID_START;
 
-      ctx.fillStyle = isDark ? "#1e293b" : "#f1f5f9";
+      ctx.fillStyle = isDark ? "#3A2E4B" : "#EDE4F8";
       ctx.fillRect(marginLeft, 64, gridW, 30);
-      ctx.fillStyle = isDark ? "#f8fafc" : "#1e293b";
+      ctx.fillStyle = isDark ? "#F2EAF9" : "#49345F";
       ctx.font = "bold 12px Inter, sans-serif";
       DAYS.forEach((d, idx) => {
         ctx.fillText(DAY_NAMES[d].toUpperCase(), marginLeft + idx * colW + colW / 2 - 14, 83);
@@ -3249,21 +3249,21 @@
       ctx.font = "11px monospace";
       for (let m = GRID_START; m <= GRID_END; m += 30) {
         const y = marginTop + ((m - GRID_START) / totalMins) * gridH;
-        ctx.strokeStyle = isDark ? "#1e293b" : (m % 60 === 0 ? "#cbd5e1" : "#f1f5f9");
+        ctx.strokeStyle = isDark ? "#4E3E66" : (m % 60 === 0 ? "#D8C4EF" : "#EDE4F8");
         ctx.beginPath();
         ctx.moveTo(marginLeft, y);
         ctx.lineTo(marginLeft + gridW, y);
         ctx.stroke();
 
         if (m % 60 === 0 && m < GRID_END) {
-          ctx.fillStyle = isDark ? "#94a3b8" : "#475569";
+          ctx.fillStyle = isDark ? "#C9B8D9" : "#6C5682";
           ctx.fillText(minsToTime(m), 12, y + 13);
         }
       }
 
       DAYS.forEach((_, idx) => {
         const x = marginLeft + idx * colW;
-        ctx.strokeStyle = isDark ? "#1e293b" : "#cbd5e1";
+        ctx.strokeStyle = isDark ? "#4E3E66" : "#D8C4EF";
         ctx.beginPath();
         ctx.moveTo(x, 64);
         ctx.lineTo(x, marginTop + gridH);
@@ -3285,7 +3285,7 @@
           const w = colW - 6;
           const h = ((it.end - it.start) / totalMins) * gridH - 4;
 
-          ctx.fillStyle = palette[it.color] || "#475569";
+          ctx.fillStyle = palette[it.color] || "#7C5A9F";
           ctx.beginPath();
           ctx.roundRect(x, y, w, h, 8);
           ctx.fill();
