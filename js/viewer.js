@@ -1078,7 +1078,7 @@ function highlightDay(day) {
   const columns = [...($('viewer-grid')?.children || [])].slice(1);
   const targets = [headers[index], columns[index]].filter(Boolean);
   for (const el of targets) {
-    el.style.boxShadow = 'inset 0 0 0 2px #7b1113';
+    el.style.boxShadow = 'inset 0 0 0 2px #704C96';
     el.style.borderRadius = '12px';
     setTimeout(() => {
       el.style.boxShadow = '';
@@ -1145,7 +1145,7 @@ function applyCourseDeepLink(rawCode) {
     .find((el) => el.dataset.courseCode === code);
   if (card) {
     card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    card.style.outline = '2px solid #7b1113';
+    card.style.outline = '2px solid #704C96';
     card.style.outlineOffset = '2px';
     setTimeout(() => {
       card.style.outline = '';
@@ -1273,7 +1273,7 @@ function downloadPNG() {
 
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = '#7b1113';
+  ctx.fillStyle = '#704C96';
   ctx.fillRect(0, 0, width, 58);
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 18px Inter, sans-serif';
@@ -1288,9 +1288,9 @@ function downloadPNG() {
   const columnWidth = gridWidth / days.length;
   const totalMins = GRID_END - GRID_START;
 
-  ctx.fillStyle = '#f1f5f9';
+  ctx.fillStyle = '#EDE4F8';
   ctx.fillRect(marginLeft, 64, gridWidth, 30);
-  ctx.fillStyle = '#1e293b';
+  ctx.fillStyle = '#49345F';
   ctx.font = 'bold 12px Inter, sans-serif';
   days.forEach((day, index) => {
     ctx.fillText(DAY_NAMES[day].toUpperCase(), marginLeft + index * columnWidth + columnWidth / 2 - 14, 83);
@@ -1299,20 +1299,20 @@ function downloadPNG() {
   ctx.font = '11px monospace';
   for (let mins = GRID_START; mins <= GRID_END; mins += SLOT_MINS) {
     const y = marginTop + ((mins - GRID_START) / totalMins) * gridHeight;
-    ctx.strokeStyle = mins % 60 === 0 ? '#cbd5e1' : '#f1f5f9';
+    ctx.strokeStyle = mins % 60 === 0 ? '#D8C4EF' : '#EDE4F8';
     ctx.beginPath();
     ctx.moveTo(marginLeft, y);
     ctx.lineTo(marginLeft + gridWidth, y);
     ctx.stroke();
     if (mins % 60 === 0 && mins < GRID_END) {
-      ctx.fillStyle = '#475569';
+      ctx.fillStyle = '#6C5682';
       ctx.fillText(minsToTime(mins), 12, y + 13);
     }
   }
 
   days.forEach((_, index) => {
     const x = marginLeft + index * columnWidth;
-    ctx.strokeStyle = '#cbd5e1';
+    ctx.strokeStyle = '#D8C4EF';
     ctx.beginPath();
     ctx.moveTo(x, 64);
     ctx.lineTo(x, marginTop + gridHeight);
