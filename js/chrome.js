@@ -10,7 +10,7 @@
   if (!host) return;
 
   host.innerHTML = `
-    <header class="no-print sticky top-0 z-30 border-b border-planner-pastel/80 bg-white/90 backdrop-blur transition-colors duration-200 dark:border-planner-lilac/30 dark:bg-planner-plum/95">
+    <header class="no-print sticky top-0 z-30 glass border-b transition-colors duration-200">
       <div class="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-5">
         <a href="./" class="flex min-w-0 items-center gap-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-planner-deep" title="View the published schedule">
           <span class="planner-stamp flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-planner-lilac bg-planner-lavender text-planner-deep dark:border-planner-lilac/50 dark:bg-planner-plum-surface dark:text-planner-pastel" aria-hidden="true">
@@ -42,7 +42,7 @@
               <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 12.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 18.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Z" /></svg>
               <span class="sr-only sm:not-sr-only">More</span>
             </button>
-            <div id="header-secondary" class="absolute right-0 top-[calc(100%+6px)] z-40 hidden w-60 space-y-1 rounded-xl border border-planner-pastel bg-white p-1.5 shadow-lg dark:border-planner-lilac/40 dark:bg-planner-plum">
+            <div id="header-secondary" class="absolute right-0 top-[calc(100%+6px)] z-40 hidden w-60 space-y-1 rounded-xl border glass p-1.5">
               <div data-page-only="builder" class="contents">
                 <label class="block px-1 pt-0.5 text-2xs font-semibold text-planner-muted dark:text-planner-ink-soft">Schedule draft
                   <select id="draft-switcher" onchange="onDraftSwitcherChange(event)" aria-label="Schedule draft" title="Switch draft" class="mt-1 w-full rounded-lg border border-planner-pastel bg-white px-2 py-1.5 text-xs font-semibold text-planner-ink outline-none focus:border-planner-deep dark:border-planner-lilac/40 dark:bg-planner-plum-surface dark:text-planner-paper"></select>
