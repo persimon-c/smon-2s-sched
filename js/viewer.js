@@ -421,6 +421,87 @@ function renderTimetableNav() {
   nav.classList.toggle('flex', visible);
 }
 
+let previewRailCollapsed = false;
+
+/** Mini 6-day x 12-hour grid used by the combination preview rail. */
+function thumbnailGridHTML(sections) {
+  const rows = 12; // 07:00–19:00
+  const bars = [];
+  (sections || []).forEach((sec) => {
+    const meetings = Array.isArray(sec.meetings) && sec.meetings.length
+      ? sec.meetings
+      : [{ days: sec.days, start: sec.start, end: sec.end }];
+    const color = PALETTE[colorFor(sec.courseCode || sec.code)] || PALETTE.slate;
+    meetings.forEach((meeting) => {
+      (meeting.days || []).forEach((day) => {
+        const dayIdx = DAYS.indexOf(day);
+        if (dayIdx === -1) return;
+        const top = Math.max(0, Math.min(100, ((meeting.start - GRID_START) / (rows * 60)) * 100));
+        const height = Math.max(2, ((meeting.end - meeting.start) / (rows * 60)) * 100);
+        const left = (dayIdx / DAYS.length) * 100;
+        bars.push(`<span style="position:absolute;top:${top}%;left:calc(${left}% + 0.5px);width:calc(${100 / DAYS.length}% - 1px);height:${height}%;background:${color}" class="rounded-[1px]"></span>`);
+      });
+    });
+  });
+  return `<span class="relative block h-20 w-28 overflow-hidden rounded-md border border-planner-pastel bg-planner-paper dark:border-planner-lilac/30 dark:bg-planner-plum-deep" aria-hidden="true">${bars.join('')}</span>`;
+}
+
+/** Match the rail's height to the timetable card on xl+; it scrolls inside. */
+function syncPreviewRailHeight() {
+  const rail = $('viewer-preview-rail');
+  const timetable = $('timetable-section');
+  if (!rail || !timetable) return;
+  const wide = window.matchMedia('(min-width: 1280px)').matches;
+  if (!wide || rail.hidden || rail.classList.contains('is-collapsed')) {
+    rail.style.height = '';
+    return;
+  }
+  rail.style.height = `${timetable.offsetHeight}px`;
+}
+
+function setPreviewRailCollapsed(collapsed) {
+  const rail = $('viewer-preview-rail');
+  const toggle = $('viewer-preview-toggle');
+  if (!rail) return;
+  previewRailCollapsed = Boolean(collapsed);
+  rail.classList.toggle('is-collapsed', previewRailCollapsed);
+  if (toggle) {
+    const label = previewRailCollapsed ? 'Expand previews' : 'Collapse previews';
+    toggle.setAttribute('aria-expanded', String(!previewRailCollapsed));
+    toggle.setAttribute('aria-label', label);
+    toggle.setAttribute('title', label);
+  }
+  syncPreviewRailHeight();
+}
+
+function renderPreviewRail() {
+  const rail = $('viewer-preview-rail');
+  const strip = $('viewer-preview-strip');
+  if (!rail || !strip) return;
+  const visible = state.active === 'custom' && state.plannerSolutions.length > 0;
+  rail.hidden = !visible;
+  if (!visible) {
+    strip.innerHTML = '';
+    syncPreviewRailHeight();
+    return;
+  }
+  const count = Math.min(state.plannerSolutions.length, 30);
+  strip.innerHTML = state.plannerSolutions.slice(0, count).map((sol, i) => `
+    <button type="button" data-preview-index="${i}" aria-label="Preview combination ${i + 1}" class="flex w-full items-center gap-2 rounded-xl border p-1.5 text-left transition ${
+      i === state.plannerIndex
+        ? 'border-planner-deep bg-planner-lavender/60 ring-2 ring-planner-deep/25 dark:border-planner-muted dark:bg-planner-plum-surface'
+        : 'border-planner-pastel bg-white hover:border-planner-deep dark:border-planner-lilac/35 dark:bg-planner-plum'
+    }">
+      <span class="w-5 shrink-0 text-center text-xs font-extrabold text-planner-ink dark:text-planner-paper">${i + 1}</span>
+      ${thumbnailGridHTML(sol.sections)}
+    </button>`).join('');
+  syncPreviewRailHeight();
+  const active = strip.children[state.plannerIndex];
+  if (active && typeof active.scrollIntoView === 'function') {
+    active.scrollIntoView({ block: 'nearest' });
+  }
+}
+
 function renderPlannerResults() {
   const total = state.plannerSolutions.length;
   const label = total ? `${state.plannerIndex + 1} / ${total.toLocaleString()}` : '0 / 0';
@@ -477,6 +558,7 @@ function clearPlannerResults() {
   $('timetable-index').textContent = '0 / 0';
   $('planner-metrics').textContent = '';
   ['planner-prev', 'planner-next', 'timetable-prev', 'timetable-next'].forEach((id) => { $(id).disabled = true; });
+  renderPreviewRail();
 }
 
 function runPlanner() {
@@ -967,6 +1049,7 @@ function renderAll() {
   renderRhythm();
   renderPreviewBanner();
   renderTimetableNav();
+  renderPreviewRail();
   renderUpdatedAt();
   updateShareLinks();
 }
@@ -1614,6 +1697,17 @@ function initEvents() {
   $('planner-next').addEventListener('click', () => previewPlannerSolution(state.plannerIndex + 1));
   $('timetable-prev').addEventListener('click', () => previewPlannerSolution(state.plannerIndex - 1));
   $('timetable-next').addEventListener('click', () => previewPlannerSolution(state.plannerIndex + 1));
+  $('viewer-preview-toggle')?.addEventListener('click', () => setPreviewRailCollapsed(!previewRailCollapsed));
+  $('viewer-preview-strip')?.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-preview-index]');
+    if (!button) return;
+    previewPlannerSolution(Number(button.dataset.previewIndex));
+  });
+  window.addEventListener('resize', syncPreviewRailHeight);
+  if (typeof ResizeObserver === 'function') {
+    const timetable = $('timetable-section');
+    if (timetable) new ResizeObserver(syncPreviewRailHeight).observe(timetable);
+  }
   $('planner-apply').addEventListener('click', () => {
     previewPlannerSolution(state.plannerIndex);
     setPlannerOpen(false);
