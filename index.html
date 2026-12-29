@@ -28,7 +28,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/tailwind.css?v=20261225j" />
   <link rel="stylesheet" href="css/app.css?v=20261225e" />
-  <link rel="stylesheet" href="css/viewer.css?v=20261224g" />
+  <link rel="stylesheet" href="css/viewer.css?v=20261225k" />
 </head>
 <body data-page="viewer" class="bg-planner-paper text-planner-ink dark:bg-planner-plum-deep dark:text-planner-paper min-h-screen flex flex-col">
 
@@ -107,7 +107,8 @@
       <button id="back-to-published" type="button" class="shrink-0 rounded-lg bg-amber-900 px-2.5 py-1 text-xs font-bold text-white dark:bg-amber-200 dark:text-amber-950">Back to published</button>
     </div>
 
-    <section id="timetable-section" class="washi-tape mb-4 rounded-2xl border border-planner-pastel bg-white shadow-xs dark:border-planner-lilac/35 dark:bg-planner-plum">
+    <div id="viewer-timetable-layout" class="mb-4 flex flex-col gap-3 xl:flex-row xl:items-start">
+    <section id="timetable-section" class="washi-tape w-full min-w-0 rounded-2xl border border-planner-pastel bg-white shadow-xs xl:flex-1 dark:border-planner-lilac/35 dark:bg-planner-plum">
       <div class="flex flex-wrap items-center justify-between gap-2 rounded-t-2xl border-b border-planner-pastel bg-planner-lavender/65 px-4 py-2.5 dark:border-planner-lilac/30 dark:bg-planner-plum-surface">
         <div class="flex items-center gap-2">
           <span class="h-2.5 w-2.5 rounded-full bg-planner-deep dark:bg-planner-lilac"></span>
@@ -151,6 +152,21 @@
         </div>
       </div>
     </section>
+
+      <!-- Combination previews: numbered mini timetables beside the timetable on
+           xl+, hidden until the planner has solutions. -->
+      <aside id="viewer-preview-rail" hidden class="no-print w-full shrink-0 overflow-hidden rounded-2xl border border-planner-pastel bg-white shadow-xs dark:border-planner-lilac/35 dark:bg-planner-plum" aria-label="Combination previews">
+        <div id="viewer-preview-head" class="flex items-center justify-between gap-2 border-b border-planner-pastel bg-planner-lavender/65 px-2.5 py-2 dark:border-planner-lilac/30 dark:bg-planner-plum-surface">
+          <h2 id="viewer-preview-title" class="min-w-0 truncate text-2xs font-extrabold uppercase tracking-wider text-planner-ink dark:text-planner-paper">Previews</h2>
+          <button id="viewer-preview-toggle" type="button" aria-expanded="true" aria-controls="viewer-preview-body" title="Collapse previews" aria-label="Collapse previews" class="shrink-0 rounded-lg border border-planner-pastel bg-white p-1.5 text-planner-deep transition hover:bg-planner-lavender/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-planner-deep dark:border-planner-lilac/40 dark:bg-planner-plum-surface dark:text-planner-pastel dark:hover:bg-planner-plum-elevated">
+            <svg id="viewer-preview-chevron" class="h-3.5 w-3.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+        <div id="viewer-preview-body" class="min-h-0 flex-1 overflow-y-auto p-2">
+          <div id="viewer-preview-strip" class="flex flex-col gap-2" aria-label="Generated combination previews"></div>
+        </div>
+      </aside>
+    </div>
 
     <details id="rhythm-details" class="no-print mb-3 rounded-2xl border border-planner-pastel bg-white dark:border-planner-lilac/35 dark:bg-planner-plum">
       <summary class="cursor-pointer list-none rounded-2xl px-4 py-3 text-sm font-extrabold text-planner-ink transition hover:bg-planner-lavender/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-planner-deep dark:text-planner-paper dark:hover:bg-planner-plum-surface/70">
@@ -372,6 +388,6 @@
   <script src="js/core/toast.js?v=20261224e"></script>
   <script src="js/core/empty-state.js?v=20261224d"></script>
   <script src="js/core/shortcuts.js?v=20261224g"></script>
-  <script type="module" src="js/viewer.js?v=20261225j"></script>
+  <script type="module" src="js/viewer.js?v=20261225k"></script>
 </body>
 </html>
