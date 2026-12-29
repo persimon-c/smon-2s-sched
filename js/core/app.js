@@ -617,6 +617,7 @@
         return;
       }
       syncStickyHeaderOffset();
+      syncPreviewRailHeight();
       initMobileActionBar();
       const themeBtn = document.getElementById("theme-toggle");
       if (themeBtn) {
@@ -624,9 +625,12 @@
         themeBtn.addEventListener("click", toggleDarkMode);
       }
       window.addEventListener("resize", syncStickyHeaderOffset);
+      window.addEventListener("resize", syncPreviewRailHeight);
       if (typeof ResizeObserver === "function") {
         const header = document.querySelector("header");
         if (header) new ResizeObserver(syncStickyHeaderOffset).observe(header);
+        const timetable = document.getElementById("print-area");
+        if (timetable) new ResizeObserver(syncPreviewRailHeight).observe(timetable);
       }
       const savedTheme = localStorage.getItem("smon1262:theme") || localStorage.getItem("uplb_theme");
       if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
@@ -2490,9 +2494,27 @@
 
     let comboPreviewCollapsed = false;
 
+    /**
+     * On xl+ the preview rail is exactly as tall as the timetable card so the
+     * two line up; the list scrolls inside the rail. Height comes from JS since
+     * the timetable is content-sized.
+     */
+    function syncPreviewRailHeight() {
+      const rail = document.getElementById("combo-preview-rail");
+      const timetable = document.getElementById("print-area");
+      if (!rail || !timetable) return;
+      const wide = window.matchMedia("(min-width: 1280px)").matches;
+      if (!wide || rail.hidden || rail.classList.contains("is-collapsed")) {
+        rail.style.height = "";
+        return;
+      }
+      rail.style.height = `${timetable.offsetHeight}px`;
+    }
+
     function showComboRail() {
       const rail = document.getElementById("combo-preview-rail");
       if (rail) rail.hidden = false;
+      syncPreviewRailHeight();
     }
 
     function hideComboRail() {
@@ -2506,6 +2528,7 @@
       if (!rail) return;
       comboPreviewCollapsed = Boolean(collapsed);
       rail.classList.toggle("is-collapsed", comboPreviewCollapsed);
+      syncPreviewRailHeight();
       if (toggle) {
         const label = comboPreviewCollapsed ? "Expand previews" : "Collapse previews";
         toggle.setAttribute("aria-expanded", String(!comboPreviewCollapsed));
@@ -2528,28 +2551,15 @@
         return;
       }
       const count = Math.min(total, 30);
-      strip.innerHTML = state.generatedSchedules.slice(0, count).map((sol, i) => {
-        const m = sol.metrics || {};
-        const label = sol.sections
-          .filter(s => s.type === "LAB" || !COURSES_CATALOG.find(c => c.code === s.courseCode)?.sections.some(x => x.type === "LAB"))
-          .map(s => `${s.courseCode.replace("CMSC ", "")}:${s.section}`)
-          .join(" · ");
-        return `
-          <button type="button" onclick="applyGeneratedSchedule(${i})" aria-label="Preview combination ${i + 1}" class="w-full rounded-xl border p-1.5 text-left transition ${
-            i === activeIdx
-              ? "border-planner-deep bg-planner-lavender/60 ring-2 ring-planner-deep/25 dark:border-planner-muted dark:bg-planner-plum-surface"
-              : "border-planner-pastel bg-white hover:border-planner-deep dark:border-planner-lilac/35 dark:bg-planner-plum"
-          }">
-            <span class="flex items-start gap-2">
-              ${thumbnailGridHTML(sol.sections)}
-              <span class="min-w-0 flex-1">
-                <span class="block text-xs font-extrabold text-planner-ink dark:text-planner-paper">#${i + 1}${m.softMisses ? ` ⚠ ${m.softMisses}` : ""}</span>
-                <span class="block text-2xs text-planner-muted dark:text-planner-ink-soft">${m.totalUnits || 0}u · ${((m.gapMins || 0) / 60).toFixed(1)}h gap</span>
-                <span class="block truncate text-2xs text-planner-ink/70 dark:text-planner-ink-soft" title="${escapeHtml(label)}">${escapeHtml(label)}</span>
-              </span>
-            </span>
-          </button>`;
-      }).join("");
+      strip.innerHTML = state.generatedSchedules.slice(0, count).map((sol, i) => `
+        <button type="button" onclick="applyGeneratedSchedule(${i})" aria-label="Preview combination ${i + 1}" class="flex w-full items-center gap-2 rounded-xl border p-1.5 text-left transition ${
+          i === activeIdx
+            ? "border-planner-deep bg-planner-lavender/60 ring-2 ring-planner-deep/25 dark:border-planner-muted dark:bg-planner-plum-surface"
+            : "border-planner-pastel bg-white hover:border-planner-deep dark:border-planner-lilac/35 dark:bg-planner-plum"
+        }">
+          <span class="w-5 shrink-0 text-center text-xs font-extrabold text-planner-ink dark:text-planner-paper">${i + 1}</span>
+          ${thumbnailGridHTML(sol.sections, "lg")}
+        </button>`).join("");
       const active = strip.children[activeIdx];
       if (active && typeof active.scrollIntoView === "function") {
         active.scrollIntoView({ block: "nearest" });
@@ -2705,7 +2715,7 @@
     };
 
     /** Mini 6-day x 12-hour grid used by the result thumbnails. */
-    function thumbnailGridHTML(sections) {
+    function thumbnailGridHTML(sections, size = "sm") {
       const rows = 12; // 07:00–19:00
       const bars = [];
       (sections || []).forEach(sec => {
@@ -2719,7 +2729,8 @@
           bars.push(`<span style="position:absolute;top:${top}%;left:calc(${left}% + 0.5px);width:calc(${100 / DAYS.length}% - 1px);height:${height}%;background:${color}" class="rounded-[1px]"></span>`);
         });
       });
-      return `<span class="relative block h-12 w-16 overflow-hidden rounded-md border border-planner-pastel bg-planner-paper dark:border-planner-lilac/30 dark:bg-planner-plum-deep" aria-hidden="true">${bars.join("")}</span>`;
+      const dims = size === "lg" ? "h-20 w-28" : "h-12 w-16";
+      return `<span class="relative block ${dims} overflow-hidden rounded-md border border-planner-pastel bg-planner-paper dark:border-planner-lilac/30 dark:bg-planner-plum-deep" aria-hidden="true">${bars.join("")}</span>`;
     }
 
     function renderThumbStrip(activeIdx) {
