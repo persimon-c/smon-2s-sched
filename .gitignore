@@ -3,3 +3,6 @@ data/raw/
 node_modules/
 .DS_Store
 data/report.json
+
+# Agent session dumps
+pi-session-*.html
