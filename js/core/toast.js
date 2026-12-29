@@ -31,9 +31,9 @@
   var MAX_VISIBLE = 3;
   var DURATION = { info: 3200, success: 3200, error: 6500 };
   var TONE = {
-    info: "bg-planner-ink text-white dark:bg-planner-plum-elevated dark:border dark:border-planner-lilac/40",
-    success: "bg-emerald-700 text-white",
-    error: "bg-rose-700 text-white",
+    info: "bg-planner-ink/85 text-white backdrop-blur-md dark:bg-planner-plum-elevated/85 dark:border dark:border-planner-lilac/40",
+    success: "bg-emerald-700/90 text-white backdrop-blur-md",
+    error: "bg-rose-700/90 text-white backdrop-blur-md",
   };
 
   /** Element -> { timer, remaining, pausedAt }. */
