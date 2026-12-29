@@ -25,16 +25,14 @@
   display: grid;
   /* --viewer-cols is set from JS so header and grid always agree. */
   grid-template-columns: var(--viewer-time-col, 64px) repeat(var(--viewer-cols, 6), minmax(0, 1fr));
-  /* Pinned above the scrolling hours. Must be opaque: the markup's
-     bg-planner-lavender/45 is translucent and would let cards show through. */
+  /* Pinned above the scrolling hours. Frosted glass: high-opacity surface plus
+     blur so cards that scroll underneath stay blurred rather than bleeding. */
   position: sticky;
   top: 0;
   z-index: 30;
-  background: var(--planner-lavender);
-}
-
-.dark .viewer-day-headers {
-  background: var(--planner-lavender);
+  background: var(--planner-glass-strong);
+  -webkit-backdrop-filter: blur(14px) saturate(165%);
+  backdrop-filter: blur(14px) saturate(165%);
 }
 
 /* The "TIME" corner cell of the header sticks in both axes. */
@@ -42,7 +40,9 @@
   position: sticky;
   left: 0;
   z-index: 32;
-  background: var(--planner-lavender);
+  background: var(--planner-glass-strong);
+  -webkit-backdrop-filter: blur(14px) saturate(165%);
+  backdrop-filter: blur(14px) saturate(165%);
 }
 
 .viewer-grid {
@@ -55,13 +55,14 @@
   left: 0;
   z-index: 20;
   border-right: 1px solid var(--planner-grid-hour);
-  /* Opaque so course cards scroll underneath instead of bleeding through. */
-  background: var(--planner-lavender);
+  /* Frosted glass so cards scrolling underneath stay blurred, not bleeding. */
+  background: var(--planner-glass-strong);
+  -webkit-backdrop-filter: blur(14px) saturate(165%);
+  backdrop-filter: blur(14px) saturate(165%);
 }
 
 .dark .viewer-time {
   border-right-color: var(--planner-grid-hour);
-  background: var(--planner-lavender);
 }
 
 .viewer-day {
@@ -250,15 +251,15 @@
   max-height: 82vh;
   overflow-y: auto;
   border-radius: 20px 20px 0 0;
-  border: 1px solid var(--planner-pastel);
-  background: var(--planner-surface);
+  border: 1px solid var(--planner-glass-border);
+  background: var(--planner-glass-strong);
   color: var(--planner-ink);
-  box-shadow: 0 -12px 40px rgb(48 38 61 / 0.22);
+  box-shadow: 0 -12px 40px rgb(48 38 61 / 0.22), inset 0 1px 0 0 var(--planner-glass-highlight);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
 }
 
 .dark .detail-sheet {
-  background: #30263D;
-  border-color: #6D568C;
   color: #F2EAF9;
 }
 
