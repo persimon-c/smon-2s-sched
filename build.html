@@ -29,7 +29,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/tailwind.css?v=20261225h" />
-  <link rel="stylesheet" href="css/app.css?v=20261225c" />
+  <link rel="stylesheet" href="css/app.css?v=20261225d" />
 </head>
 <body data-page="builder" class="bg-planner-paper text-planner-ink dark:bg-planner-plum-deep dark:text-planner-paper min-h-screen flex flex-col transition-colors duration-200">
 
@@ -76,7 +76,7 @@
       </div>
     </div>
 
-    <!-- SECTION 1 (TOP): WEEKLY TIMETABLE + VALID COMBINATIONS RAIL -->
+    <!-- SECTION 1 (TOP): WEEKLY TIMETABLE + COMBINATION PREVIEWS -->
     <div id="timetable-layout" class="flex flex-col gap-3 xl:flex-row xl:items-start">
     <section id="print-area" class="washi-tape w-full min-w-0 xl:flex-1">
       <div id="timetable-card"
@@ -136,49 +136,17 @@
       </div>
     </section>
 
-      <!-- Valid combinations rail: hidden until the generator runs. It sits
-           beside the timetable on xl+ and stacks below it on smaller screens. -->
-      <aside id="combo-rail" hidden class="no-print w-full shrink-0 overflow-hidden rounded-2xl border border-planner-pastel bg-white shadow-xs dark:border-planner-lilac/35 dark:bg-planner-plum" aria-label="Valid combinations preview">
-        <div id="combo-rail-head" class="flex items-center justify-between gap-2 border-b border-planner-pastel bg-planner-lavender/65 px-3 py-2 dark:border-planner-lilac/30 dark:bg-planner-plum-surface">
-          <div id="combo-rail-title" class="min-w-0">
-            <h2 class="text-xs font-extrabold tracking-tight text-planner-ink dark:text-planner-paper">Valid combinations</h2>
-            <p class="text-2xs text-planner-ink/65 dark:text-planner-ink-soft">Preview &amp; compare</p>
-          </div>
-          <button id="combo-rail-toggle" type="button" onclick="toggleComboRail()" aria-expanded="true" aria-controls="combo-rail-body" title="Collapse combinations" aria-label="Collapse combinations" class="shrink-0 rounded-lg border border-planner-pastel bg-white p-1.5 text-planner-deep transition hover:bg-planner-lavender/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-planner-deep dark:border-planner-lilac/40 dark:bg-planner-plum-surface dark:text-planner-pastel dark:hover:bg-planner-plum-elevated">
-            <svg id="combo-rail-chevron" class="h-4 w-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+      <!-- Combination preview strip: slide-like thumbnails beside the
+           timetable on xl+, hidden until the generator produces schedules. -->
+      <aside id="combo-preview-rail" hidden class="no-print w-full shrink-0 overflow-hidden rounded-2xl border border-planner-pastel bg-white shadow-xs dark:border-planner-lilac/35 dark:bg-planner-plum" aria-label="Valid combination previews">
+        <div id="combo-preview-head" class="flex items-center justify-between gap-2 border-b border-planner-pastel bg-planner-lavender/65 px-2.5 py-2 dark:border-planner-lilac/30 dark:bg-planner-plum-surface">
+          <h2 id="combo-preview-title" class="min-w-0 truncate text-2xs font-extrabold uppercase tracking-wider text-planner-ink dark:text-planner-paper">Previews</h2>
+          <button id="combo-preview-toggle" type="button" onclick="toggleComboPreviewRail()" aria-expanded="true" aria-controls="combo-preview-body" title="Collapse previews" aria-label="Collapse previews" class="shrink-0 rounded-lg border border-planner-pastel bg-white p-1.5 text-planner-deep transition hover:bg-planner-lavender/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-planner-deep dark:border-planner-lilac/40 dark:bg-planner-plum-surface dark:text-planner-pastel dark:hover:bg-planner-plum-elevated">
+            <svg id="combo-preview-chevron" class="h-3.5 w-3.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
           </button>
         </div>
-        <div id="combo-rail-body" class="min-h-0 flex-1 space-y-2 overflow-y-auto p-3">
-          <div id="gen-empty-hint" class="flex flex-1 flex-col items-center justify-center text-center p-4 text-xs text-planner-muted dark:text-planner-ink-soft">
-            <p class="font-semibold text-planner-ink dark:text-planner-paper">Ready to Solve Combinations (｡•̀ᴗ-)✧</p>
-            <p class="text-xs mt-1">Click <strong>Generate Schedules</strong> to find conflict-free timetables and apply them directly to the top grid.</p>
-          </div>
-
-          <div id="gen-results-box" class="hidden space-y-2">
-            <div class="flex items-center justify-between">
-              <div>
-                <span class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400" id="gen-total-count">0</span>
-                <span class="text-xs font-medium text-planner-ink/70 dark:text-planner-ink-soft"> valid combinations</span>
-              </div>
-              <div class="flex items-center gap-1">
-                <button onclick="stepGeneratedSchedule(-1)" class="px-2 py-1 rounded-lg bg-white dark:bg-planner-plum border border-planner-pastel dark:border-planner-lilac/40 text-xs font-bold hover:bg-planner-lavender dark:hover:bg-planner-plum-elevated">←</button>
-                <span class="text-xs font-mono px-2" id="gen-current-index">0 / 0</span>
-                <button onclick="stepGeneratedSchedule(1)" class="px-2 py-1 rounded-lg bg-white dark:bg-planner-plum border border-planner-pastel dark:border-planner-lilac/40 text-xs font-bold hover:bg-planner-lavender dark:hover:bg-planner-plum-elevated">→</button>
-              </div>
-            </div>
-
-            <div id="gen-preview-metrics" class="text-xs text-planner-ink/80 dark:text-planner-paper bg-white dark:bg-planner-plum p-2 rounded-lg border border-planner-pastel dark:border-planner-lilac/35 space-y-0.5"></div>
-
-            <div id="gen-thumb-strip" class="flex gap-1.5 overflow-x-auto pb-1" aria-label="Result thumbnails"></div>
-
-            <div id="gen-list-container" class="max-h-28 overflow-y-auto space-y-1 pr-1"></div>
-
-            <div class="flex items-center justify-between gap-1 pt-1 border-t border-planner-pastel dark:border-planner-lilac/30">
-              <button type="button" onclick="pinCurrentSchedule()" class="px-2 py-1 rounded-lg text-2xs font-bold bg-planner-deep hover:bg-planner-ink dark:bg-planner-muted dark:text-planner-plum-deep text-white transition">Pin current</button>
-              <button type="button" onclick="clearPinnedSchedules()" class="px-2 py-1 rounded-lg text-2xs font-semibold text-planner-muted hover:bg-planner-lavender dark:hover:bg-planner-plum-elevated transition">Clear pins</button>
-            </div>
-            <div id="gen-compare-box" class="hidden"></div>
-          </div>
+        <div id="combo-preview-body" class="min-h-0 flex-1 overflow-y-auto p-2">
+          <div id="combo-preview-strip" class="flex flex-col gap-2" aria-label="Generated combination previews"></div>
         </div>
       </aside>
     </div>
@@ -289,7 +257,7 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
           <!-- Left: Course Checkboxes, Day Filters & Section Locks -->
-          <div class="lg:col-span-7 bg-planner-paper/75 dark:bg-planner-plum-surface/50 p-3 rounded-xl border border-planner-pastel dark:border-planner-lilac/35 space-y-2">
+          <div class="lg:col-span-5 bg-planner-paper/75 dark:bg-planner-plum-surface/50 p-3 rounded-xl border border-planner-pastel dark:border-planner-lilac/35 space-y-2">
             <div class="flex items-center justify-between">
               <h3 class="text-xs font-extrabold uppercase tracking-wider text-planner-deep dark:text-planner-pastel">1. Target Courses, Days &amp; Locks</h3>
               <span class="text-2xs text-planner-muted dark:text-planner-ink-soft">Filter days, profs, or pin sections</span>
@@ -298,7 +266,7 @@
           </div>
 
           <!-- Middle: Constraints & Generate Button -->
-          <div class="lg:col-span-5 bg-planner-paper/75 dark:bg-planner-plum-surface/50 p-3 rounded-xl border border-planner-pastel dark:border-planner-lilac/35 space-y-2">
+          <div class="lg:col-span-3 bg-planner-paper/75 dark:bg-planner-plum-surface/50 p-3 rounded-xl border border-planner-pastel dark:border-planner-lilac/35 space-y-2">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-planner-ink dark:text-planner-paper">2. Filters &amp; Ranking</h3>
 
             <div id="gen-mode-switch" role="group" aria-label="Filter detail level" class="flex w-fit items-center gap-0.5 rounded-xl border border-planner-pastel bg-white p-0.5 dark:border-planner-lilac/40 dark:bg-planner-plum">
@@ -475,6 +443,39 @@
             </div>
           </div>
 
+          <!-- Right: Generated Results Browser -->
+          <div class="lg:col-span-4 bg-planner-paper/75 dark:bg-planner-plum-surface/50 p-3 rounded-xl border border-planner-pastel dark:border-planner-lilac/35 min-h-[195px] flex flex-col justify-between">
+            <div id="gen-empty-hint" class="flex-1 flex flex-col items-center justify-center text-center p-4 text-xs text-planner-muted dark:text-planner-ink-soft">
+              <p class="font-semibold text-planner-ink dark:text-planner-paper">Ready to Solve Combinations (｡•̀ᴗ-)✧</p>
+              <p class="text-xs mt-1">Click <strong>Generate Schedules</strong> to find conflict-free timetables and apply them directly to the top grid.</p>
+            </div>
+
+            <div id="gen-results-box" class="hidden space-y-2">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400" id="gen-total-count">0</span>
+                  <span class="text-xs font-medium text-planner-ink/70 dark:text-planner-ink-soft"> valid combinations</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button onclick="stepGeneratedSchedule(-1)" class="px-2 py-1 rounded-lg bg-white dark:bg-planner-plum border border-planner-pastel dark:border-planner-lilac/40 text-xs font-bold hover:bg-planner-lavender dark:hover:bg-planner-plum-elevated">←</button>
+                  <span class="text-xs font-mono px-2" id="gen-current-index">0 / 0</span>
+                  <button onclick="stepGeneratedSchedule(1)" class="px-2 py-1 rounded-lg bg-white dark:bg-planner-plum border border-planner-pastel dark:border-planner-lilac/40 text-xs font-bold hover:bg-planner-lavender dark:hover:bg-planner-plum-elevated">→</button>
+                </div>
+              </div>
+
+              <div id="gen-preview-metrics" class="text-xs text-planner-ink/80 dark:text-planner-paper bg-white dark:bg-planner-plum p-2 rounded-lg border border-planner-pastel dark:border-planner-lilac/35 space-y-0.5"></div>
+
+              <div id="gen-thumb-strip" class="flex gap-1.5 overflow-x-auto pb-1" aria-label="Result thumbnails"></div>
+
+              <div id="gen-list-container" class="max-h-28 overflow-y-auto space-y-1 pr-1"></div>
+
+              <div class="flex items-center justify-between gap-1 pt-1 border-t border-planner-pastel dark:border-planner-lilac/30">
+                <button type="button" onclick="pinCurrentSchedule()" class="px-2 py-1 rounded-lg text-2xs font-bold bg-planner-deep hover:bg-planner-ink dark:bg-planner-muted dark:text-planner-plum-deep text-white transition">Pin current</button>
+                <button type="button" onclick="clearPinnedSchedules()" class="px-2 py-1 rounded-lg text-2xs font-semibold text-planner-muted hover:bg-planner-lavender dark:hover:bg-planner-plum-elevated transition">Clear pins</button>
+              </div>
+              <div id="gen-compare-box" class="hidden"></div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -781,6 +782,6 @@
   <script src="js/core/toast.js?v=20261224e"></script>
   <script src="js/core/empty-state.js?v=20261224d"></script>
   <script src="js/core/shortcuts.js?v=20261224f"></script>
-  <script src="js/core/app.js?v=20261225g" defer></script>
+  <script src="js/core/app.js?v=20261225h" defer></script>
 </body>
 </html>
