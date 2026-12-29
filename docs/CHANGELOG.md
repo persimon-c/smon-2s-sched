@@ -1,36 +1,36 @@
 # Changelog
 
-Notable changes to smon's 2nd sem sched. Dates are in Asia/Manila time.
+What's new in smon's 2nd sem sched. Dates are in Asia/Manila time.
 
 ## 2026-12-29 — Weekly rhythm, combination previews, frosted glass
 
-- Weekly rhythm heatmap (`js/core/rhythm.js`): a 6 × 25 half-hour grid with row/column totals, concentration, busiest stretch and a plain-language verdict — shown under the viewer timetable and in the builder summary tab.
-- Combination previews: a rail of numbered mini timetables beside the timetable in both the builder and the viewer, with click-to-preview, active highlight, collapse-to-header, content-driven width and the same height as the timetable. In the builder the results browser (metrics, thumbnails, list, pins, compare) moved into the generator tab as a third column.
-- Header cleanup: the term stamp is now a calendar mark, the old term badge and the viewer's More button are gone, and the sticky header stays in flow on both pages.
-- Frosted glass chrome: new `.glass` / `.glass-strong` tokens (blur + saturation, translucent borders, inset highlight, light and dark variants, `@supports` fallback). Applied to the top bar, More/Share/Days popovers, builder mini-summary, mobile action bar, preview rails, modal panels, shortcuts overlay, viewer detail sheet, sticky day header / time column and toasts.
-- Changelog page: `changelog.html` renders this file in a frosted-glass card with a back button to the viewer; the footer link now points there.
-- Fixes: PNG exports (viewer and builder) now use the plum palette instead of the old maroon banner and slate greys, deep-link highlight rings follow suit, and modal/popover backdrops use a Tailwind 3.4 blur utility that actually renders.
+- **Weekly rhythm** — a small heatmap showing how packed your week is, with your busiest stretch and a short verdict. Find it under the timetable in the viewer and in the builder's summary tab.
+- **Combination previews** — a strip of tiny timetable thumbnails beside the timetable, so you can see all your generated schedules at a glance and click one to preview it. Now in the viewer too.
+- **Frosted glass look** — the top bar, menus, pop-ups, modals, toasts and sticky bits now have a soft blurred glass effect.
+- **Simpler header** — a cleaner top bar on both pages.
+- **Changelog page** — this changelog has its own page now, with a back button to the viewer.
+- **Small fixes** — timetable image downloads and highlight colours now match the purple theme.
 
-## 2026-12-25 — UI upgrade, Phase 7
+## 2026-12-25 — Sharing and navigation
 
-- Shared header injected on both the viewer and builder (`js/chrome.js`) with a working theme toggle and View/Build switch.
-- One Share menu on each page: copy link, download PNG, download `.ics`, copy summary as text, and CSV/JSON exports.
-- Shared links now open a summary preview card (title, units, days, day pattern chips, Open / Edit in builder) before loading the timetable. Invalid hashes show a recovery state.
-- Deep links: `?day=F` (jump to/highlight a day), `#course=CMSC 128` (scroll to and open a course card), `#i=7` (open a generated combination).
-- Social link previews with `og:` / `twitter:` meta tags and a 1200×630 preview image (`assets/social-preview.png`).
-- Shared footer with published date, data-source tooltips, changelog link, and a prefilled bug-report mailto.
+- The same header is used on the viewer and builder, with a dark mode switch and a View/Build switch.
+- Each page has one Share menu: copy link, download PNG or `.ics`, copy the list as text, and export CSV or JSON.
+- Opening a shared link shows a small preview card (title, units, days) before the timetable loads, and broken links show a helpful message instead of a blank page.
+- Deep links: link straight to a day, a course, or a specific combination.
+- Social links show a proper preview image.
+- Shared footer with the last updated date, a changelog link, and a "Report a bug" email link.
 
-## 2026-12-25 — UI upgrade, Phase 6
+## 2026-12-25 — Mobile improvements
 
-- Mobile detail sheet can be swiped down to dismiss.
-- Mobile day pager with swipe navigation and per-day class counts.
-- Compact touch controls have 44px hit areas on coarse pointers.
-- Sticky mobile action bar in the builder (auto-hides while the keyboard is open).
+- Swipe the course details sheet down to close it on mobile.
+- One day at a time on phones, with a day strip that shows class counts and swipe left/right to change days.
+- Bigger, easier-to-tap buttons on touch screens.
+- In the builder on mobile, a sticky bottom bar shows your units, hours and gaps plus a Generate button.
 
-## 2026-12-24 — UI upgrade, Phases 1–5 and 8.1/8.3
+## 2026-12-24 — First batch of UI upgrades
 
-- New type scale and WCAG AA text contrast with an automated contrast guard.
-- Shared toast system, keyboard shortcuts overlay, and actionable empty/error/invalid states.
-- Shared grid model: row density toggle, auto-hide empty days, richer/compact timetable cards.
-- Builder direct manipulation (drag custom blocks, draw ranges, resize, undo/redo, autosave drafts, starter combinations).
-- Generator improvements including lock/reset controls, constraint diagnostics, and combination preview navigation.
+- New text sizes, better contrast, and a check so contrast can't slip.
+- Pop-up messages, a keyboard shortcuts sheet (press `?`), and helpful empty or error screens.
+- Timetable: switch between 30-minute and 1-hour rows, hide empty days automatically, and cleaner course cards.
+- Builder: drag, resize and draw custom blocks, undo/redo, autosave, a draft switcher, and starter combinations when the timetable is empty.
+- Generator: clearer diagnostics, easier comparison of pinned schedules, and quick/advanced filters.
