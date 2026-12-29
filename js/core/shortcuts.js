@@ -199,11 +199,11 @@
     wrap.setAttribute("aria-modal", "true");
     wrap.setAttribute("aria-labelledby", "shortcuts-title");
     wrap.className =
-      "fixed inset-0 z-[80] hidden items-center justify-center bg-planner-plum-deep/60 p-4 backdrop-blur-sm";
+      "fixed inset-0 z-[80] hidden items-center justify-center bg-planner-plum-deep/60 p-4 backdrop-blur-md";
 
     var panel = document.createElement("div");
     panel.className =
-      "max-h-[85vh] w-full max-w-md overflow-y-auto rounded-2xl border border-planner-pastel bg-white p-5 shadow-xl dark:border-planner-lilac/40 dark:bg-planner-plum";
+      "glass-strong max-h-[85vh] w-full max-w-md overflow-y-auto rounded-2xl border p-5";
 
     var head = document.createElement("div");
     head.className = "flex items-start justify-between gap-3";
